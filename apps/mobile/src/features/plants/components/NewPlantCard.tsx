@@ -14,7 +14,7 @@ export function NewPlantCard({ plant }: { plant: Plant }) {
 	});
 
 	return (
-		<View className="flex-row items-center gap-3 rounded-2xl border border-line bg-surface p-4">
+		<View className="flex-row items-center gap-3 rounded-2xl border border-primary bg-surface p-4">
 			<View className="size-9 items-center justify-center rounded-xl bg-primary-tint">
 				<Ionicons name="leaf-outline" size={18} className="text-primary" />
 			</View>
