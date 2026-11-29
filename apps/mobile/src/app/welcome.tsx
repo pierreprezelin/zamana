@@ -135,9 +135,9 @@ export default function WelcomeScreen() {
 									<Ionicons
 										name="checkmark-circle"
 										size={20}
-										className="text-primary"
+										className="text-success"
 									/>
-									<Text className="text-foreground">
+									<Text className="font-outfit-semibold text-success">
 										{permission.grantedLabel}
 									</Text>
 								</View>
