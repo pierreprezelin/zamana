@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useWindowDimensions, View } from "react-native";
 import Animated, {
 	useAnimatedRef,
@@ -10,6 +11,7 @@ import { Ionicons, type IoniconsIconName } from "@/components/ionicons";
 import Text from "@/components/Text";
 import { useNotificationPermissionStore } from "@/features/notifications/useNotificationPermissionStore";
 import { StepsIndicator } from "@/features/onboarding/components/StepsIndicator";
+import { permissionStep } from "@/features/onboarding/permissionStep";
 import { useOnboardingStore } from "@/features/onboarding/useOnboardingStore";
 import { useLocationPermissionStore } from "@/features/weather/useLocationPermissionStore";
 import { t } from "@/utils/i18n";
@@ -28,11 +30,51 @@ const steps: Step[] = [
 
 const lastStep = steps.length - 1;
 
+type PermissionStepState = ReturnType<typeof permissionStep>;
+
+const usePermissionSteps = () => {
+	const notification = useNotificationPermissionStore();
+	const location = useLocationPermissionStore();
+
+	useEffect(() => {
+		notification.refresh();
+		location.refresh();
+	}, [notification.refresh, location.refresh]);
+
+	const steps: Partial<
+		Record<
+			Step["key"],
+			{
+				state: PermissionStepState;
+				request: () => Promise<void>;
+				grantedLabel: string;
+			}
+		>
+	> = {
+		reminders: {
+			state: permissionStep(notification),
+			request: notification.request,
+			grantedLabel: t("welcome.reminders.granted"),
+		},
+		// The place is read later, once an outdoor plant needs alerts
+		weather: {
+			state: permissionStep({
+				granted: location.status === "granted",
+				canAskAgain: location.canAskAgain,
+			}),
+			request: location.request,
+			grantedLabel: t("welcome.weather.granted"),
+		},
+	};
+	return steps;
+};
+
 export default function WelcomeScreen() {
 	const { width } = useWindowDimensions();
 	const complete = useOnboardingStore((state) => state.complete);
 	const scrollRef = useAnimatedRef<Animated.ScrollView>();
 	const progress = useSharedValue(0);
+	const permissionSteps = usePermissionSteps();
 
 	const onScroll = useAnimatedScrollHandler((event) => {
 		progress.value = event.contentOffset.x / width;
@@ -69,36 +111,55 @@ export default function WelcomeScreen() {
 				showsHorizontalScrollIndicator={false}
 				onScroll={onScroll}
 			>
-				{steps.map((step, index) => (
-					<View key={step.key} style={{ width }} className="px-4 pb-5">
-						<View className="flex-1 items-center justify-center">
-							<View className="size-16 items-center justify-center rounded-full bg-primary/5">
-								<Ionicons name={step.icon} size={26} className="text-primary" />
+				{steps.map((step, index) => {
+					const permission = permissionSteps[step.key];
+					return (
+						<View key={step.key} style={{ width }} className="px-4 pb-5">
+							<View className="flex-1 items-center justify-center">
+								<View className="size-16 items-center justify-center rounded-full bg-primary/5">
+									<Ionicons
+										name={step.icon}
+										size={26}
+										className="text-primary"
+									/>
+								</View>
+								<Text className="mt-5 text-center font-recoleta text-page-title text-foreground">
+									{t(`welcome.${step.key}.title`)}
+								</Text>
+								<Text className="mt-5 px-5 text-center text-base text-muted">
+									{t(`welcome.${step.key}.description`)}
+								</Text>
 							</View>
-							<Text className="mt-5 text-center font-recoleta text-page-title text-foreground">
-								{t(`welcome.${step.key}.title`)}
-							</Text>
-							<Text className="mt-5 px-5 text-center text-base text-muted">
-								{t(`welcome.${step.key}.description`)}
-							</Text>
-						</View>
-						<Button
-							title={t(`welcome.${step.key}.action`)}
-							onPress={async () => {
-								try {
-									if (step.key === "reminders")
-										await useNotificationPermissionStore.getState().request();
-									// The place is read later, once an outdoor plant needs alerts
-									if (step.key === "weather")
-										await useLocationPermissionStore.getState().request();
-								} finally {
-									if (index === lastStep) complete();
-									else goToStep(index + 1);
+							{permission?.state === "granted" && (
+								<View className="mb-4 flex-row items-center justify-center gap-2">
+									<Ionicons
+										name="checkmark-circle"
+										size={20}
+										className="text-primary"
+									/>
+									<Text className="text-foreground">
+										{permission.grantedLabel}
+									</Text>
+								</View>
+							)}
+							<Button
+								title={
+									permission && permission.state !== "ask"
+										? t("welcome.continue")
+										: t(`welcome.${step.key}.action`)
 								}
-							}}
-						/>
-					</View>
-				))}
+								onPress={async () => {
+									try {
+										if (permission?.state === "ask") await permission.request();
+									} finally {
+										if (index === lastStep) complete();
+										else goToStep(index + 1);
+									}
+								}}
+							/>
+						</View>
+					);
+				})}
 			</Animated.ScrollView>
 		</View>
 	);
