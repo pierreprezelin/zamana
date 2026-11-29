@@ -25,7 +25,7 @@
 	"hero": {
 		"eyebrow": "Plantes d’intérieur et d’extérieur",
 		"title": "Le pense-bête de vos plantes",
-		"description": "N’oubliez plus d’arroser vos plantes ! Zamana vous dit quand vous occuper de chacune, et vous prévient quand il fait anormalement froid ou chaud.",
+		"description": "N’oubliez plus l’entretien de vos plantes ! Zamana vous dit quand vous occuper de chacune, et vous prévient quand il fait anormalement froid ou chaud.",
 		"screenAlt": "Fiche de la plante « Raven » dans l’application : toxicité, besoins en lumière, arrosage, température et humidité."
 	},
 	"features": {
@@ -46,18 +46,18 @@
 			},
 			"knowledge": {
 				"title": "Encyclopédie et conseils",
-				"description": "Des fiches et des articles pour savoir comment prendre soin de chacune."
+				"description": "Des fiches et des articles pour prendre soin de chacune. Une photo suffit pour la reconnaître."
 			}
 		}
 	},
 	"more": {
 		"title": "Et ce n’est pas tout !",
 		"items": {
-			"timeline": "Frise de photos pour suivre la croissance",
-			"seasons": "Arrosage au rythme des saisons et du climat",
-			"dailyTip": "Astuce ou anecdote du jour",
-			"species": "Recherche par espèce",
-			"platforms": "App Android et iOS",
+			"timeline": "Historique pour suivre l’évolution",
+			"seasons": "Intervalles au rythme des saisons",
+			"dailyTip": "Astuces ou anecdotes du jour",
+			"identification": "Identification par photo",
+			"platforms": "Android et iOS",
 			"darkTheme": "Thème sombre",
 			"languages": "Français et anglais",
 			"openSource": "Open source"
@@ -67,7 +67,7 @@
 		"care": {
 			"title": "Chaque soin au bon moment",
 			"description": "Zamana calcule la prochaine échéance à partir du dernier soin. Un coup d’œil suffit pour savoir quoi faire aujourd’hui, et ce qui peut attendre.",
-			"screenAlt": "Écran « Entretien » de l’application : un arrosage à faire aujourd’hui et les prochains soins."
+			"screenAlt": "Écran « Entretien » de l’application : les arrosages à faire, faits et à venir."
 		},
 		"garden": {
 			"title": "Toutes vos plantes au même endroit",
@@ -76,13 +76,13 @@
 		},
 		"knowledge": {
 			"title": "Des réponses à vos questions",
-			"description": "Comment savoir si ma plante a soif ? Faut-il la rempoter ? Des fiches et des conseils pour ne plus jamais être dans le doute.",
-			"screenAlt": "Écran « Conseils » de l’application : articles classés par catégorie, des bases à la santé des plantes."
+			"description": "Quelle est cette plante ? De quoi a-t-elle besoin ? Plus de 300 000 fiches, une identification par photo et des conseils pour ne plus être dans le doute.",
+			"screenAlt": "Écran « Encyclopédie » de l’application : la recherche, avec identification par photo, et les plantes populaires."
 		},
-		"today": {
+		"weather": {
 			"title": "Prévenu avant le gel ou la canicule",
 			"description": "Zamana surveille la météo là où se trouvent vos plantes d’extérieur. Au moindre coup de froid ou de chaud, une alerte vous invite à les mettre à l’abri.",
-			"screenAlt": "Écran « Aujourd’hui » de l’application : une alerte météo et les soins du jour."
+			"screenAlt": "Écran verrouillé d’un téléphone : une notification de Zamana annonce du gel pour demain, et une autre rappelle les soins du jour."
 		}
 	},
 	"download": {

@@ -10,33 +10,40 @@ interface Props {
 
 const { t, locale } = Astro.props;
 const year = new Date().getFullYear();
+const links = [
+	{ href: `${GITHUB_URL}/blob/main/LICENSE`, label: t.footer.license },
+	{
+		href: getRelativeLocaleUrl(locale, privacyPaths[locale]),
+		label: t.footer.privacy,
+	},
+	{ href: "mailto:contact@pierreprezelin.com", label: t.footer.contact },
+];
 ---
 
 <footer class="border-t">
 	<div
-		class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-8 text-sm text-muted-foreground"
+		class="flex flex-col items-center gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-center"
 	>
 		<p>© {year} Pierre Prézelin</p>
-		<span aria-hidden="true">·</span>
-		<a
-			href={`${GITHUB_URL}/blob/main/LICENSE`}
-			class="underline-offset-4 hover:text-foreground hover:underline"
-		>
-			{t.footer.license}
-		</a>
-		<span aria-hidden="true">·</span>
-		<a
-			href={getRelativeLocaleUrl(locale, privacyPaths[locale])}
-			class="underline-offset-4 hover:text-foreground hover:underline"
-		>
-			{t.footer.privacy}
-		</a>
-		<span aria-hidden="true">·</span>
-		<a
-			href="mailto:contact@pierreprezelin.com"
-			class="underline-offset-4 hover:text-foreground hover:underline"
-		>
-			{t.footer.contact}
-		</a>
+		<span aria-hidden="true" class="hidden sm:inline">·</span>
+		<ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:gap-x-3">
+			{
+				links.map(({ href, label }, index) => (
+					<li class="flex items-center gap-3">
+						{index > 0 && (
+							<span aria-hidden="true" class="hidden sm:inline">
+								·
+							</span>
+						)}
+						<a
+							href={href}
+							class="underline-offset-4 hover:text-foreground hover:underline"
+						>
+							{label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
 	</div>
 </footer>
