@@ -295,7 +295,11 @@ function Encyclopedia() {
 					}
 				/>
 			</View>
-			<PhotoSourceSheet sheetRef={photoSheetRef} onPicked={identifyPhoto} />
+			<PhotoSourceSheet
+				sheetRef={photoSheetRef}
+				onPicked={identifyPhoto}
+				title={t("identification.sheetTitle")}
+			/>
 		</TabScreen>
 	);
 }

@@ -15,12 +15,14 @@ type PhotoSourceSheetProps = {
 	onPicked: (uri: string) => void;
 	// Crop ratio, square by default like the garden tiles
 	aspect?: [number, number];
+	title?: string;
 };
 
 export function PhotoSourceSheet({
 	sheetRef,
 	onPicked,
 	aspect = [1, 1],
+	title = t("plant.photo.sheetTitle"),
 }: PhotoSourceSheetProps) {
 	const pick = async (source: PhotoSource) => {
 		sheetRef.current?.dismiss();
@@ -39,7 +41,7 @@ export function PhotoSourceSheet({
 	return (
 		<BottomSheet
 			ref={sheetRef}
-			title={t("plant.photo.sheetTitle")}
+			title={title}
 			actions={
 				<>
 					<Button

@@ -62,6 +62,7 @@
 	"identification": {
 		"credit": "Identifié par Pl@ntNet",
 		"identifyByPhoto": "Identifier une plante par photo",
+		"sheetTitle": "Reconnaître une plante",
 		"identifyPhoto": "Identifier depuis la photo",
 		"hint": "Vous ne connaissez pas son nom ? Identifiez-la par photo",
 		"errors": {
