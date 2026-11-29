@@ -84,6 +84,7 @@ function CitySearch() {
 				onChangeText={setQuery}
 				placeholder={t("weather.settings.searchPlaceholder")}
 				maxLength={REMOTE_SEARCH_MAX_LENGTH}
+				loading={search.status === "loading"}
 			/>
 			{search.status === "error" && (
 				<Text className="text-xs text-muted">

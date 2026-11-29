@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import FieldInput from "@/components/FieldInput";
 import { Ionicons } from "@/components/ionicons";
 import Pressable from "@/components/Pressable";
@@ -14,6 +14,7 @@ type SearchFieldProps = {
 	placeholder: string;
 	maxLength?: number;
 	searchIconReplacement?: ReactNode;
+	loading?: boolean;
 };
 
 export default function SearchField({
@@ -22,6 +23,7 @@ export default function SearchField({
 	placeholder,
 	maxLength,
 	searchIconReplacement,
+	loading = false,
 }: SearchFieldProps) {
 	return (
 		<View className="justify-center">
@@ -36,7 +38,9 @@ export default function SearchField({
 				className="pr-12"
 			/>
 			<View className="absolute right-4">
-				{value ? (
+				{loading ? (
+					<ActivityIndicator colorClassName="accent-foreground" />
+				) : value ? (
 					<Pressable
 						accessibilityRole="button"
 						accessibilityLabel={t("common.clearSearch")}
