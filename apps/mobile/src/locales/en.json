@@ -197,8 +197,8 @@
 	},
 	"plant": {
 		"newPlantCard": {
-			"title": "New plant day! 🎉",
-			"description": "Welcome {{name}} to your garden.",
+			"title": "New plant day 🎉",
+			"description": "Welcome {{name}} to your garden!",
 			"show": "Show new plants",
 			"showHelper": "Highlights the latest added plant for 24 hours."
 		},
