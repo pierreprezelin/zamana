@@ -12,7 +12,6 @@ import {
 	DefaultTheme,
 	ThemeProvider,
 } from "expo-router/react-navigation";
-import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { AppState, Platform, useColorScheme } from "react-native";
@@ -41,11 +40,6 @@ startWeatherTaskSync();
 // Android keeps the app running when the phone language changes
 AppState.addEventListener("change", (state) => {
 	if (state === "active") reloadIfLanguageChanged();
-});
-
-SplashScreen.setOptions({
-	duration: 1000,
-	fade: true,
 });
 
 const useNavigationTheme = () => {
