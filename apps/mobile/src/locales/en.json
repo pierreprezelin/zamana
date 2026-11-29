@@ -234,6 +234,12 @@
 			"noLongerHave": "I no longer have this plant"
 		},
 		"form": {
+			"suggestion": {
+				"noResult": "No plant found in the encyclopedia, any name will do.",
+				"settingsKept": "Only the name and the missing info (type, photo) are updated. Your settings are kept.",
+				"applyNeeds": "Apply the encyclopedia needs",
+				"needsApplied": "Encyclopedia needs applied"
+			},
 			"photo": "Photo",
 			"identity": "Identity",
 			"nickname": "Nickname",

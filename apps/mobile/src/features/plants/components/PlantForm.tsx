@@ -18,11 +18,19 @@ import StickyActionBar from "@/components/StickyActionBar";
 import Text from "@/components/Text";
 import ToggleRow from "@/components/ToggleRow";
 import { LimitedInfoNote } from "@/features/encyclopedia/components/LimitedInfoNote";
-import type { PlantPrefill } from "@/features/encyclopedia/plantPrefill";
+import type { Taxon } from "@/features/encyclopedia/inaturalist";
+import {
+	curatedCareValues,
+	type PlantPrefill,
+	taxonFormValues,
+} from "@/features/encyclopedia/plantPrefill";
+import { useNameSuggestions } from "@/features/encyclopedia/useNameSuggestions";
 import { PhotoIdentification } from "@/features/identification/components/PhotoIdentification";
 import { resolveBornAt } from "@/features/plants/age";
+import { AppliedSuggestionNote } from "@/features/plants/components/AppliedSuggestionNote";
 import { DeletePlantSheet } from "@/features/plants/components/DeletePlantSheet";
 import { HelpSheet } from "@/features/plants/components/HelpSheet";
+import { NameSuggestions } from "@/features/plants/components/NameSuggestions";
 import { PhotoPicker } from "@/features/plants/components/PhotoPicker";
 import {
 	applySuggestion,
@@ -146,6 +154,13 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 		notes: openSection === "notes",
 	});
 	const [help, setHelp] = useState(floweringTypeHelp);
+	// Only what the user typed is searched, not a picked or prefilled name
+	const [nameQuery, setNameQuery] = useState("");
+	const [nameFocused, setNameFocused] = useState(false);
+	const nameSuggestions = useNameSuggestions(nameFocused ? nameQuery : "");
+	const [renamedTo, setRenamedTo] = useState<number | null>(null);
+	const [needsApplied, setNeedsApplied] = useState(false);
+	const [limitedInfo, setLimitedInfo] = useState(prefill?.isPartial ?? false);
 	const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 	const contentRef = useRef<ViewRef>(null);
 	const fieldRefs = useRef<Partial<Record<FormField, ViewRef | null>>>({});
@@ -155,6 +170,30 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 	const update = <K extends FormField>(field: K, value: PlantFormState[K]) => {
 		setForm((current) => ({ ...current, [field]: value }));
 		setErrors((current) => ({ ...current, [field]: undefined }));
+	};
+
+	const pickSuggestion = (taxon: Taxon) => {
+		setForm((current) => ({
+			...current,
+			...taxonFormValues(current, taxon, { editing: plant !== undefined }),
+		}));
+		setErrors((current) => ({
+			...current,
+			name: undefined,
+			type: undefined,
+			scientificName: undefined,
+		}));
+		setNameQuery("");
+		const curated = curatedCareValues(taxon.id) !== null;
+		setRenamedTo(plant && curated ? taxon.id : null);
+		setNeedsApplied(false);
+		if (!plant) setLimitedInfo(!curated);
+	};
+
+	const applyEncyclopediaNeeds = (taxonId: number) => {
+		setForm((current) => ({ ...current, ...curatedCareValues(taxonId) }));
+		setErrors((current) => ({ ...current, type: undefined }));
+		setNeedsApplied(true);
 	};
 
 	const fieldRef = (field: FormField) => (view: ViewRef | null) => {
@@ -333,11 +372,33 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 								accessibilityLabel={t("plant.form.name")}
 								placeholder={t("plant.form.namePlaceholder")}
 								value={form.name}
-								onChangeText={(text) => update("name", text)}
+								onChangeText={(text) => {
+									update("name", text);
+									setNameQuery(text);
+									setRenamedTo(null);
+								}}
+								onFocus={() => setNameFocused(true)}
+								onBlur={() => setNameFocused(false)}
+								loading={nameSuggestions.loading}
 								error={errors.name}
 								maxLength={NAME_MAX_LENGTH}
 								autoCapitalize="sentences"
 							/>
+							<NameSuggestions
+								taxa={nameSuggestions.taxa}
+								onPick={pickSuggestion}
+							/>
+							{nameSuggestions.noResult && (
+								<Text className="mt-2 text-xs text-muted">
+									{t("plant.form.suggestion.noResult")}
+								</Text>
+							)}
+							{renamedTo !== null && (
+								<AppliedSuggestionNote
+									needsApplied={needsApplied}
+									onApplyNeeds={() => applyEncyclopediaNeeds(renamedTo)}
+								/>
+							)}
 						</LabeledField>
 						<LabeledField
 							label={t("plant.form.type")}
@@ -358,7 +419,7 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 						<Text className="pb-1 font-recoleta text-card-title text-foreground">
 							{t("plant.form.information")}
 						</Text>
-						{prefill?.isPartial && <LimitedInfoNote />}
+						{limitedInfo && <LimitedInfoNote />}
 
 						<AccordionSection
 							title={t("plant.form.details")}

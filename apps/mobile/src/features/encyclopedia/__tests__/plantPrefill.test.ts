@@ -1,9 +1,13 @@
 import { CURATED_PLANTS } from "@/features/encyclopedia/curatedPlants";
+import type { Taxon } from "@/features/encyclopedia/inaturalist";
 import {
+	curatedCareValues,
 	plantPrefill,
 	prefillParams,
+	taxonFormValues,
 	withIdentifiedPhoto,
 } from "@/features/encyclopedia/plantPrefill";
+import { initialFormState } from "@/features/plants/plantForm";
 import {
 	NAME_MAX_LENGTH,
 	SCIENTIFIC_NAME_MAX_LENGTH,
@@ -16,7 +20,7 @@ describe("plantPrefill", () => {
 	it("prefills everything known about a curated plant", () => {
 		const [curated] = CURATED_PLANTS;
 		if (!curated) throw new Error("No curated plant");
-		const { taxonId, ...care } = curated;
+		const { taxonId, names, aliases, scientificName, ...care } = curated;
 
 		const prefill = plantPrefill({
 			taxonId: String(taxonId),
@@ -178,5 +182,178 @@ describe("withIdentifiedPhoto", () => {
 	it("keeps the prefill without an identified photo", () => {
 		expect(withIdentifiedPhoto(prefill, null)).toBe(prefill);
 		expect(withIdentifiedPhoto(null, "file:///cache/mine.jpg")).toBeNull();
+	});
+});
+
+describe("curatedCareValues", () => {
+	it("gives the settings of a curated plant", () => {
+		const [curated] = CURATED_PLANTS;
+		if (!curated) throw new Error("No curated plant");
+		const { taxonId, names, aliases, scientificName, ...care } = curated;
+
+		expect(curatedCareValues(taxonId)).toEqual(care);
+	});
+
+	it("gives none for another plant", () => {
+		expect(curatedCareValues(999999999)).toBeNull();
+	});
+
+	it("leaves out a type the encyclopedia does not know", () => {
+		const rainTree = CURATED_PLANTS.find((plant) => plant.type === null);
+		if (!rainTree) throw new Error("No curated plant without a type");
+
+		expect(curatedCareValues(rainTree.taxonId)).not.toHaveProperty("type");
+	});
+});
+
+describe("taxonFormValues", () => {
+	const monstera = CURATED_PLANTS.find(
+		(plant) => plant.scientificName === "Monstera deliciosa",
+	);
+	if (!monstera) throw new Error("No Monstera");
+	const { taxonId, names, aliases, scientificName, ...monsteraCare } = monstera;
+
+	const encyclopediaPhoto = {
+		thumbnailUrl: "small",
+		largeUrl: photoUrl,
+		attribution: "(c) Jane",
+		pageUrl: "https://www.inaturalist.org/photos/1",
+	};
+	const encyclopediaCredit = {
+		attribution: "(c) Jane",
+		url: "https://www.inaturalist.org/photos/1",
+	};
+	const curatedTaxon: Taxon = {
+		id: taxonId,
+		name: "Monstera",
+		scientificName: "Monstera deliciosa",
+		family: null,
+		photo: encyclopediaPhoto,
+		guessedType: "foliage",
+	};
+	const otherTaxon: Taxon = {
+		id: 999999999,
+		name: "Cierge",
+		scientificName: "Cereus jamacaru",
+		family: null,
+		photo: null,
+		guessedType: "cactus",
+	};
+	const emptyForm = { type: null, photoUri: null, photoCredit: null };
+	const userPhoto = "file:///documents/mine.jpg";
+	const creating = { editing: false };
+	const editing = { editing: true };
+
+	it("prefills a curated plant with its names, type and needs", () => {
+		expect(taxonFormValues(emptyForm, curatedTaxon, creating)).toEqual({
+			...monsteraCare,
+			name: "Monstera",
+			scientificName: "Monstera deliciosa",
+			photoUri: photoUrl,
+			photoCredit: encyclopediaCredit,
+		});
+	});
+
+	const {
+		light,
+		watering,
+		temperature,
+		humidity,
+		toxic,
+		outdoor,
+		floweringSeasons,
+		floweringType,
+		lifespan,
+	} = initialFormState(undefined, new Date());
+	const defaultCare = {
+		light,
+		watering,
+		temperature,
+		humidity,
+		toxic,
+		outdoor,
+		floweringSeasons,
+		floweringType,
+		lifespan,
+	};
+
+	it("prefills another plant with its names and guessed type, over the former suggestion", () => {
+		expect(taxonFormValues(emptyForm, otherTaxon, creating)).toEqual({
+			...defaultCare,
+			name: "Cierge",
+			scientificName: "Cereus jamacaru",
+			type: "cactus",
+			photoUri: null,
+			photoCredit: null,
+		});
+	});
+
+	it("keeps the user's own photo", () => {
+		const values = taxonFormValues(
+			{ ...emptyForm, photoUri: userPhoto },
+			curatedTaxon,
+			creating,
+		);
+
+		expect(values).not.toHaveProperty("photoUri");
+		expect(values).not.toHaveProperty("photoCredit");
+	});
+
+	it("replaces the photo of a former suggestion, even with none", () => {
+		const form = {
+			...emptyForm,
+			photoUri:
+				"https://inaturalist-open-data.s3.amazonaws.com/photos/2/large.jpg",
+			photoCredit: encyclopediaCredit,
+		};
+
+		expect(taxonFormValues(form, curatedTaxon, creating)).toMatchObject({
+			photoUri: photoUrl,
+			photoCredit: encyclopediaCredit,
+		});
+		expect(taxonFormValues(form, otherTaxon, creating)).toMatchObject({
+			photoUri: null,
+			photoCredit: null,
+		});
+	});
+
+	it("only renames a plant being edited, its settings kept", () => {
+		expect(
+			taxonFormValues(
+				{ ...emptyForm, type: "palm", photoUri: userPhoto },
+				curatedTaxon,
+				editing,
+			),
+		).toEqual({ name: "Monstera", scientificName: "Monstera deliciosa" });
+	});
+
+	it("fills the missing type and photo of a plant being edited", () => {
+		expect(taxonFormValues(emptyForm, curatedTaxon, editing)).toEqual({
+			name: "Monstera",
+			scientificName: "Monstera deliciosa",
+			type: "foliage",
+			photoUri: photoUrl,
+			photoCredit: encyclopediaCredit,
+		});
+	});
+
+	it("leaves the names of a plant being edited when the suggestion has none", () => {
+		expect(
+			taxonFormValues(
+				{ ...emptyForm, type: "palm", photoUri: userPhoto },
+				{ ...otherTaxon, name: " ", scientificName: "" },
+				editing,
+			),
+		).toStrictEqual({});
+	});
+
+	it("keeps the encyclopedia photo of a plant being edited", () => {
+		const values = taxonFormValues(
+			{ ...emptyForm, photoUri: photoUrl, photoCredit: encyclopediaCredit },
+			otherTaxon,
+			editing,
+		);
+
+		expect(values).not.toHaveProperty("photoUri");
 	});
 });

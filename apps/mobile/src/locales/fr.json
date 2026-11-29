@@ -234,6 +234,12 @@
 			"noLongerHave": "Je n’ai plus cette plante"
 		},
 		"form": {
+			"suggestion": {
+				"noResult": "Aucune plante trouvée dans l’encyclopédie, le nom reste libre.",
+				"settingsKept": "Seuls le nom et les infos manquantes (type, photo) sont mis à jour. Vos réglages sont conservés.",
+				"applyNeeds": "Appliquer les besoins de l’encyclopédie",
+				"needsApplied": "Besoins de l’encyclopédie appliqués"
+			},
 			"photo": "Photo",
 			"identity": "Identité",
 			"nickname": "Surnom",

@@ -3,7 +3,10 @@ import {
 	isInaturalistPhoto,
 	type Taxon,
 } from "@/features/encyclopedia/inaturalist";
-import type { PlantFormState } from "@/features/plants/plantForm";
+import {
+	initialFormState,
+	type PlantFormState,
+} from "@/features/plants/plantForm";
 import {
 	isInaturalistPhotoPage,
 	NAME_MAX_LENGTH,
@@ -24,6 +27,15 @@ export type PrefillParams = {
 	photoUrl?: RouteParam;
 	photoCredit?: RouteParam;
 	photoPageUrl?: RouteParam;
+};
+
+// What the encyclopedia knows of a plant's care, everything but its names.
+// An unknown type is left out, not to erase the one of the form
+export const curatedCareValues = (taxonId: number) => {
+	const plant = curatedPlant(taxonId);
+	if (!plant) return null;
+	const { taxonId: _, names, aliases, scientificName, type, ...care } = plant;
+	return type ? { ...care, type } : care;
 };
 
 export type PlantPrefill = {
@@ -59,7 +71,7 @@ export const plantPrefill = (params: PrefillParams): PlantPrefill | null => {
 	const name = text(params.name)?.slice(0, NAME_MAX_LENGTH);
 	if (!name) return null;
 
-	const curated = curatedPlant(Number(text(params.taxonId)));
+	const care = curatedCareValues(Number(text(params.taxonId)));
 	const type = text(params.type);
 	const photoUrl = isInaturalistPhoto(text(params.photoUrl))
 		? text(params.photoUrl)
@@ -84,9 +96,8 @@ export const plantPrefill = (params: PrefillParams): PlantPrefill | null => {
 				: undefined,
 	});
 
-	if (!curated) return { isPartial: true, values: known };
+	if (!care) return { isPartial: true, values: known };
 
-	const { taxonId: _, ...care } = curated;
 	return { isPartial: false, values: { ...known, ...care } };
 };
 
@@ -101,3 +112,62 @@ export const withIdentifiedPhoto = (
 				values: { ...prefill.values, photoUri, photoCredit: null },
 			}
 		: prefill;
+
+// A new plant drops what a former suggestion filled in
+const careOfNoSuggestion = (): Partial<PlantFormState> => {
+	const {
+		type,
+		light,
+		watering,
+		temperature,
+		humidity,
+		toxic,
+		outdoor,
+		floweringSeasons,
+		floweringType,
+		lifespan,
+	} = initialFormState(undefined, new Date());
+	return {
+		type,
+		light,
+		watering,
+		temperature,
+		humidity,
+		toxic,
+		outdoor,
+		floweringSeasons,
+		floweringType,
+		lifespan,
+	};
+};
+
+type FormBeforeSuggestion = Pick<
+	PlantFormState,
+	"type" | "photoUri" | "photoCredit"
+>;
+
+// A photo with a credit came from the encyclopedia, so another suggestion may replace it.
+// A plant being edited only gets its names, and what it misses: its settings may have been tuned
+export const taxonFormValues = (
+	form: FormBeforeSuggestion,
+	taxon: Taxon,
+	{ editing }: { editing: boolean },
+): Partial<PlantFormState> => {
+	const { photoUri, photoCredit, ...values } =
+		plantPrefill(prefillParams(taxon))?.values ?? {};
+	const photoReplaceable =
+		!form.photoUri || (!editing && form.photoCredit !== null);
+	const photo = photoReplaceable
+		? { photoUri: photoUri ?? null, photoCredit: photoCredit ?? null }
+		: {};
+
+	if (!editing) return { ...careOfNoSuggestion(), ...values, ...photo };
+	return {
+		...withoutUndefined({
+			name: values.name,
+			scientificName: values.scientificName,
+		}),
+		...(form.type === null && values.type && { type: values.type }),
+		...(photoUri && photo),
+	};
+};
