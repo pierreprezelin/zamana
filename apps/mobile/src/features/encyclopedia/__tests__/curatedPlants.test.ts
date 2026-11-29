@@ -137,6 +137,7 @@ describe("searchCuratedPlants", () => {
 	it("finds a plant by a nickname more known than its name", () => {
 		expect(found("fleur de lune")).toEqual(["Spathiphyllum wallisii"]);
 		expect(found("lierre du diable")).toEqual(["Epipremnum aureum"]);
+		expect(found("zamana")).toEqual(["Samanea saman"]);
 	});
 
 	it("finds a plant by its scientific name, in any language", async () => {

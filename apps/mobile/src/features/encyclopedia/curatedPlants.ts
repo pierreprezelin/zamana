@@ -1192,6 +1192,21 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		[3, 2, 2, 2],
 		{ aliases: { fr: ["thé de Fukien"], en: ["carmona"] } },
 	),
+	curated(
+		281371,
+		"Samanea saman",
+		{ fr: "Arbre à pluie", en: "Rain tree" },
+		null,
+		[3, 2, 3, 2],
+		{
+			aliases: {
+				fr: ["zamana", "arbre de pluie"],
+				en: ["zamana", "monkeypod"],
+			},
+			outdoor: true,
+			floweringSeasons: ["spring", "summer"],
+		},
+	),
 ];
 
 type PickedPhoto = { url: string; attribution: string };
@@ -1683,6 +1698,10 @@ const PICKED_PHOTOS: Record<number, PickedPhoto> = {
 		url: "https://inaturalist-open-data.s3.amazonaws.com/photos/455838420/medium.jpg",
 		attribution: "(c) Oleksandr Shynder, some rights reserved (CC BY)",
 	}, // Ehretia microphylla
+	281371: {
+		url: "https://inaturalist-open-data.s3.amazonaws.com/photos/157277994/medium.jpg",
+		attribution: "(c) Forest and Kim Starr, some rights reserved (CC BY)",
+	}, // Samanea saman
 };
 
 export const pickedPhoto = (taxonId: number): PickedPhoto | undefined =>
