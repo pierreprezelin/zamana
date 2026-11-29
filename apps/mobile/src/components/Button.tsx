@@ -64,8 +64,8 @@ const variants = {
 };
 
 const sizes = {
-	default: { className: "h-12", hitSlop: undefined },
-	small: { className: "h-9", hitSlop: { top: 4, bottom: 4 } },
+	default: { className: "min-h-12", hitSlop: undefined },
+	small: { className: "min-h-9", hitSlop: { top: 4, bottom: 4 } },
 };
 
 interface ButtonProps extends PressableProps {

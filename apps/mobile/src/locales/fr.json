@@ -64,7 +64,7 @@
 		"identifyByPhoto": "Identifier une plante par photo",
 		"sheetTitle": "Reconnaître une plante",
 		"identifyPhoto": "Identifier depuis la photo",
-		"hint": "Vous ne connaissez pas son nom ? Identifiez-la par photo",
+		"hint": "Vous ne connaissez pas son nom ?\nIdentifiez-la par photo",
 		"errors": {
 			"invalidKey": "Clé Pl@ntNet invalide : vérifiez-la dans les paramètres.",
 			"notFound": "Pl@ntNet n’a pas reconnu de plante sur cette photo.",

@@ -158,7 +158,7 @@ export default function PlantCareScreen() {
 								title={t("care.manage")}
 								icon="options-outline"
 								// Same discreet link as "Voir tout" next to the garden title
-								className="h-8 px-0"
+								className="min-h-8 px-0"
 								textClassName="text-muted"
 								onPress={() => manageSheetRef.current?.present()}
 							/>

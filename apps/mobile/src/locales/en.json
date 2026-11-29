@@ -64,7 +64,7 @@
 		"identifyByPhoto": "Identify a plant from a photo",
 		"sheetTitle": "Identify a plant",
 		"identifyPhoto": "Identify from the photo",
-		"hint": "Don’t know its name? Identify it from a photo",
+		"hint": "Don’t know its name?\nIdentify it from a photo",
 		"errors": {
 			"invalidKey": "Invalid Pl@ntNet key: check it in the settings.",
 			"notFound": "Pl@ntNet did not recognize a plant in this photo.",
