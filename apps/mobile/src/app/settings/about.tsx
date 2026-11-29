@@ -1,4 +1,4 @@
-import { ScrollView, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CreditLink from "@/components/CreditLink";
 import SettingsRow from "@/components/SettingsRow";
@@ -10,9 +10,12 @@ import { locale, t } from "@/utils/i18n";
 const REPOSITORY_URL = "https://github.com/pierreprezelin/zamana";
 const SITE_URL = "https://zamana.garden";
 const INATURALIST_URL = "https://www.inaturalist.org/";
+// Filled once the app is published: the row stays disabled until then
+const STORE_URLS: Partial<Record<typeof Platform.OS, string>> = {};
 
 export default function AboutScreen() {
 	const { bottom } = useSafeAreaInsets();
+	const storeUrl = STORE_URLS[Platform.OS];
 	const privacyUrl = `${SITE_URL}${locale() === "fr" ? "/confidentialite/" : "/en/privacy/"}`;
 
 	return (
@@ -47,6 +50,13 @@ export default function AboutScreen() {
 						icon="shield-checkmark-outline"
 						title={t("about.links.privacy")}
 						url={privacyUrl}
+					/>
+					<SettingsRow
+						icon="star-outline"
+						title={t("about.links.rate")}
+						url={storeUrl}
+						navigates={false}
+						disabled={!storeUrl}
 					/>
 				</View>
 			</View>

@@ -918,7 +918,8 @@
 		},
 		"links": {
 			"site": "Site de Zamana",
-			"privacy": "Politique de confidentialité"
+			"privacy": "Politique de confidentialité",
+			"rate": "Noter l’application"
 		},
 		"inaturalistCredit": "Plantes par iNaturalist",
 		"plantnetCredit": "Identification par Pl@ntNet"

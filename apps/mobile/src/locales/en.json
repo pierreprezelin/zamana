@@ -911,7 +911,8 @@
 		},
 		"links": {
 			"site": "Zamana website",
-			"privacy": "Privacy policy"
+			"privacy": "Privacy policy",
+			"rate": "Rate the app"
 		},
 		"inaturalistCredit": "Plants by iNaturalist",
 		"plantnetCredit": "Identification by Pl@ntNet"
