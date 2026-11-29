@@ -37,7 +37,7 @@
 	},
 	"encyclopedia": {
 		"searchPlaceholder": "Search for a plant...",
-		"counting": "Counting the plants…",
+		"searching": "Searching…",
 		"results": "Results",
 		"categories": {
 			"popular": "Popular",

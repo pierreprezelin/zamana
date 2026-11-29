@@ -37,7 +37,7 @@
 	},
 	"encyclopedia": {
 		"searchPlaceholder": "Rechercher une plante...",
-		"counting": "Calcul du nombre de plantes…",
+		"searching": "Recherche en cours…",
 		"results": "Résultats",
 		"categories": {
 			"popular": "Populaires",

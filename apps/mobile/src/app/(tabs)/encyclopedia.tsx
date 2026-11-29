@@ -163,7 +163,9 @@ function Encyclopedia() {
 			? plantCount(shown.total)
 			: countStatus === "error"
 				? undefined
-				: t("encyclopedia.counting");
+				: searching
+					? t("encyclopedia.searching")
+					: t("common.loading");
 
 	return (
 		<TabScreen title={t("tabs.encyclopedia")} subtitle={subtitle} showSettings>
