@@ -47,6 +47,20 @@ const variants = {
 		textClassName: "text-on-warning",
 		indicatorClassName: "accent-on-warning",
 	},
+	info: {
+		className: "bg-info",
+		pressedClassName: "bg-white/10",
+		pressedOpacity: 1,
+		textClassName: "text-on-info",
+		indicatorClassName: "accent-on-info",
+	},
+	success: {
+		className: "bg-success",
+		pressedClassName: "bg-white/10",
+		pressedOpacity: 1,
+		textClassName: "text-on-success",
+		indicatorClassName: "accent-on-success",
+	},
 };
 
 const sizes = {
