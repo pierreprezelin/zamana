@@ -23,7 +23,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.9",
-		"lint-staged": "^17.6.2",
+		"lint-staged": "^17.6.3",
 		"simple-git-hooks": "^2.14.0"
 	}
 }
