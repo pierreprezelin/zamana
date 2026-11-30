@@ -1,8 +1,8 @@
 ---
 import "@/styles/starwind.css";
-import { getAbsoluteLocaleUrl } from "astro:i18n";
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 import {
-	defaultLocale,
+	fallbackLocale,
 	getDictionary,
 	indexedLocales,
 	type Locale,
@@ -20,6 +20,10 @@ const { locale, title, description, paths } = Astro.props;
 const canonicalUrl = getAbsoluteLocaleUrl(locale, paths?.[locale]);
 const isIndexed = indexedLocales.includes(locale);
 const hasAlternates = indexedLocales.length > 1;
+const fallbackUrl = getRelativeLocaleUrl(
+	fallbackLocale,
+	paths?.[fallbackLocale],
+);
 ---
 
 <!doctype html>
@@ -38,6 +42,23 @@ const hasAlternates = indexedLocales.length > 1;
 				);
 			} catch {}
 		</script>
+		{
+			locale === "fr" && (
+				<script is:inline define:vars={{ fallbackUrl }}>
+					// Crawlers are left on the French page so it stays indexed
+					const isCrawler = /bot|crawl|spider|slurp/i.test(navigator.userAgent);
+					const speaksFrench = navigator.languages.some((language) =>
+						language.startsWith("fr"),
+					);
+					let chosenLocale = null;
+					try {
+						chosenLocale = localStorage.getItem("locale");
+					} catch {}
+					const wantsFrench = chosenLocale ? chosenLocale === "fr" : speaksFrench;
+					if (!isCrawler && !wantsFrench) location.replace(fallbackUrl);
+				</script>
+			)
+		}
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<meta name="description" content={description} />
@@ -47,7 +68,7 @@ const hasAlternates = indexedLocales.length > 1;
 			hasAlternates &&
 				[...indexedLocales, "x-default"].map((hreflang) => {
 					const alternateLocale =
-						hreflang === "x-default" ? defaultLocale : (hreflang as Locale);
+						hreflang === "x-default" ? fallbackLocale : (hreflang as Locale);
 					return (
 						<link
 							rel="alternate"

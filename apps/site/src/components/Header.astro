@@ -60,6 +60,7 @@ const iconButtonClass = `flex size-9 items-center justify-center rounded-full tr
 					href={getRelativeLocaleUrl(otherLocale, paths?.[otherLocale])}
 					hreflang={otherLocale}
 					lang={otherLocale}
+					data-locale-switch
 					aria-label={t.nav.otherLocaleLabel}
 					title={t.nav.otherLocaleLabel}
 					class={iconButtonClass}
@@ -108,4 +109,13 @@ const iconButtonClass = `flex size-9 items-center justify-center rounded-full tr
 		syncPressed();
 	});
 	syncPressed();
+
+	const localeSwitch = document.querySelector<HTMLAnchorElement>(
+		"[data-locale-switch]",
+	);
+	localeSwitch?.addEventListener("click", () => {
+		try {
+			localStorage.setItem("locale", localeSwitch.lang);
+		} catch {}
+	});
 </script>

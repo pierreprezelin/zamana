@@ -7,7 +7,7 @@ const dictionaries = { fr, en } satisfies Record<string, Dictionary>;
 
 export type Locale = keyof typeof dictionaries;
 
-export const defaultLocale: Locale = "fr";
+export const fallbackLocale: Locale = "en";
 
 export const indexedLocales: Locale[] = ["fr", "en"];
 
