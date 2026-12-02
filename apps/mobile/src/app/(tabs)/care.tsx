@@ -142,12 +142,7 @@ export default function CareScreen() {
 			: t("careOverview.noCare.title");
 
 	return (
-		<TabScreen
-			title={t("careOverview.title")}
-			subtitle={subtitle}
-			showSettings
-			scrollBottomInset={hasPlants ? tabBarOffset + 16 : undefined}
-		>
+		<TabScreen title={t("careOverview.title")} subtitle={subtitle} showSettings>
 			{!hasPlants ? (
 				<View
 					className="flex-1 justify-center"
@@ -176,7 +171,7 @@ export default function CareScreen() {
 						showsHorizontalScrollIndicator={false}
 						accessibilityRole="tablist"
 						// Scrolls to the screen edges, the chips aligned with the content
-						className="-mx-4 grow-0"
+						className="-mx-4 shrink-0 grow-0"
 						contentContainerClassName="gap-2 px-4"
 					>
 						{types.map((chipType) => (
@@ -188,33 +183,40 @@ export default function CareScreen() {
 							/>
 						))}
 					</ScrollView>
-					<RemindersOffBanner />
-					<Section
-						title={t("care.todo")}
-						entries={sections.due}
-						today={today}
-						remindersOff={remindersOff}
-						whenEmpty={
-							<UpToDateCard
-								type={type}
-								sections={sections}
-								today={today}
-								climate={climate}
-							/>
-						}
-					/>
-					<Section
-						title={t("careOverview.handledToday")}
-						entries={sections.handledToday}
-						today={today}
-						remindersOff={remindersOff}
-					/>
-					<Section
-						title={t("care.upcoming")}
-						entries={sections.upcoming}
-						today={today}
-						remindersOff={remindersOff}
-					/>
+					<ScrollView
+						// Scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
+						className="-mx-4 -mb-4"
+						contentContainerClassName="gap-6 px-4"
+						contentContainerStyle={{ paddingBottom: tabBarOffset + 16 }}
+					>
+						<RemindersOffBanner />
+						<Section
+							title={t("care.todo")}
+							entries={sections.due}
+							today={today}
+							remindersOff={remindersOff}
+							whenEmpty={
+								<UpToDateCard
+									type={type}
+									sections={sections}
+									today={today}
+									climate={climate}
+								/>
+							}
+						/>
+						<Section
+							title={t("careOverview.handledToday")}
+							entries={sections.handledToday}
+							today={today}
+							remindersOff={remindersOff}
+						/>
+						<Section
+							title={t("care.upcoming")}
+							entries={sections.upcoming}
+							today={today}
+							remindersOff={remindersOff}
+						/>
+					</ScrollView>
 				</>
 			)}
 		</TabScreen>

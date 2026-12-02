@@ -195,6 +195,31 @@ function Encyclopedia() {
 						)
 					}
 				/>
+				{!searching && (
+					<ScrollView
+						ref={chipsRef}
+						onContentSizeChange={(contentWidth) => {
+							chipsWidth.current = contentWidth;
+						}}
+						horizontal
+						showsHorizontalScrollIndicator={false}
+						accessibilityRole="tablist"
+						className="-mx-4 shrink-0 grow-0"
+						contentContainerClassName="gap-2 px-4"
+					>
+						{CATEGORIES.map((key) => (
+							<Chip
+								key={key}
+								label={t(`encyclopedia.categories.${key}`)}
+								selected={category === key}
+								onLayout={({ nativeEvent }) => {
+									chipLayouts.current[key] = nativeEvent.layout;
+								}}
+								onPress={() => selectCategory(key)}
+							/>
+						))}
+					</ScrollView>
+				)}
 				<FlatList
 					ref={listRef}
 					// Scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
@@ -215,45 +240,20 @@ function Encyclopedia() {
 					onEndReached={searching ? search.loadMore : undefined}
 					onEndReachedThreshold={0.5}
 					ListHeaderComponent={
-						<View className="gap-6 pb-2">
-							{!searching && (
-								<ScrollView
-									ref={chipsRef}
-									onContentSizeChange={(contentWidth) => {
-										chipsWidth.current = contentWidth;
-									}}
-									horizontal
-									showsHorizontalScrollIndicator={false}
-									accessibilityRole="tablist"
-									className="-mx-4"
-									contentContainerClassName="gap-2 px-4"
-								>
-									{CATEGORIES.map((key) => (
-										<Chip
-											key={key}
-											label={t(`encyclopedia.categories.${key}`)}
-											selected={category === key}
-											onLayout={({ nativeEvent }) => {
-												chipLayouts.current[key] = nativeEvent.layout;
-											}}
-											onPress={() => selectCategory(key)}
-										/>
-									))}
-								</ScrollView>
-							)}
-							{searching && identified && (
-								<IdentificationSuggestions
-									suggestions={suggestions}
-									selected={query}
-									onSelect={({ scientificName }) => setQuery(scientificName)}
-								/>
-							)}
-							{searching && (
+						searching ? (
+							<View className="gap-6 pb-2">
+								{identified && (
+									<IdentificationSuggestions
+										suggestions={suggestions}
+										selected={query}
+										onSelect={({ scientificName }) => setQuery(scientificName)}
+									/>
+								)}
 								<Text className="font-recoleta text-card-title text-foreground">
 									{t("encyclopedia.results")}
 								</Text>
-							)}
-						</View>
+							</View>
+						) : undefined
 					}
 					ListEmptyComponent={
 						shown.status === "success" ? (
