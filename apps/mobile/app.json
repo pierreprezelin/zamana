@@ -26,7 +26,8 @@
 			"bundleIdentifier": "com.pierreprezelin.zamana",
 			"icon": "./assets/expo.icon",
 			"infoPlist": {
-				"CFBundleAllowMixedLocalizations": true
+				"CFBundleAllowMixedLocalizations": true,
+				"CFBundleDisplayName": "Zamana"
 			}
 		},
 		"locales": {
