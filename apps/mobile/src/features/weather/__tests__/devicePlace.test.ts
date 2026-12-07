@@ -1,6 +1,7 @@
 import * as Location from "expo-location";
 import {
 	refreshDevicePlace,
+	shouldFollowDevice,
 	switchToDevicePlace,
 } from "@/features/weather/devicePlace";
 import { useLocationPermissionStore } from "@/features/weather/useLocationPermissionStore";
@@ -179,4 +180,25 @@ describe("switchToDevicePlace", () => {
 		expect(useWeatherStore.getState().source).toBe("city");
 		jest.useRealTimers();
 	});
+});
+
+describe("shouldFollowDevice", () => {
+	it.each([
+		["device", "granted", "city", true],
+		["device", "granted", "device", false],
+		["device", "denied", "city", false],
+		["device", null, "city", false],
+		["city", "granted", "city", false],
+	] as const)(
+		"chip %s, permission %s, source %s: %s",
+		(mode, status, source, expected) => {
+			expect(
+				shouldFollowDevice({
+					mode,
+					status: status as Location.PermissionStatus | null,
+					source,
+				}),
+			).toBe(expected);
+		},
+	);
 });

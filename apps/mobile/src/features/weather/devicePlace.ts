@@ -1,7 +1,11 @@
 import * as Location from "expo-location";
 import { roundCoordinate } from "@/features/weather/openMeteo";
 import { useLocationPermissionStore } from "@/features/weather/useLocationPermissionStore";
-import { samePlace, useWeatherStore } from "@/features/weather/useWeatherStore";
+import {
+	type PlaceSource,
+	samePlace,
+	useWeatherStore,
+} from "@/features/weather/useWeatherStore";
 import type { Place } from "@/features/weather/weatherTypes";
 
 const placeName = async (latitude: number, longitude: number) => {
@@ -86,3 +90,14 @@ export const switchToDevicePlace = async () => {
 	useWeatherStore.getState().chooseDevice(await withName(position));
 	return true;
 };
+
+// The position chosen in the settings, once the permission allows it, from the app or the system settings
+export const shouldFollowDevice = ({
+	mode,
+	status,
+	source,
+}: {
+	mode: PlaceSource;
+	status: Location.PermissionStatus | null;
+	source: PlaceSource;
+}) => mode === "device" && status === "granted" && source !== "device";

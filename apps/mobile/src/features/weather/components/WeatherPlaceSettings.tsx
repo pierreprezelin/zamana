@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Keyboard, View } from "react-native";
 import Button from "@/components/Button";
 import FieldLabel from "@/components/FieldLabel";
@@ -13,6 +13,7 @@ import WarningBanner from "@/components/WarningBanner";
 import { usePlantStore } from "@/features/plants/usePlantStore";
 import {
 	refreshDevicePlace,
+	shouldFollowDevice,
 	switchToDevicePlace,
 } from "@/features/weather/devicePlace";
 import { searchCities } from "@/features/weather/openMeteo";
@@ -132,21 +133,24 @@ export function WeatherPlaceSettings() {
 		refreshDevicePlace().catch(() => undefined);
 	}, [permission.refresh]);
 
-	// The chosen city stays until the position can replace it
-	const followDevice = async () => {
-		if (useLocationPermissionStore.getState().status !== "granted") {
-			await permission.request();
-		}
+	// The chosen city stays until the position can replace it. Without one, the chip goes back to it
+	const followDevice = useEffectEvent(async () => {
 		setSwitching(true);
 		const found = await switchToDevicePlace().finally(() =>
 			setSwitching(false),
 		);
-		// A refused permission already has its own banner
-		const granted = useLocationPermissionStore.getState().status === "granted";
-		if (!found && granted) {
+		if (!found) {
+			setMode("city");
 			showErrorToast(t("weather.settings.positionFailed"));
 		}
-	};
+	});
+
+	// Granted from the app or back from the system settings: one path, one read
+	useEffect(() => {
+		if (shouldFollowDevice({ mode, status: permission.status, source })) {
+			followDevice();
+		}
+	}, [mode, permission.status, source]);
 
 	// Never asked yet or refused: the position can only come from this button
 	const needsPermission =
@@ -163,7 +167,14 @@ export function WeatherPlaceSettings() {
 					value={mode}
 					onChange={(value) => {
 						setMode(value);
-						if (value === "device") followDevice();
+						// Leaving for the system settings is left to the banner, which says why
+						if (
+							value === "device" &&
+							permission.status !== "granted" &&
+							permission.canAskAgain
+						) {
+							permission.request();
+						}
 					}}
 				/>
 			</View>
@@ -184,7 +195,7 @@ export function WeatherPlaceSettings() {
 									: "weather.settings.openSettings",
 							)}
 							size="small"
-							onPress={followDevice}
+							onPress={permission.request}
 						/>
 					}
 				/>
