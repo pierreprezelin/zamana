@@ -1,8 +1,8 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
-import { useHeaderHeight } from "expo-router/react-navigation";
 import { type ComponentRef, type ReactNode, useRef, useState } from "react";
-import { KeyboardAvoidingView, ScrollView, View } from "react-native";
+import { View } from "react-native";
+import type { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import Toast from "react-native-toast-message";
 import AccordionSection from "@/components/AccordionSection";
 import Button from "@/components/Button";
@@ -11,10 +11,10 @@ import DateField from "@/components/DateField";
 import FieldInput from "@/components/FieldInput";
 import FieldLabel from "@/components/FieldLabel";
 import { Ionicons } from "@/components/ionicons";
+import KeyboardFormLayout from "@/components/KeyboardFormLayout";
 import Pressable from "@/components/Pressable";
 import SegmentedControl from "@/components/SegmentedControl";
 import SelectField from "@/components/SelectField";
-import StickyActionBar from "@/components/StickyActionBar";
 import Text from "@/components/Text";
 import ToggleRow from "@/components/ToggleRow";
 import { LimitedInfoNote } from "@/features/encyclopedia/components/LimitedInfoNote";
@@ -71,7 +71,6 @@ import { outdoorHelper } from "@/features/weather/weatherLabels";
 import { errorFeedback, successFeedback } from "@/utils/haptics";
 import { t } from "@/utils/i18n";
 import { showErrorToast } from "@/utils/toast";
-import { useFocusedFieldInView } from "@/utils/useFocusedFieldInView";
 
 type ViewRef = ComponentRef<typeof View>;
 
@@ -141,7 +140,6 @@ type PlantFormProps = {
 export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 	const createPlant = usePlantStore((state) => state.createPlant);
 	const updatePlant = usePlantStore((state) => state.updatePlant);
-	const headerHeight = useHeaderHeight();
 	const [initialState] = useState(() =>
 		initialFormState(plant, new Date(), prefill?.values),
 	);
@@ -162,8 +160,7 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 	const [renamedTo, setRenamedTo] = useState<number | null>(null);
 	const [needsApplied, setNeedsApplied] = useState(false);
 	const [limitedInfo, setLimitedInfo] = useState(prefill?.isPartial ?? false);
-	const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-	const trackScroll = useFocusedFieldInView(scrollRef);
+	const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 	const contentRef = useRef<ViewRef>(null);
 	const fieldRefs = useRef<Partial<Record<FormField, ViewRef | null>>>({});
 	const helpSheetRef = useRef<BottomSheetModal>(null);
@@ -302,18 +299,27 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 	};
 
 	return (
-		<KeyboardAvoidingView
-			behavior="padding"
-			keyboardVerticalOffset={headerHeight}
-			className="flex-1"
-		>
-			<ScrollView
-				ref={scrollRef}
-				onScroll={trackScroll}
-				scrollEventThrottle={16}
-				keyboardShouldPersistTaps="handled"
+		<>
+			<KeyboardFormLayout
+				scrollRef={scrollRef}
 				// With the action bar padding, ends 32px above the button like the gap between sections
 				contentContainerClassName="px-4 pb-5.5"
+				actions={
+					<>
+						<Button
+							title={plant ? t("common.save") : t("plant.form.add")}
+							loading={saving}
+							onPress={submit}
+						/>
+						{plant && (
+							<Button
+								variant="ghostDanger"
+								title={t("plant.form.delete")}
+								onPress={() => deleteSheetRef.current?.present()}
+							/>
+						)}
+					</>
+				}
 			>
 				<View ref={contentRef} className="gap-8">
 					<View className="gap-4">
@@ -630,22 +636,7 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 						</AccordionSection>
 					</View>
 				</View>
-			</ScrollView>
-
-			<StickyActionBar>
-				<Button
-					title={plant ? t("common.save") : t("plant.form.add")}
-					loading={saving}
-					onPress={submit}
-				/>
-				{plant && (
-					<Button
-						variant="ghostDanger"
-						title={t("plant.form.delete")}
-						onPress={() => deleteSheetRef.current?.present()}
-					/>
-				)}
-			</StickyActionBar>
+			</KeyboardFormLayout>
 
 			<HelpSheet ref={helpSheetRef} help={help} />
 			{plant && (
@@ -655,6 +646,6 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 					onCancel={() => deleteSheetRef.current?.dismiss()}
 				/>
 			)}
-		</KeyboardAvoidingView>
+		</>
 	);
 }
