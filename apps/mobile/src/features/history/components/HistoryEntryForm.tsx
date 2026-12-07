@@ -1,14 +1,13 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { router, Stack } from "expo-router";
-import { useHeaderHeight } from "expo-router/react-navigation";
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View } from "react-native";
 import Toast from "react-native-toast-message";
 import Button from "@/components/Button";
 import CharacterCount from "@/components/CharacterCount";
 import { ConfirmSheet } from "@/components/ConfirmSheet";
 import FieldInput from "@/components/FieldInput";
+import KeyboardFormLayout from "@/components/KeyboardFormLayout";
 import Text from "@/components/Text";
 import {
 	historyEntrySchema,
@@ -30,8 +29,6 @@ type HistoryEntryFormProps = {
 
 export function HistoryEntryForm({ plantId, entry }: HistoryEntryFormProps) {
 	const { createEntry, updateEntry, deleteEntry } = useHistoryStore.getState();
-	const headerHeight = useHeaderHeight();
-	const { bottom } = useSafeAreaInsets();
 	const [initialPhotoUri] = useState(() =>
 		entry?.photo ? photoUri(entry.photo) : null,
 	);
@@ -83,19 +80,32 @@ export function HistoryEntryForm({ plantId, entry }: HistoryEntryFormProps) {
 	};
 
 	return (
-		<KeyboardAvoidingView
-			behavior="padding"
-			keyboardVerticalOffset={headerHeight}
-			className="flex-1"
-		>
+		<>
 			<Stack.Screen
 				options={{
 					title: entry ? t("history.editEntry") : t("history.newEntry"),
 				}}
 			/>
-			<ScrollView
-				keyboardShouldPersistTaps="handled"
+			<KeyboardFormLayout
 				contentContainerClassName="gap-6 px-4 pb-5.5"
+				actions={
+					<>
+						<Button
+							title={t("history.save")}
+							loading={saving}
+							disabled={!result.success}
+							className={result.success ? undefined : "opacity-50"}
+							onPress={submit}
+						/>
+						{entry && (
+							<Button
+								variant="ghostDanger"
+								title={t("history.delete")}
+								onPress={() => deleteSheetRef.current?.present()}
+							/>
+						)}
+					</>
+				}
 			>
 				<Text className="text-muted">
 					{formatDateTime(entry?.createdAt ?? openedAt)}
@@ -120,27 +130,7 @@ export function HistoryEntryForm({ plantId, entry }: HistoryEntryFormProps) {
 						className="text-right"
 					/>
 				</View>
-			</ScrollView>
-
-			<View
-				className="gap-2 bg-background px-4 pt-2.5"
-				style={{ paddingBottom: bottom }}
-			>
-				<Button
-					title={t("history.save")}
-					loading={saving}
-					disabled={!result.success}
-					className={result.success ? undefined : "opacity-50"}
-					onPress={submit}
-				/>
-				{entry && (
-					<Button
-						variant="ghostDanger"
-						title={t("history.delete")}
-						onPress={() => deleteSheetRef.current?.present()}
-					/>
-				)}
-			</View>
+			</KeyboardFormLayout>
 
 			{entry && (
 				<ConfirmSheet
@@ -154,6 +144,6 @@ export function HistoryEntryForm({ plantId, entry }: HistoryEntryFormProps) {
 					}}
 				/>
 			)}
-		</KeyboardAvoidingView>
+		</>
 	);
 }

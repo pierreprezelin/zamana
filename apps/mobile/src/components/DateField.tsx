@@ -2,6 +2,7 @@ import { DateTimePicker } from "@expo/ui/community/datetime-picker";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useRef, useState } from "react";
 import { Platform } from "react-native";
+import { useCSSVariable } from "uniwind";
 import BottomSheet from "@/components/BottomSheet";
 import Button from "@/components/Button";
 import FieldButton from "@/components/FieldButton";
@@ -25,6 +26,7 @@ export default function DateField({
 }: DateFieldProps) {
 	const sheetRef = useRef<BottomSheetModal>(null);
 	const [androidDialogOpen, setAndroidDialogOpen] = useState(false);
+	const primary = useCSSVariable("--color-primary") as string;
 	const today = new Date();
 	const pickerProps = {
 		value: value ? parseISODate(value) : today,
@@ -69,7 +71,12 @@ export default function DateField({
 						/>
 					}
 				>
-					<DateTimePicker {...pickerProps} display="inline" locale={locale()} />
+					<DateTimePicker
+						{...pickerProps}
+						display="inline"
+						locale={locale()}
+						accentColor={primary}
+					/>
 				</BottomSheet>
 			)}
 		</>

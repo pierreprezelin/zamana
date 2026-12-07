@@ -37,7 +37,6 @@ type CareOverviewInput = {
 	climate: Climate;
 };
 
-// Every current plant's care, by type, in the order of the care settings
 export const careOverview = ({
 	plants,
 	cares,

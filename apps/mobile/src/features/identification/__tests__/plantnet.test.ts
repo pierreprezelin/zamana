@@ -3,18 +3,9 @@ import {
 	identify,
 	type PlantNetError,
 } from "@/features/identification/plantnet";
+import { mockFetch } from "@/test/mockFetch";
 
 const API_KEY = "2b10fakefakefakefakefake";
-
-const respond = (body: unknown, status = 200) => {
-	globalThis.fetch = jest.fn(() =>
-		Promise.resolve({
-			ok: status >= 200 && status < 300,
-			status,
-			json: () => Promise.resolve(body),
-		}),
-	) as jest.Mock;
-};
 
 // Node's FormData turns a file into text, unlike React Native's
 class FakeFormData {
@@ -61,7 +52,7 @@ const rejectionOf = (promise: Promise<unknown>) =>
 
 describe("identify", () => {
 	it("sends the photo to every flora, in the app language, for the 3 best results", async () => {
-		respond({ results: [monstera], remainingIdentificationRequests: 499 });
+		mockFetch({ results: [monstera], remainingIdentificationRequests: 499 });
 
 		await identify(photo, API_KEY);
 
@@ -80,7 +71,7 @@ describe("identify", () => {
 	});
 
 	it("suggests each species by its name without author, first common name and score", async () => {
-		respond({
+		mockFetch({
 			results: [monstera, philodendron],
 			remainingIdentificationRequests: 499,
 		});
@@ -103,7 +94,7 @@ describe("identify", () => {
 	});
 
 	it("keeps 3 suggestions at most", async () => {
-		respond({ results: [monstera, monstera, monstera, monstera] });
+		mockFetch({ results: [monstera, monstera, monstera, monstera] });
 
 		const { suggestions } = await identify(photo, API_KEY);
 
@@ -111,7 +102,7 @@ describe("identify", () => {
 	});
 
 	it("does not know the remaining quota when Pl@ntNet does not tell it", async () => {
-		respond({ results: [monstera] });
+		mockFetch({ results: [monstera] });
 
 		const { remaining } = await identify(photo, API_KEY);
 
@@ -119,19 +110,19 @@ describe("identify", () => {
 	});
 
 	it("rejects an answer with a malformed result", async () => {
-		respond({ results: [{ ...monstera, score: 2 }] });
+		mockFetch({ results: [{ ...monstera, score: 2 }] });
 
 		expect(await rejectionOf(identify(photo, API_KEY))).toBe("unknown");
 	});
 
 	it("rejects a result without a name", async () => {
-		respond({ results: [{ score: 0.5, species: {} }] });
+		mockFetch({ results: [{ score: 0.5, species: {} }] });
 
 		expect(await rejectionOf(identify(photo, API_KEY))).toBe("unknown");
 	});
 
 	it("does not recognize the plant when there is no result", async () => {
-		respond({ results: [] });
+		mockFetch({ results: [] });
 
 		expect(await rejectionOf(identify(photo, API_KEY))).toBe("notFound");
 	});
@@ -143,7 +134,7 @@ describe("identify", () => {
 		[429, "quotaExceeded"],
 		[500, "unknown"],
 	])("turns a %i into %s", async (status, kind) => {
-		respond({}, status);
+		mockFetch({}, status);
 
 		expect(await rejectionOf(identify(photo, API_KEY))).toBe(kind);
 	});
@@ -159,7 +150,7 @@ describe("identify", () => {
 
 describe("fetchDailyQuota", () => {
 	it("reads today's identifications", async () => {
-		respond({
+		mockFetch({
 			day: "2026-11-27",
 			quota: { identify: { count: 12, total: 500, remaining: 488 } },
 		});
@@ -176,7 +167,7 @@ describe("fetchDailyQuota", () => {
 	});
 
 	it("rejects a malformed answer", async () => {
-		respond({ day: "2026-11-27", quota: {} });
+		mockFetch({ day: "2026-11-27", quota: {} });
 
 		expect(await rejectionOf(fetchDailyQuota(API_KEY))).toBe("unknown");
 	});

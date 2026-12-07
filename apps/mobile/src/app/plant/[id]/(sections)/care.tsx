@@ -1,5 +1,5 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { useIsFocused, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -27,8 +27,8 @@ import { useCareStore, usePlantCares } from "@/features/care/useCareStore";
 import { usePlantSheetScroll } from "@/features/plants/components/PlantSheetScroll";
 import { displayName } from "@/features/plants/plantLabels";
 import { usePlant } from "@/features/plants/usePlantStore";
-import { toISODate } from "@/utils/dates";
 import { lowerFirst, t } from "@/utils/i18n";
+import { useToday } from "@/utils/useToday";
 
 export default function PlantCareScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,8 +41,7 @@ export default function PlantCareScreen() {
 	const manageSheetRef = useRef<BottomSheetModal>(null);
 	const formSheetRef = useRef<BottomSheetModal>(null);
 	const [editedType, setEditedType] = useState<CareType | null>(null);
-	// Re-renders on focus, so a screen left open overnight catches up with the date
-	useIsFocused();
+	const today = useToday();
 
 	if (!plant) return null;
 
@@ -61,7 +60,6 @@ export default function PlantCareScreen() {
 		);
 	}
 
-	const today = toISODate(new Date());
 	const context = { wateringLevel: plant.watering, climate };
 	const { due, handledToday, upcoming, next } = plantCareSections({
 		cares,

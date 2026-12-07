@@ -8,6 +8,10 @@ jest.mock("react-native-worklets", () =>
 	require("react-native-worklets/lib/module/mock"),
 );
 
+jest.mock("react-native-keyboard-controller", () =>
+	require("react-native-keyboard-controller/jest"),
+);
+
 // Secrets, like the Pl@ntNet key, are kept apart from the other stores
 // One object, so a test spying on it also sees the stores it creates in isolation
 const mockSecureItems = new Map();

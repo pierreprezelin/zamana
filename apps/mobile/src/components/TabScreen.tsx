@@ -1,10 +1,13 @@
 import { Link } from "expo-router";
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeaderIconButton } from "@/components/HeaderIconButton";
 import Text from "@/components/Text";
 import { t } from "@/utils/i18n";
+import { useScreenInsets } from "@/utils/useScreenInsets";
+
+// On a list of the screen: scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
+export const TAB_SCREEN_LIST_CLASS_NAME = "-mx-4 -mb-4";
 
 type TabScreenProps = {
 	title: string;
@@ -24,7 +27,7 @@ export function TabScreen({
 	scrollBottomInset,
 	children,
 }: TabScreenProps) {
-	const { top } = useSafeAreaInsets();
+	const { top } = useScreenInsets();
 	const content = (
 		<>
 			<View className="flex-row items-start justify-between gap-4">

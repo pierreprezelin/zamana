@@ -56,7 +56,7 @@ const usePermissionSteps = () => {
 			request: notification.request,
 			grantedLabel: t("welcome.reminders.granted"),
 		},
-		// The place is read later, once an outdoor plant needs alerts
+		// The place is read once granted, the forecast only once an outdoor plant needs alerts
 		weather: {
 			state: permissionStep({
 				granted: location.status === "granted",

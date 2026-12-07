@@ -1,10 +1,9 @@
-import { Link, useIsFocused } from "expo-router";
+import { Link } from "expo-router";
 import { type ReactNode, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import Button from "@/components/Button";
 import Chip from "@/components/Chip";
 import StatusCard from "@/components/StatusCard";
-import { useTabBarOffset } from "@/components/TabBar";
 import { TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
 import {
@@ -27,8 +26,9 @@ import { useRemindersOff } from "@/features/notifications/useRemindersOff";
 import { EmptyGarden } from "@/features/plants/components/EmptyGarden";
 import { displayName } from "@/features/plants/plantLabels";
 import { usePlantStore } from "@/features/plants/usePlantStore";
-import { toISODate } from "@/utils/dates";
 import { lowerFirst, t } from "@/utils/i18n";
+import { useTabBarOffset } from "@/utils/tabBarOffset";
+import { useToday } from "@/utils/useToday";
 
 type SectionProps = {
 	title: string;
@@ -117,9 +117,7 @@ export default function CareScreen() {
 	const remindersOff = useRemindersOff().reason !== null;
 	const tabBarOffset = useTabBarOffset();
 	const [selectedType, setSelectedType] = useState<CareType>();
-	// Re-renders on focus, so a screen left open overnight catches up with the date
-	useIsFocused();
-	const today = toISODate(new Date());
+	const today = useToday();
 
 	const { types, sectionsByType, counts } = useMemo(
 		() => careOverview({ plants, cares, logs, today, climate }),

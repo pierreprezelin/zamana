@@ -1,7 +1,5 @@
-import { useIsFocused } from "expo-router";
 import { useMemo } from "react";
 import { View } from "react-native";
-import { useTabBarOffset } from "@/components/TabBar";
 import { TabScreen } from "@/components/TabScreen";
 import { ResourcesPreview } from "@/features/articles/components/ResourcesPreview";
 import { TodayTasks } from "@/features/care/components/TodayTasks";
@@ -26,8 +24,9 @@ import {
 	WeatherPlaceBanner,
 } from "@/features/weather/components/WeatherPlaceBanner";
 import { useWeatherAlert } from "@/features/weather/useWeatherAlert";
-import { toISODate } from "@/utils/dates";
 import { pluralForm, t } from "@/utils/i18n";
+import { useTabBarOffset } from "@/utils/tabBarOffset";
+import { useToday } from "@/utils/useToday";
 
 export default function TodayScreen() {
 	const name = useUserStore((state) => state.name);
@@ -36,14 +35,12 @@ export default function TodayScreen() {
 	const logs = useCareStore((state) => state.logs);
 	const climate = useCarePreferencesStore((state) => state.climate);
 	const tabBarOffset = useTabBarOffset();
-	const today = toISODate(new Date());
+	const today = useToday();
 	const weatherAlert = useWeatherAlert();
 	const needsPlace = useNeedsWeatherPlace();
 	const showReminders = useShowRemindersBanner() && plants.length > 0;
 	const tip = useTodayTip(today, climate);
 	const newPlant = useNewPlantToFeature();
-	// Re-renders on focus so the greeting and the tasks follow the time of day
-	useIsFocused();
 
 	const groups = useMemo(
 		() => todayTasks({ plants, cares, logs, today, climate }),

@@ -1,24 +1,36 @@
 import {
 	BottomSheetBackdrop,
 	type BottomSheetBackdropProps,
+	BottomSheetHandle,
+	type BottomSheetHandleProps,
 	BottomSheetModal,
 	BottomSheetScrollView,
 	useBottomSheetModal,
 } from "@gorhom/bottom-sheet";
-import type { ComponentProps, ReactNode, Ref } from "react";
-import { Keyboard, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+	type ComponentProps,
+	type ReactNode,
+	type Ref,
+	useCallback,
+} from "react";
+import { Keyboard, Platform, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { Ionicons } from "@/components/ionicons";
 import Pressable from "@/components/Pressable";
 import Text from "@/components/Text";
 import { t } from "@/utils/i18n";
+import { twMerge } from "@/utils/twMerge";
+import { useScreenInsets } from "@/utils/useScreenInsets";
+
+const MIN_BOTTOM_SPACING = 16;
 
 type BottomSheetProps = {
 	ref: Ref<BottomSheetModal>;
 	title: string;
 	children?: ReactNode;
 	actions?: ReactNode;
+	// Buttons at the end of the children, to rest on the bottom inset like the actions
+	endsWithButtons?: boolean;
 	closable?: boolean;
 };
 
@@ -45,22 +57,64 @@ export default function BottomSheet({
 	title,
 	children,
 	actions,
+	endsWithButtons = false,
 	closable = true,
 }: BottomSheetProps) {
 	const surfaceColor = useCSSVariable("--color-surface") as string;
 	const handleColor = useCSSVariable("--color-border") as string;
-	const { bottom } = useSafeAreaInsets();
+	// The sheet covers the whole screen, tab bar included
+	const { top, bottom } = useScreenInsets();
 	const { dismiss } = useBottomSheetModal();
+	// Buttons rest on the bottom inset. So does text on iOS, whose inset is tall, but not on Android's thin one
+	const childrenRestOnInset =
+		!actions && (endsWithButtons || Platform.OS === "ios");
+
+	// The title and the close button stay at the top when the content scrolls
+	const Header = useCallback(
+		(props: BottomSheetHandleProps) => (
+			<View>
+				{closable && (
+					<BottomSheetHandle
+						{...props}
+						indicatorStyle={{ backgroundColor: handleColor }}
+					/>
+				)}
+				<View
+					className={twMerge(
+						"flex-row items-center justify-between gap-4 p-4",
+						closable && "pt-0",
+					)}
+				>
+					<Text className="flex-1 font-recoleta text-section-title text-foreground mt-1.5">
+						{title}
+					</Text>
+					{closable && (
+						<Pressable
+							accessibilityRole="button"
+							accessibilityLabel={t("common.close")}
+							pressedOpacity={0.5}
+							hitSlop={10}
+							onPress={() => dismiss()}
+						>
+							<Ionicons name="close" size={24} className="text-foreground" />
+						</Pressable>
+					)}
+				</View>
+			</View>
+		),
+		[closable, handleColor, title, dismiss],
+	);
 
 	return (
 		<BottomSheetModal
 			ref={ref}
+			// A sheet taller than the screen stops below the status bar
+			topInset={top}
 			// Keeps the sheet below mounted when another one opens from it, or the new one unmounts with its parent
 			stackBehavior="push"
 			backdropComponent={closable ? Backdrop : LockedBackdrop}
 			enablePanDownToClose={closable}
-			handleComponent={closable ? undefined : null}
-			handleIndicatorStyle={{ backgroundColor: handleColor }}
+			handleComponent={Header}
 			backgroundStyle={{
 				backgroundColor: surfaceColor,
 				borderRadius: 24,
@@ -74,26 +128,17 @@ export default function BottomSheet({
 		>
 			{/* Scrolls once the keyboard leaves too little room, so the actions stay reachable */}
 			<BottomSheetScrollView
-				contentContainerStyle={{ paddingBottom: bottom }}
+				// Without a home indicator, like on an iPhone SE, the last button keeps off the screen edge
+				contentContainerStyle={{
+					paddingBottom: Math.max(bottom, MIN_BOTTOM_SPACING),
+				}}
 				keyboardShouldPersistTaps="handled"
+				// The content only scrolls when it does not fit, without iOS stretching it
+				bounces={false}
 			>
-				<View className={`gap-4 p-4 ${closable ? "pt-0" : ""}`}>
-					<View className="flex-row items-center justify-between gap-4">
-						<Text className="flex-1 font-recoleta text-section-title text-foreground mt-1.5">
-							{title}
-						</Text>
-						{closable && (
-							<Pressable
-								accessibilityRole="button"
-								accessibilityLabel={t("common.close")}
-								pressedOpacity={0.5}
-								hitSlop={10}
-								onPress={() => dismiss()}
-							>
-								<Ionicons name="close" size={24} className="text-foreground" />
-							</Pressable>
-						)}
-					</View>
+				<View
+					className={twMerge("gap-4 px-4 pb-4", childrenRestOnInset && "pb-0")}
+				>
 					{children}
 				</View>
 				{actions && <View className="gap-2 px-4">{actions}</View>}

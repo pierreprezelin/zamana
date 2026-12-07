@@ -2,6 +2,7 @@ import Toast from "react-native-toast-message";
 import { identifyPhoto } from "@/features/identification/useIdentify";
 import { usePlantNetStore } from "@/features/identification/usePlantNetStore";
 import { deleteFile } from "@/features/plants/plantPhoto";
+import { mockFetch } from "@/test/mockFetch";
 
 const mockShrunk = { uri: "file:///cache/shrunk.jpg", name: "shrunk.jpg" };
 jest.mock("@/features/plants/plantPhoto", () => ({
@@ -12,16 +13,6 @@ jest.mock("react-native-toast-message", () => ({ show: jest.fn() }));
 
 const API_KEY = "2b10fakefakefakefakefake";
 
-const respond = (body: unknown, status = 200) => {
-	globalThis.fetch = jest.fn(() =>
-		Promise.resolve({
-			ok: status === 200,
-			status,
-			json: () => Promise.resolve(body),
-		}),
-	) as jest.Mock;
-};
-
 beforeEach(() => {
 	jest.clearAllMocks();
 	usePlantNetStore.setState({ quota: null });
@@ -29,7 +20,7 @@ beforeEach(() => {
 
 describe("identifyPhoto", () => {
 	it("suggests the species, counts the identification and deletes the shrunk copy", async () => {
-		respond({
+		mockFetch({
 			results: [
 				{
 					score: 0.9,
@@ -54,7 +45,7 @@ describe("identifyPhoto", () => {
 	});
 
 	it("tells the user why it failed, still deleting the shrunk copy", async () => {
-		respond({}, 404);
+		mockFetch({}, 404);
 
 		expect(await identifyPhoto("file:///picked.jpg", API_KEY)).toBeNull();
 		expect(Toast.show).toHaveBeenCalledWith({
@@ -65,7 +56,7 @@ describe("identifyPhoto", () => {
 	});
 
 	it("shows the quota used up once Pl@ntNet refuses for it", async () => {
-		respond({}, 429);
+		mockFetch({}, 429);
 
 		await identifyPhoto("file:///picked.jpg", API_KEY);
 

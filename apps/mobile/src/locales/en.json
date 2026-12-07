@@ -79,6 +79,8 @@
 			"stepPaste": "Copy the key from your account and paste it here.",
 			"keyLabel": "Pl@ntNet API key",
 			"keyHidden": "Hidden for security. Find it on my.plantnet.org.",
+			"keySaved": "Key saved, photo identification is ready! 🌿",
+			"keySavedQuotaExceeded": "Key saved. Today’s quota is used up, identification will be back tomorrow.",
 			"invalidFormat": "This key doesn’t have the right format: check it on my.plantnet.org.",
 			"testKey": "Test the key",
 			"deleteFailed": "The key could not be deleted, try again.",
@@ -86,7 +88,6 @@
 			"deleteKey": "Delete the key",
 			"privacy": "Your photos are sent to Pl@ntNet to be identified. The key stays on this device.",
 			"quotaCount": "{{count}} / {{total}} identifications today",
-			"quotaRemaining": "{{remaining}} left",
 			"quotaExhausted": "Quota used up",
 			"quotaReset": "Resets at {{time}}",
 			"test": {
@@ -292,6 +293,7 @@
 			"sheetTitle": "Plant photo",
 			"takePhoto": "Take a photo",
 			"chooseFromLibrary": "Choose from library",
+			"importing": "Importing the photo…",
 			"importFailed": "Importing the photo failed",
 			"cameraDenied": "Camera access was denied."
 		},

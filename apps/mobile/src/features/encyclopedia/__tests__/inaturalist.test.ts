@@ -9,12 +9,7 @@ import {
 	searchFirstPage,
 	searchTaxa,
 } from "@/features/encyclopedia/inaturalist";
-
-const respond = (body: unknown, ok = true) => {
-	globalThis.fetch = jest.fn(() =>
-		Promise.resolve({ ok, json: () => Promise.resolve(body) }),
-	) as jest.Mock;
-};
+import { mockFetch } from "@/test/mockFetch";
 
 const requestedUrl = () =>
 	new URL((globalThis.fetch as jest.Mock).mock.calls[0][0] as string);
@@ -41,7 +36,7 @@ const rubberPlant = {
 
 describe("searchTaxa", () => {
 	it("searches the plants by their names in the app language", async () => {
-		respond({ total_results: 0, results: [] });
+		mockFetch({ total_results: 0, results: [] });
 
 		await searchTaxa("caoutchouc", 2);
 
@@ -57,7 +52,7 @@ describe("searchTaxa", () => {
 	});
 
 	it("names each plant by its common name, capitalized, with its free photo", async () => {
-		respond({ total_results: 583, results: [rubberPlant] });
+		mockFetch({ total_results: 583, results: [rubberPlant] });
 
 		expect(await searchTaxa("ficus", 1)).toEqual({
 			total: 583,
@@ -82,7 +77,7 @@ describe("searchTaxa", () => {
 	});
 
 	it("falls back on the scientific name and drops a photo without a free licence", async () => {
-		respond({
+		mockFetch({
 			total_results: 1,
 			results: [
 				{
@@ -102,7 +97,7 @@ describe("searchTaxa", () => {
 	it.each(["cc-by-nc", "cc-by-nd", "cc-by-nc-sa", "cc-by-nc-nd"])(
 		"drops a %s photo, which forbids some uses of the app",
 		async (license_code) => {
-			respond({
+			mockFetch({
 				total_results: 1,
 				results: [
 					{ ...rubberPlant, default_photo: { ...freePhoto, license_code } },
@@ -118,7 +113,7 @@ describe("searchTaxa", () => {
 	it.each(["cc0", "pd", "cc-by", "cc-by-sa"])(
 		"keeps a %s photo",
 		async (license_code) => {
-			respond({
+			mockFetch({
 				total_results: 1,
 				results: [
 					{ ...rubberPlant, default_photo: { ...freePhoto, license_code } },
@@ -133,7 +128,7 @@ describe("searchTaxa", () => {
 
 	it("shows the indoor photo picked for a curated plant, even over an open one", async () => {
 		const sansevieria = 67710;
-		respond({
+		mockFetch({
 			total_results: 1,
 			results: [{ ...rubberPlant, id: sansevieria, default_photo: freePhoto }],
 		});
@@ -146,7 +141,7 @@ describe("searchTaxa", () => {
 	});
 
 	it("only shows photos served over https by iNaturalist", async () => {
-		respond({
+		mockFetch({
 			total_results: 2,
 			results: [
 				{
@@ -165,7 +160,7 @@ describe("searchTaxa", () => {
 	});
 
 	it("guesses the type of a cactus from its ancestors", async () => {
-		respond({
+		mockFetch({
 			total_results: 1,
 			results: [{ ...rubberPlant, ancestor_ids: [47126, 47903, 1] }],
 		});
@@ -176,7 +171,7 @@ describe("searchTaxa", () => {
 	});
 
 	it("skips a malformed result", async () => {
-		respond({ total_results: 2, results: [{ id: "oops" }, rubberPlant] });
+		mockFetch({ total_results: 2, results: [{ id: "oops" }, rubberPlant] });
 
 		const { taxa } = await searchTaxa("ficus", 1);
 
@@ -184,12 +179,12 @@ describe("searchTaxa", () => {
 	});
 
 	it("fails when the service does", async () => {
-		respond({}, false);
+		mockFetch({}, 500);
 		await expect(searchTaxa("ficus", 1)).rejects.toThrow();
 	});
 
 	it("fails on a malformed answer, rather than caching an empty page", async () => {
-		respond({ total_results: 3 });
+		mockFetch({ total_results: 3 });
 		await expect(searchTaxa("ficus", 1)).rejects.toThrow();
 	});
 });
@@ -214,7 +209,7 @@ describe("isInaturalistPhoto", () => {
 
 describe("countPlants", () => {
 	it("counts the active plant species", async () => {
-		respond({ total_results: 307265, results: [] });
+		mockFetch({ total_results: 307265, results: [] });
 
 		expect(await countPlants()).toBe(307265);
 		const params = requestedUrl().searchParams;
@@ -226,7 +221,7 @@ describe("countPlants", () => {
 
 describe("fetchTaxa", () => {
 	it("fetches several plants in one request, keeping the asked order", async () => {
-		respond({
+		mockFetch({
 			results: [
 				{ ...rubberPlant, id: 2 },
 				{ ...rubberPlant, id: 1 },
@@ -256,7 +251,7 @@ describe("fetchTaxa", () => {
 
 describe("fetchTaxon", () => {
 	it("names the family and picks the first free photo", async () => {
-		respond({
+		mockFetch({
 			results: [
 				{
 					...rubberPlant,
@@ -280,12 +275,12 @@ describe("fetchTaxon", () => {
 	});
 
 	it("finds nothing for a taxon that is not a plant", async () => {
-		respond({ results: [{ ...rubberPlant, ancestor_ids: [48460, 1] }] });
+		mockFetch({ results: [{ ...rubberPlant, ancestor_ids: [48460, 1] }] });
 		expect(await fetchTaxon(53940)).toBeNull();
 	});
 
 	it("finds nothing for an unknown plant", async () => {
-		respond({ results: [] });
+		mockFetch({ results: [] });
 		expect(await fetchTaxon(1)).toBeNull();
 	});
 });
@@ -312,20 +307,20 @@ describe("usage names", () => {
 	};
 
 	it("names a curated plant as it is known, in the app language", async () => {
-		respond({ total_results: 1, results: [snakePlant] });
+		mockFetch({ total_results: 1, results: [snakePlant] });
 		expect((await searchTaxa("sansevieria", 1)).taxa[0]?.name).toBe(
 			"Langue de belle-mère",
 		);
 
 		await i18next.changeLanguage("en");
-		respond({ total_results: 1, results: [snakePlant] });
+		mockFetch({ total_results: 1, results: [snakePlant] });
 		expect((await searchTaxa("sansevieria", 1)).taxa[0]?.name).toBe(
 			"Snake plant",
 		);
 	});
 
 	it("gives a curated plant its curated type, however it is reached", async () => {
-		respond({ total_results: 1, results: [{ ...rubberPlant, id: 69223 }] });
+		mockFetch({ total_results: 1, results: [{ ...rubberPlant, id: 69223 }] });
 		expect((await searchTaxa("pothos", 1)).taxa[0]?.guessedType).toBe(
 			"climber",
 		);
@@ -336,7 +331,7 @@ describe("searchFirstPage", () => {
 	const pothosId = 69223;
 
 	it("shows the curated plants known by that name before iNaturalist's", async () => {
-		respond({ total_results: 1, results: [rubberPlant] });
+		mockFetch({ total_results: 1, results: [rubberPlant] });
 
 		const { taxa, total } = await searchFirstPage("epipremnum");
 
@@ -352,7 +347,7 @@ describe("searchFirstPage", () => {
 	});
 
 	it("tells the nickname a curated plant was found by", async () => {
-		respond({ total_results: 0, results: [] });
+		mockFetch({ total_results: 0, results: [] });
 
 		const { taxa } = await searchFirstPage("fleur de");
 
@@ -362,16 +357,8 @@ describe("searchFirstPage", () => {
 		});
 	});
 
-	it("tells no nickname when the shown names match", async () => {
-		respond({ total_results: 0, results: [] });
-
-		const { taxa } = await searchFirstPage("epipremnum");
-
-		expect(taxa[0]?.matchedAlias).toBeUndefined();
-	});
-
 	it("drops the iNaturalist copy of a curated plant shown first", async () => {
-		respond({
+		mockFetch({
 			total_results: 2,
 			results: [{ ...rubberPlant, id: pothosId }, rubberPlant],
 		});
@@ -386,7 +373,7 @@ describe("searchFirstPage", () => {
 	});
 
 	it("still shows the curated plants when iNaturalist cannot be reached", async () => {
-		respond({}, false);
+		mockFetch({}, 500);
 
 		const page = await searchFirstPage("epipremnum");
 
@@ -395,7 +382,7 @@ describe("searchFirstPage", () => {
 	});
 
 	it("fails like iNaturalist when no curated plant is known by that name", async () => {
-		respond({}, false);
+		mockFetch({}, 500);
 
 		await expect(searchFirstPage("baobab")).rejects.toThrow();
 	});

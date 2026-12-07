@@ -13,7 +13,10 @@ export const indexedLocales: Locale[] = ["fr", "en"];
 
 export const getDictionary = (locale: Locale) => dictionaries[locale];
 
-export const privacyPaths: Record<Locale, string> = {
+// The page path in each locale, the home page by default
+export type LocalePaths = Record<Locale, string>;
+
+export const privacyPaths: LocalePaths = {
 	fr: "confidentialite",
 	en: "privacy",
 };

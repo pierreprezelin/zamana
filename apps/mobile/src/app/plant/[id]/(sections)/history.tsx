@@ -1,5 +1,5 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { router, useIsFocused, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -23,8 +23,8 @@ import { usePlantEntries } from "@/features/history/useHistoryStore";
 import { usePlantCareLogs } from "@/features/history/usePlantCareLogs";
 import { usePlantSheetScroll } from "@/features/plants/components/PlantSheetScroll";
 import { usePlant } from "@/features/plants/usePlantStore";
-import { toISODate } from "@/utils/dates";
 import { pluralForm, t } from "@/utils/i18n";
+import { useToday } from "@/utils/useToday";
 
 const summaryLabel = (summary: TimelineSummary) =>
 	(["entries", "photos", "cares", "days"] as const)
@@ -47,9 +47,7 @@ export default function PlantHistoryScreen() {
 	const [showCares, setShowCares] = useState(true);
 	const [undoneLog, setUndoneLog] = useState<CareLog | null>(null);
 	const undoSheetRef = useRef<BottomSheetModal>(null);
-	// Re-renders on focus, so a screen left open overnight catches up with the date
-	useIsFocused();
-	const today = toISODate(new Date());
+	const today = useToday();
 	const addedAt = plant?.createdAt;
 	const timeline = useMemo(
 		() =>

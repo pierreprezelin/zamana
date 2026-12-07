@@ -48,13 +48,35 @@ const withName = async ({
 	longitude,
 });
 
-export const refreshDevicePlace = async () => {
+const readDevicePlace = async () => {
 	if (useWeatherStore.getState().source !== "device") return;
 	const position = await readPosition();
 	if (!position) return;
 	// Same place: no new geocoding, no write, no refetch
 	if (samePlace(useWeatherStore.getState().place, position)) return;
 	useWeatherStore.getState().setDevicePlace(await withName(position));
+};
+
+let pending: Promise<void> | undefined;
+let queued: Promise<void> | undefined;
+
+// The launch, a granted permission and the settings can ask at the same time.
+// A read already on its way may have started before the permission or the source changed:
+// one more read follows it, and finds the same place without naming it again
+export const refreshDevicePlace = (): Promise<void> => {
+	if (pending) {
+		queued ??= pending
+			.catch(() => undefined)
+			.then(() => {
+				queued = undefined;
+				return refreshDevicePlace();
+			});
+		return queued;
+	}
+	pending = readDevicePlace().finally(() => {
+		pending = undefined;
+	});
+	return pending;
 };
 
 // The chosen city stays until the position can replace it. False when none was found

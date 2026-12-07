@@ -79,6 +79,8 @@
 			"stepPaste": "Copiez la clé depuis votre compte et collez-la ici.",
 			"keyLabel": "Clé API Pl@ntNet",
 			"keyHidden": "Cachée par sécurité. Retrouvez-la sur my.plantnet.org.",
+			"keySaved": "Clé enregistrée, l’identification par photo est prête ! 🌿",
+			"keySavedQuotaExceeded": "Clé enregistrée. Le quota du jour est épuisé, l’identification reprendra demain.",
 			"invalidFormat": "Cette clé n’a pas le bon format : vérifiez-la sur my.plantnet.org.",
 			"testKey": "Tester la clé",
 			"deleteFailed": "La clé n’a pas pu être supprimée, réessayez.",
@@ -86,7 +88,6 @@
 			"deleteKey": "Supprimer la clé",
 			"privacy": "Vos photos sont envoyées à Pl@ntNet pour être identifiées. La clé reste sur cet appareil.",
 			"quotaCount": "{{count}} / {{total}} identifications aujourd’hui",
-			"quotaRemaining": "{{remaining}} restantes",
 			"quotaExhausted": "Quota épuisé",
 			"quotaReset": "Remise à zéro à {{time}}",
 			"test": {
@@ -292,6 +293,7 @@
 			"sheetTitle": "Photo de la plante",
 			"takePhoto": "Prendre une photo",
 			"chooseFromLibrary": "Choisir dans la galerie",
+			"importing": "Import de la photo…",
 			"importFailed": "L’import de la photo a échoué",
 			"cameraDenied": "L’accès à l’appareil photo a été refusé."
 		},

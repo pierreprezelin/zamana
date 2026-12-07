@@ -5,7 +5,9 @@ import {
 	launchImageLibraryAsync,
 	requestCameraPermissionsAsync,
 } from "expo-image-picker";
+import { Platform } from "react-native";
 import {
+	centerCrop,
 	deletePhoto,
 	PhotoError,
 	pickPhoto,
@@ -17,15 +19,29 @@ const mockDelete = jest.fn();
 const mockSave = jest.fn(() =>
 	Promise.resolve({ uri: "file:///cache/small.jpg" }),
 );
+const mockCrop = jest.fn();
+const mockRelease = jest.fn();
 
-jest.mock("expo-image-manipulator", () => ({
-	SaveFormat: { JPEG: "jpeg" },
-	ImageManipulator: {
-		manipulate: jest.fn(() => ({
-			renderAsync: () => Promise.resolve({ saveAsync: mockSave }),
-		})),
-	},
-}));
+// A 4000x3000 landscape photo
+jest.mock("expo-image-manipulator", () => {
+	const context = {
+		crop: (rect: unknown) => {
+			mockCrop(rect);
+			return context;
+		},
+		renderAsync: () =>
+			Promise.resolve({
+				width: 4000,
+				height: 3000,
+				saveAsync: mockSave,
+				release: mockRelease,
+			}),
+	};
+	return {
+		SaveFormat: { JPEG: "jpeg" },
+		ImageManipulator: { manipulate: jest.fn(() => context) },
+	};
+});
 
 jest.mock("expo-crypto", () => ({ randomUUID: () => "uuid" }));
 
@@ -58,6 +74,7 @@ const download = File.downloadFileAsync as jest.Mock;
 
 beforeEach(() => {
 	jest.clearAllMocks();
+	mockCrop.mockReset();
 	download.mockReset();
 	mockCopy.mockReset();
 });
@@ -161,17 +178,116 @@ describe("pickPhoto", () => {
 		);
 	});
 
-	it("accepts a heavy photo, shrunk once saved", async () => {
+	const pickFromLibrary = (
+		os: "ios" | "android",
+		aspect: [number, number] = [1, 1],
+		fileSize = 1024,
+	) => {
+		jest.replaceProperty(Platform, "OS", os);
 		jest
 			.mocked(launchImageLibraryAsync)
 			.mockResolvedValueOnce(
-				picked(8 * 1024 * 1024) as Awaited<
-					ReturnType<typeof launchImageLibraryAsync>
-				>,
+				picked(fileSize) as Awaited<ReturnType<typeof launchImageLibraryAsync>>,
+			);
+		return pickPhoto("library", aspect);
+	};
+
+	it("accepts a heavy photo, shrunk once saved", async () => {
+		expect(await pickFromLibrary("android", [1, 1], 8 * 1024 * 1024)).toBe(
+			"file:///cache/picked.jpg",
+		);
+	});
+
+	it("leaves a photo from the Android library to the picker crop", async () => {
+		expect(await pickFromLibrary("android", [4, 3])).toBe(
+			"file:///cache/picked.jpg",
+		);
+
+		expect(launchImageLibraryAsync).toHaveBeenCalledWith(
+			expect.objectContaining({ allowsEditing: true, aspect: [4, 3] }),
+		);
+		expect(mockCrop).not.toHaveBeenCalled();
+	});
+
+	// Cropping falls back to the legacy iOS picker, which returns no image from the library.
+	// Below quality 1, the picker decodes and re-encodes the whole photo, like a 48MP one
+	it("opens the current iOS library picker, copying the photo as is", async () => {
+		await pickFromLibrary("ios");
+
+		expect(launchImageLibraryAsync).toHaveBeenCalledWith(
+			expect.objectContaining({ allowsEditing: false, quality: 1 }),
+		);
+	});
+
+	it("cuts a photo from the iOS library from a shrunk decode", async () => {
+		expect(await pickFromLibrary("ios")).toBe("file:///cache/small.jpg");
+
+		expect(ImageManipulator.manipulate).toHaveBeenCalledWith(
+			"file:///cache/picked.jpg",
+			{ maxWidth: 2560, maxHeight: 2560 },
+		);
+		expect(mockCrop).toHaveBeenCalled();
+	});
+
+	it("frees the decoded photos when the iOS crop fails", async () => {
+		mockSave.mockRejectedValueOnce(new Error("disk full"));
+
+		await expect(pickFromLibrary("ios")).rejects.toThrow("disk full");
+
+		expect(mockRelease).toHaveBeenCalledTimes(2);
+	});
+
+	it("still crops a photo taken with the iOS camera", async () => {
+		jest.replaceProperty(Platform, "OS", "ios");
+		jest.mocked(requestCameraPermissionsAsync).mockResolvedValueOnce({
+			granted: true,
+		} as Awaited<ReturnType<typeof requestCameraPermissionsAsync>>);
+		jest
+			.mocked(launchCameraAsync)
+			.mockResolvedValueOnce(
+				picked(1024) as Awaited<ReturnType<typeof launchCameraAsync>>,
 			);
 
-		expect(await pickPhoto("library", [1, 1])).toBe("file:///cache/picked.jpg");
+		await pickPhoto("camera", [1, 1]);
+
+		expect(launchCameraAsync).toHaveBeenCalledWith(
+			expect.objectContaining({ allowsEditing: true }),
+		);
 	});
+});
+
+describe("centerCrop", () => {
+	it.each([
+		[
+			4000,
+			3000,
+			[1, 1],
+			{ originX: 500, originY: 0, width: 3000, height: 3000 },
+		],
+		[
+			3000,
+			4000,
+			[1, 1],
+			{ originX: 0, originY: 500, width: 3000, height: 3000 },
+		],
+		[
+			3000,
+			3000,
+			[3, 2],
+			{ originX: 0, originY: 500, width: 3000, height: 2000 },
+		],
+		[
+			4001,
+			3000,
+			[1, 1],
+			{ originX: 500, originY: 0, width: 3000, height: 3000 },
+		],
+	] as const)(
+		"keeps the largest %ix%i area in the ratio %p",
+		(width, height, aspect, rect) => {
+			expect(centerCrop(width, height, [...aspect])).toEqual(rect);
+		},
+	);
 });
 
 describe("deletePhoto", () => {

@@ -16,6 +16,8 @@ export default function TabsLayout() {
 				<NativeTabs.Trigger
 					key={name}
 					name={name}
+					// Each screen clears the tab bar itself, with useTabBarOffset
+					disableAutomaticContentInsets
 					listeners={{ tabPress: () => selectionFeedback() }}
 				>
 					<NativeTabs.Trigger.Icon

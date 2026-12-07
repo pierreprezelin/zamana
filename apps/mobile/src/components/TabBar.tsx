@@ -16,13 +16,9 @@ import Animated, {
 	useSharedValue,
 	withTiming,
 } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, type IoniconsIconName } from "@/components/ionicons";
 import type { tabs } from "@/constants/tabs";
 import { selectionFeedback } from "@/utils/haptics";
-
-const MIN_BOTTOM_OFFSET = 16;
-const TAB_BAR_HEIGHT = 56;
 
 export const TAB_BAR_SHADOW = "0px 8px 24px rgba(8, 41, 30, 0.15)";
 
@@ -184,14 +180,4 @@ export function TabBarIndicator({
 			<View className="flex-1 rounded-full bg-primary-tint" />
 		</Animated.View>
 	);
-}
-
-export function useTabBarBottom() {
-	const { bottom } = useSafeAreaInsets();
-	return Math.max(bottom, MIN_BOTTOM_OFFSET);
-}
-
-// Space covered by the floating tab bar at the bottom of a tab screen
-export function useTabBarOffset() {
-	return useTabBarBottom() + TAB_BAR_HEIGHT;
 }

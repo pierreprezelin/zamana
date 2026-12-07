@@ -19,7 +19,6 @@ const WATERING_DAYS: Record<number, [growing: number, resting: number]> = {
 // An unknown level, from a newer version or a broken row, waters like a normal plant
 const DEFAULT_WATERING_DAYS = WATERING_DAYS[2] as [number, number];
 
-// April to September in the north
 const NORTH_GROWING_MONTHS = [4, 5, 6, 7, 8, 9];
 
 export type ScheduleContext = { wateringLevel: number; climate: Climate };

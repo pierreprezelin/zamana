@@ -16,8 +16,7 @@ import SearchField, {
 	REMOTE_SEARCH_MAX_LENGTH,
 } from "@/components/SearchField";
 import StatusCard from "@/components/StatusCard";
-import { useTabBarOffset } from "@/components/TabBar";
-import { TabScreen } from "@/components/TabScreen";
+import { TAB_SCREEN_LIST_CLASS_NAME, TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
 import { LoadState } from "@/features/encyclopedia/components/LoadState";
 import { TaxonCard } from "@/features/encyclopedia/components/TaxonCard";
@@ -43,6 +42,7 @@ import { useIdentify } from "@/features/identification/useIdentify";
 import { PhotoSourceSheet } from "@/features/plants/components/PhotoSourceSheet";
 import { usePlantStore } from "@/features/plants/usePlantStore";
 import { locale, pluralForm, t } from "@/utils/i18n";
+import { useTabBarOffset } from "@/utils/tabBarOffset";
 import { SEARCH_MIN_LENGTH } from "@/utils/useDebouncedSearch";
 import { useIsMounted } from "@/utils/useIsMounted";
 
@@ -222,8 +222,7 @@ function Encyclopedia() {
 				)}
 				<FlatList
 					ref={listRef}
-					// Scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
-					className="-mx-4 -mb-4"
+					className={TAB_SCREEN_LIST_CLASS_NAME}
 					// The previous results stay while the next search loads, rather than flashing an empty list
 					data={shown.taxa}
 					keyExtractor={(taxon) => String(taxon.id)}

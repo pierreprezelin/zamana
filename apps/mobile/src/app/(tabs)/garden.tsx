@@ -1,12 +1,11 @@
-import { Link, router, useIsFocused, useLocalSearchParams } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { FlatList, View } from "react-native";
 import Chip from "@/components/Chip";
 import { HeaderIconButton } from "@/components/HeaderIconButton";
 import SearchField from "@/components/SearchField";
 import StatusCard from "@/components/StatusCard";
-import { useTabBarOffset } from "@/components/TabBar";
-import { TabScreen } from "@/components/TabScreen";
+import { TAB_SCREEN_LIST_CLASS_NAME, TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
 import { groupCaresByPlant, nextCare } from "@/features/care/careSchedule";
 import { useCarePreferencesStore } from "@/features/care/useCarePreferencesStore";
@@ -27,8 +26,9 @@ import {
 	useCurrentPlants,
 	usePastPlants,
 } from "@/features/plants/usePlantStore";
-import { toISODate } from "@/utils/dates";
 import { pluralForm, t } from "@/utils/i18n";
+import { useTabBarOffset } from "@/utils/tabBarOffset";
+import { useToday } from "@/utils/useToday";
 
 type Tab = "current" | "past";
 
@@ -48,9 +48,7 @@ export default function GardenScreen() {
 	const tabBarOffset = useTabBarOffset();
 	const cares = useCareStore((state) => state.cares);
 	const climate = useCarePreferencesStore((state) => state.climate);
-	// Re-renders on focus, so a screen left open overnight catches up with the date
-	useIsFocused();
-	const today = toISODate(new Date());
+	const today = useToday();
 	// Once for the whole list, not in every row
 	const nextCares = useMemo(() => {
 		const caresByPlant = groupCaresByPlant(cares);
@@ -117,8 +115,7 @@ export default function GardenScreen() {
 						</View>
 					</View>
 					<FlatList
-						// Scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
-						className="-mx-4 -mb-4"
+						className={TAB_SCREEN_LIST_CLASS_NAME}
 						// numColumns can't change on the fly, and a new tab starts fresh (a background data swap left it blank)
 						key={`${viewMode}-${tab}`}
 						data={plants}

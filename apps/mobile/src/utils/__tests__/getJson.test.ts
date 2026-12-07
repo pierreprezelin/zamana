@@ -1,16 +1,11 @@
+import { mockFetch } from "@/test/mockFetch";
 import { getJson } from "@/utils/getJson";
-
-const respond = (ok: boolean, body: unknown = {}) => {
-	globalThis.fetch = jest.fn(() =>
-		Promise.resolve({ ok, status: ok ? 200 : 503, json: () => body }),
-	) as jest.Mock;
-};
 
 afterEach(() => jest.useRealTimers());
 
 describe("getJson", () => {
 	it("sends the params and the headers, and reads the answer", async () => {
-		respond(true, { total: 1 });
+		mockFetch({ total: 1 });
 
 		expect(
 			await getJson("https://api.example", { q: "ficus" }, { "X-Key": "1" }),
@@ -22,7 +17,7 @@ describe("getJson", () => {
 	});
 
 	it("fails when the service does", async () => {
-		respond(false);
+		mockFetch({}, 503);
 		await expect(getJson("https://api.example")).rejects.toThrow("503");
 	});
 

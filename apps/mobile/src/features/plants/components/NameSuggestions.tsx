@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { Keyboard, View } from "react-native";
 import Pressable from "@/components/Pressable";
 import Text from "@/components/Text";
 import type { Taxon } from "@/features/encyclopedia/inaturalist";
@@ -26,7 +26,11 @@ export function NameSuggestions({ taxa, onPick }: NameSuggestionsProps) {
 						"flex-row items-center gap-3 px-3 py-2",
 						index > 0 && "border-t border-line",
 					)}
-					onPress={() => onPick(taxon)}
+					// Otherwise iOS keeps the keyboard over the rest of the form
+					onPress={() => {
+						Keyboard.dismiss();
+						onPick(taxon);
+					}}
 				>
 					<PlantPhoto
 						url={taxon.photo?.thumbnailUrl}

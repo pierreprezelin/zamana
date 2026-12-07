@@ -10,10 +10,12 @@ import {
 import { useNotificationPermissionStore } from "@/features/notifications/useNotificationPermissionStore";
 import { useNotificationPreferencesStore } from "@/features/notifications/useNotificationPreferencesStore";
 import { usePlantStore } from "@/features/plants/usePlantStore";
+import { refreshDevicePlace } from "@/features/weather/devicePlace";
 import {
 	refreshForecast,
 	refreshWeather,
 } from "@/features/weather/refreshForecast";
+import { useLocationPermissionStore } from "@/features/weather/useLocationPermissionStore";
 import { useWeatherStore } from "@/features/weather/useWeatherStore";
 import { weatherNotifications } from "@/features/weather/weatherNotifications";
 import { toISODate } from "@/utils/dates";
@@ -139,6 +141,15 @@ export const startReminderScheduler = () => {
 		(state, previous) => state.plants !== previous.plants && refreshForecast(),
 	);
 	const refresh = () => refreshWeather().catch(() => undefined);
+	// Granted in the app, like in the onboarding: the settings show the place right away.
+	// Not the first read at launch, which only reads it when alerts need it
+	useLocationPermissionStore.subscribe(
+		(state, previous) =>
+			state.status === "granted" &&
+			previous.status !== null &&
+			previous.status !== "granted" &&
+			refreshDevicePlace().catch(() => undefined),
+	);
 	// Back from the system settings, or on a new day: a permission change reschedules by itself
 	AppState.addEventListener("change", (status) => {
 		if (status !== "active") return;
