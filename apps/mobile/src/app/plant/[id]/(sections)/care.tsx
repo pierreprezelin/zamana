@@ -1,6 +1,6 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { useLocalSearchParams } from "expo-router";
-import { useRef, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -31,7 +31,10 @@ import { lowerFirst, t } from "@/utils/i18n";
 import { useToday } from "@/utils/useToday";
 
 export default function PlantCareScreen() {
-	const { id } = useLocalSearchParams<{ id: string }>();
+	const { id, manage } = useLocalSearchParams<{
+		id: string;
+		manage?: "true";
+	}>();
 	const plant = usePlant(id);
 	const cares = usePlantCares(id);
 	const climate = useCarePreferencesStore((state) => state.climate);
@@ -42,6 +45,15 @@ export default function PlantCareScreen() {
 	const formSheetRef = useRef<BottomSheetModal>(null);
 	const [editedType, setEditedType] = useState<CareType | null>(null);
 	const today = useToday();
+
+	// Set by the header shortcut: the sheet lives here, the header in the layout
+	useEffect(() => {
+		const sheet = manageSheetRef.current;
+		// The sheet only mounts once the plant is loaded: keep the param until then
+		if (manage !== "true" || !plant || !sheet) return;
+		sheet.present();
+		router.setParams({ manage: undefined });
+	}, [manage, plant]);
 
 	if (!plant) return null;
 
@@ -146,34 +158,25 @@ export default function PlantCareScreen() {
 						))}
 					</View>
 
-					<View className="gap-3">
-						<View className="flex-row items-center justify-between">
+					{upcoming.length > 0 && (
+						<View className="gap-3">
 							<Text className="font-recoleta text-card-title text-foreground">
 								{t("care.upcoming")}
 							</Text>
-							<Button
-								variant="ghost"
-								title={t("care.manage")}
-								icon="options-outline"
-								// Same discreet link as "Voir tout" next to the garden title
-								className="min-h-8 px-0"
-								textClassName="text-muted"
-								onPress={() => manageSheetRef.current?.present()}
-							/>
+							<View className="gap-2">
+								{upcoming.map(({ care, dueDate }) => (
+									<UpcomingCareRow
+										key={care.id}
+										care={care}
+										plant={plant}
+										dueDate={dueDate}
+										progress={careProgress(care, today, context)}
+										today={today}
+									/>
+								))}
+							</View>
 						</View>
-						<View className="gap-2">
-							{upcoming.map(({ care, dueDate }) => (
-								<UpcomingCareRow
-									key={care.id}
-									care={care}
-									plant={plant}
-									dueDate={dueDate}
-									progress={careProgress(care, today, context)}
-									today={today}
-								/>
-							))}
-						</View>
-					</View>
+					)}
 				</Animated.ScrollView>
 			) : (
 				<View className="px-4" style={{ paddingTop }}>

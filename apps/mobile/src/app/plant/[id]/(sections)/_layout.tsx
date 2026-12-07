@@ -44,8 +44,11 @@ type Section = {
 		// Glyph about as big as the 17×16 back arrow
 		iconSize: number;
 		label: string;
-		path: "/edit" | "/history-entry";
-	};
+	} & (
+		| { path: "/edit" | "/history-entry" }
+		// Opens a sheet of the section itself, which reads this param
+		| { params: { manage: "true" } }
+	);
 };
 
 const sections: Section[] = [
@@ -60,7 +63,17 @@ const sections: Section[] = [
 			path: "/edit",
 		},
 	},
-	{ name: "care", path: "/care", label: t("plant.info.sections.care") },
+	{
+		name: "care",
+		path: "/care",
+		label: t("plant.info.sections.care"),
+		headerAction: {
+			icon: "options-outline",
+			iconSize: 22,
+			label: t("care.manageSheet.title"),
+			params: { manage: "true" },
+		},
+	},
 	{
 		name: "history",
 		path: "/history",
@@ -126,9 +139,9 @@ export default function PlantSectionsLayout() {
 		);
 	}
 
-	// The history of a past plant is read-only
+	// The care and history of a past plant are read-only
 	const headerAction =
-		plant.archivedAt && selectedSection?.name === "history"
+		plant.archivedAt && selectedSection?.name !== "index"
 			? undefined
 			: selectedSection?.headerAction;
 
@@ -150,15 +163,27 @@ export default function PlantSectionsLayout() {
 						<View
 							className={Platform.OS === "ios" ? "flex-row" : "-mr-3 flex-row"}
 						>
-							{headerAction && (
-								<Link href={`/plant/${id}${headerAction.path}`} asChild>
+							{headerAction &&
+								("path" in headerAction ? (
+									<Link href={`/plant/${id}${headerAction.path}`} asChild>
+										<HeaderIconButton
+											icon={headerAction.icon}
+											iconSize={headerAction.iconSize}
+											accessibilityLabel={headerAction.label}
+										/>
+									</Link>
+								) : (
 									<HeaderIconButton
 										icon={headerAction.icon}
 										iconSize={headerAction.iconSize}
 										accessibilityLabel={headerAction.label}
+										onPress={() => {
+											// Still shown over a pushed screen during the iOS back transition
+											if (pathname === `/plant/${id}/care`)
+												router.setParams(headerAction.params);
+										}}
 									/>
-								</Link>
-							)}
+								))}
 							<Link
 								href={{ pathname: "/plant/new", params: { from: id } }}
 								asChild

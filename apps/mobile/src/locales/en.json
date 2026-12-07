@@ -583,7 +583,6 @@
 		},
 		"todo": "To do",
 		"upcoming": "Upcoming care",
-		"manage": "Manage",
 		"skip": "Skip",
 		"markDone": "Mark {{care}} as done",
 		"skipCare": "Skip {{care}}",

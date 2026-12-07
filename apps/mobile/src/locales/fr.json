@@ -590,7 +590,6 @@
 		},
 		"todo": "À faire",
 		"upcoming": "Prochains soins",
-		"manage": "Gérer",
 		"skip": "Reporter",
 		"markDone": "Marquer le soin {{care}} comme fait",
 		"skipCare": "Reporter le soin {{care}}",
