@@ -71,6 +71,7 @@ import { outdoorHelper } from "@/features/weather/weatherLabels";
 import { errorFeedback, successFeedback } from "@/utils/haptics";
 import { t } from "@/utils/i18n";
 import { showErrorToast } from "@/utils/toast";
+import { useFocusedFieldInView } from "@/utils/useFocusedFieldInView";
 
 type ViewRef = ComponentRef<typeof View>;
 
@@ -162,6 +163,7 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 	const [needsApplied, setNeedsApplied] = useState(false);
 	const [limitedInfo, setLimitedInfo] = useState(prefill?.isPartial ?? false);
 	const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+	const trackScroll = useFocusedFieldInView(scrollRef);
 	const contentRef = useRef<ViewRef>(null);
 	const fieldRefs = useRef<Partial<Record<FormField, ViewRef | null>>>({});
 	const helpSheetRef = useRef<BottomSheetModal>(null);
@@ -307,6 +309,8 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 		>
 			<ScrollView
 				ref={scrollRef}
+				onScroll={trackScroll}
+				scrollEventThrottle={16}
 				keyboardShouldPersistTaps="handled"
 				// With the action bar padding, ends 32px above the button like the gap between sections
 				contentContainerClassName="px-4 pb-5.5"
