@@ -5,23 +5,23 @@
 	"main": "expo-router/entry",
 	"scripts": {
 		"start": "expo start --tunnel",
-		"eas-build-pre-install": "test -f assets/fonts/Recoleta-SemiBold.otf || curl -fsSL \"$RECOLETA_OTF_URL\" -o assets/fonts/Recoleta-SemiBold.otf",
 		"update:all": "expo run:android --no-bundler && expo run:ios --device --no-bundler && expo start --tunnel --clear",
 		"update:all:clean": "expo prebuild --clean && expo run:android --no-bundler && expo run:ios --device --no-bundler && expo start --tunnel --clear",
 		"update:android": "expo run:android --no-bundler && expo start --tunnel --clear",
 		"update:android:clean": "expo prebuild --clean --platform android && expo run:android --no-bundler && expo start --tunnel --clear",
 		"update:ios": "expo run:ios --device --no-bundler && expo start --tunnel --clear",
 		"update:ios:clean": "expo prebuild --clean --platform ios && expo run:ios --device --no-bundler && expo start --tunnel --clear",
-		"ts": "tsc --noEmit",
-		"test": "NODE_OPTIONS=--no-experimental-webstorage jest",
-		"test:coverage": "bun run test --coverage",
+		"eas-build-pre-install": "test -f assets/fonts/Recoleta-SemiBold.otf || curl -fsSL \"$RECOLETA_OTF_URL\" -o assets/fonts/Recoleta-SemiBold.otf",
 		"build:android:dev": "eas build --profile development --platform android --local",
 		"build:android:preview": "eas build --profile preview --platform android --local",
 		"build:android:release": "eas build --profile production --platform android --local",
 		"build:ios:dev": "eas build --profile development --platform ios --local",
 		"build:ios:preview": "eas build --profile preview --platform ios --local",
 		"build:ios:release": "eas build --profile production --platform ios --local",
-		"test:watch": "bun run test --watchAll"
+		"ts": "tsc --noEmit",
+		"test": "NODE_OPTIONS=--no-experimental-webstorage jest",
+		"test:watch": "bun run test --watchAll",
+		"test:coverage": "bun run test --coverage"
 	},
 	"jest": {
 		"preset": "jest-expo",
