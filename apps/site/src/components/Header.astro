@@ -4,13 +4,12 @@ import { Icon } from "astro-icon/components";
 import Logo from "@/assets/logo.svg";
 import Wordmark from "@/assets/wordmark.svg";
 import { GITHUB_URL } from "@/constants/stores";
-import type { Dictionary, Locale } from "@/i18n";
+import type { Dictionary, Locale, LocalePaths } from "@/i18n";
 
 interface Props {
 	t: Dictionary;
 	locale: Locale;
-	// The page path in each locale, the home page by default
-	paths?: Record<Locale, string>;
+	paths?: LocalePaths;
 }
 
 const { t, locale, paths } = Astro.props;
