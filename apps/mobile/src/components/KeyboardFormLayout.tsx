@@ -1,5 +1,5 @@
 import { type ReactNode, type Ref, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import {
 	KeyboardAwareScrollView,
 	type KeyboardAwareScrollViewRef,
@@ -11,8 +11,8 @@ import { withUniwind } from "uniwind";
 const StyledKeyboardAwareScrollView = withUniwind(KeyboardAwareScrollView);
 
 const ABOVE_KEYBOARD_SPACING = 16;
-// From the caret to the bottom border of a one-line field, which stays in sight above the actions
-const CARET_TO_FIELD_BOTTOM = 8;
+// iOS reports the caret line ~15px above the bottom of the one-line field, Android almost at it
+const CARET_TO_FIELD_BOTTOM = Platform.OS === "ios" ? 16 : 8;
 
 type KeyboardFormLayoutProps = {
 	children: ReactNode;
