@@ -88,7 +88,6 @@
 			"deleteKey": "Supprimer la clé",
 			"privacy": "Vos photos sont envoyées à Pl@ntNet pour être identifiées. La clé reste sur cet appareil.",
 			"quotaCount": "{{count}} / {{total}} identifications aujourd’hui",
-			"quotaRemaining": "{{remaining}} restantes",
 			"quotaExhausted": "Quota épuisé",
 			"quotaReset": "Remise à zéro à {{time}}",
 			"test": {

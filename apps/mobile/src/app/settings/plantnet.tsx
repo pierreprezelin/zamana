@@ -168,9 +168,11 @@ export default function PlantNetSettingsScreen() {
 							placeholder={KEY_EXAMPLE}
 							accessibilityLabel={t("identification.settings.keyLabel")}
 							autoCapitalize="none"
-							autoCorrect={false}
 							autoComplete="off"
-							secureTextEntry
+							// Shown to check it, but kept out of what the keyboard learns
+							autoCorrect={false}
+							spellCheck={false}
+							keyboardType="visible-password"
 							maxLength={100}
 							returnKeyType="done"
 							submitBehavior="submit"
@@ -181,19 +183,23 @@ export default function PlantNetSettingsScreen() {
 				</View>
 
 				{apiKey && (
-					<View className="gap-4">
-						{quota && <QuotaGauge quota={quota} />}
-						<View className="flex-row items-center gap-2">
-							<Ionicons
-								name={feedback.icon}
-								size={18}
-								className={feedback.className}
-							/>
-							<Text className={`flex-1 ${feedback.className}`}>
-								{t(`identification.settings.test.${status}`)}
-							</Text>
-						</View>
-					</View>
+					<QuotaGauge
+						quota={quota}
+						status={
+							<View className="flex-shrink flex-row items-center gap-1">
+								<Ionicons
+									name={feedback.icon}
+									size={14}
+									className={feedback.className}
+								/>
+								<Text
+									className={`flex-shrink text-right text-xs ${feedback.className}`}
+								>
+									{t(`identification.settings.test.${status}`)}
+								</Text>
+							</View>
+						}
+					/>
 				)}
 
 				<LimitedInfoNote message={t("identification.settings.privacy")} />
@@ -257,7 +263,15 @@ function Step({
 	);
 }
 
-function QuotaGauge({ quota }: { quota: Quota }) {
+// The test status of the key sits next to the reset time, or alone before the quota is known
+function QuotaGauge({
+	quota,
+	status,
+}: {
+	quota: Quota | null;
+	status: ReactNode;
+}) {
+	if (!quota) return status;
 	const exhausted = isExhausted(quota);
 	const used = quota.total > 0 ? Math.min(1, quota.count / quota.total) : 1;
 	const resetAt = nextReset(new Date()).toLocaleTimeString(locale(), {
@@ -274,13 +288,11 @@ function QuotaGauge({ quota }: { quota: Quota }) {
 						total: quota.total,
 					})}
 				</Text>
-				<Text className={exhausted ? "text-danger" : "text-muted"}>
-					{exhausted
-						? t("identification.settings.quotaExhausted")
-						: t("identification.settings.quotaRemaining", {
-								remaining: quota.remaining,
-							})}
-				</Text>
+				{exhausted && (
+					<Text className="text-danger">
+						{t("identification.settings.quotaExhausted")}
+					</Text>
+				)}
 			</View>
 			<View
 				accessible
@@ -293,9 +305,12 @@ function QuotaGauge({ quota }: { quota: Quota }) {
 					style={{ width: `${used * 100}%` }}
 				/>
 			</View>
-			<Text className="text-xs text-muted">
-				{t("identification.settings.quotaReset", { time: resetAt })}
-			</Text>
+			<View className="flex-row justify-between gap-4">
+				<Text className="text-xs text-muted">
+					{t("identification.settings.quotaReset", { time: resetAt })}
+				</Text>
+				{status}
+			</View>
 		</View>
 	);
 }
