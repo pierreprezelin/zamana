@@ -91,7 +91,7 @@ export default function GardenScreen() {
 			showSettings
 		>
 			{hasPlants ? (
-				<View className="flex-1 gap-4">
+				<View className="flex-1 gap-2">
 					<View className="gap-4">
 						<SearchField
 							value={query}
@@ -138,8 +138,8 @@ export default function GardenScreen() {
 						keyboardShouldPersistTaps="handled"
 						contentContainerClassName={
 							viewMode === "grid" || !plants.length
-								? "gap-4 px-4"
-								: "gap-2 px-4"
+								? "gap-4 px-4 pt-2"
+								: "gap-2 px-4 pt-2"
 						}
 						contentContainerStyle={{ paddingBottom: tabBarOffset + 16 }}
 						columnWrapperClassName={viewMode === "grid" ? "gap-2" : undefined}

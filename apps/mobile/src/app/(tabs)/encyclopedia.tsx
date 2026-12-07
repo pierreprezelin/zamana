@@ -169,7 +169,7 @@ function Encyclopedia() {
 
 	return (
 		<TabScreen title={t("tabs.encyclopedia")} subtitle={subtitle} showSettings>
-			<View className="flex-1 gap-4">
+			<View className="flex-1 gap-2">
 				<SearchField
 					value={query}
 					onChangeText={setQuery}
@@ -204,7 +204,7 @@ function Encyclopedia() {
 						horizontal
 						showsHorizontalScrollIndicator={false}
 						accessibilityRole="tablist"
-						className="-mx-4 shrink-0 grow-0"
+						className="-mx-4 mt-2 shrink-0 grow-0"
 						contentContainerClassName="gap-2 px-4"
 					>
 						{CATEGORIES.map((key) => (
@@ -234,7 +234,7 @@ function Encyclopedia() {
 					)}
 					keyboardDismissMode="on-drag"
 					keyboardShouldPersistTaps="handled"
-					contentContainerClassName="gap-2 px-4"
+					contentContainerClassName="gap-2 px-4 pt-2"
 					contentContainerStyle={{ paddingBottom: tabBarOffset + 16 }}
 					onEndReached={searching ? search.loadMore : undefined}
 					onEndReachedThreshold={0.5}

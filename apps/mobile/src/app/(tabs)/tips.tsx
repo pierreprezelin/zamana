@@ -49,7 +49,7 @@ export default function TipsScreen() {
 			{availability !== "ready" ? (
 				<ArticlesUnavailable availability={availability} onRetry={retry} />
 			) : (
-				<>
+				<View className="flex-1 gap-2">
 					<SearchField
 						value={query}
 						onChangeText={setQuery}
@@ -65,7 +65,7 @@ export default function TipsScreen() {
 							)}
 							keyboardDismissMode="on-drag"
 							keyboardShouldPersistTaps="handled"
-							contentContainerClassName="gap-2 px-4"
+							contentContainerClassName="gap-2 px-4 pt-4"
 							contentContainerStyle={{ paddingBottom: tabBarOffset + 16 }}
 							ListEmptyComponent={
 								<StatusCard
@@ -78,7 +78,7 @@ export default function TipsScreen() {
 					) : (
 						<ScrollView
 							className="-mx-4 -mb-4"
-							contentContainerClassName="gap-3 px-4"
+							contentContainerClassName="gap-3 px-4 pt-4"
 							contentContainerStyle={{ paddingBottom: tabBarOffset + 16 }}
 						>
 							<Text className="font-recoleta text-card-title text-foreground">
@@ -99,7 +99,7 @@ export default function TipsScreen() {
 							</View>
 						</ScrollView>
 					)}
-				</>
+				</View>
 			)}
 		</TabScreen>
 	);

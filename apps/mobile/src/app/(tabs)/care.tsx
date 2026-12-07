@@ -163,7 +163,7 @@ export default function CareScreen() {
 					</Link>
 				</StatusCard>
 			) : (
-				<>
+				<View className="flex-1 gap-2">
 					<ScrollView
 						horizontal
 						showsHorizontalScrollIndicator={false}
@@ -184,7 +184,7 @@ export default function CareScreen() {
 					<ScrollView
 						// Scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
 						className="-mx-4 -mb-4"
-						contentContainerClassName="gap-6 px-4"
+						contentContainerClassName="gap-6 px-4 pt-4"
 						contentContainerStyle={{ paddingBottom: tabBarOffset + 16 }}
 					>
 						<RemindersOffBanner />
@@ -215,7 +215,7 @@ export default function CareScreen() {
 							remindersOff={remindersOff}
 						/>
 					</ScrollView>
-				</>
+				</View>
 			)}
 		</TabScreen>
 	);
