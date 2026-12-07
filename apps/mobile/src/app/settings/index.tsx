@@ -81,7 +81,7 @@ export default function SettingsScreen() {
 				/>
 			</View>
 			<Text className="mt-auto text-center text-xs text-foreground opacity-50">
-				v{nativeApplicationVersion}-beta.4 · {t("settings.openSource")}
+				v{nativeApplicationVersion}-beta.5 · {t("settings.openSource")}
 			</Text>
 		</View>
 	);
