@@ -2,6 +2,7 @@ import { DateTimePicker } from "@expo/ui/community/datetime-picker";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useRef, useState } from "react";
 import { Platform } from "react-native";
+import { useCSSVariable } from "uniwind";
 import BottomSheet from "@/components/BottomSheet";
 import Button from "@/components/Button";
 import FieldButton from "@/components/FieldButton";
@@ -30,6 +31,7 @@ export function ReminderTimeField({
 }: ReminderTimeFieldProps) {
 	const sheetRef = useRef<BottomSheetModal>(null);
 	const [androidDialogOpen, setAndroidDialogOpen] = useState(false);
+	const primary = useCSSVariable("--color-primary") as string;
 	const pickerProps = {
 		mode: "time" as const,
 		value: atReminderTime(value, new Date()),
@@ -83,6 +85,7 @@ export function ReminderTimeField({
 						{...pickerProps}
 						display="spinner"
 						locale={locale()}
+						accentColor={primary}
 					/>
 				</BottomSheet>
 			)}
