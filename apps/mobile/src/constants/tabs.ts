@@ -40,3 +40,7 @@ export const tabs: Tab[] = [
 		icon: { default: "bookmarks-outline", selected: "bookmarks" },
 	},
 ];
+
+// Undefined until a tab is focused, the first one is then shown
+export const tabLabel = (name: string | undefined) =>
+	(tabs.find((tab) => tab.name === name) ?? tabs[0])?.label;

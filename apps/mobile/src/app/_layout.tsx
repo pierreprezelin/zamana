@@ -10,6 +10,7 @@ import { type ErrorBoundaryProps, router, Stack } from "expo-router";
 import {
 	DarkTheme,
 	DefaultTheme,
+	getFocusedRouteNameFromRoute,
 	ThemeProvider,
 } from "expo-router/react-navigation";
 import { StatusBar } from "expo-status-bar";
@@ -33,6 +34,7 @@ import {
 // Loaded eagerly so the saved theme is applied before the first render
 import "@/features/theme/useThemeStore";
 import { useCSSVariable } from "uniwind";
+import { tabLabel } from "@/constants/tabs";
 import { t } from "@/utils/i18n";
 
 defineWeatherTask();
@@ -104,7 +106,14 @@ function RootLayout() {
 								<Stack.Screen name="welcome" options={{ headerShown: false }} />
 							</Stack.Protected>
 							<Stack.Protected guard={onboardingCompleted}>
-								<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+								<Stack.Screen
+									name="(tabs)"
+									options={({ route }) => ({
+										headerShown: false,
+										// Names the tab in the menu of a long press on the back button
+										title: tabLabel(getFocusedRouteNameFromRoute(route)),
+									})}
+								/>
 							</Stack.Protected>
 							<Stack.Screen
 								name="settings/index"
