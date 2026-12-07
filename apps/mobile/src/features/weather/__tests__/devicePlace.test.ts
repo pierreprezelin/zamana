@@ -122,6 +122,26 @@ describe("refreshDevicePlace", () => {
 		expect(mocked.reverseGeocodeAsync).not.toHaveBeenCalled();
 		expect(useWeatherStore.getState().place).toBe(lyon);
 	});
+
+	it("names the town once it can be looked up, at the same position", async () => {
+		useWeatherStore.setState({
+			place: { name: "45.8, 4.8", latitude: 45.8, longitude: 4.8 },
+		});
+
+		await refreshDevicePlace();
+
+		expect(useWeatherStore.getState().place?.name).toBe("Lyon, France");
+	});
+
+	it("keeps the place as is while the town still cannot be looked up", async () => {
+		const unnamed = { name: "45.8, 4.8", latitude: 45.8, longitude: 4.8 };
+		useWeatherStore.setState({ place: unnamed });
+		mocked.reverseGeocodeAsync.mockRejectedValue(new Error("offline"));
+
+		await refreshDevicePlace();
+
+		expect(useWeatherStore.getState().place).toBe(unnamed);
+	});
 });
 
 describe("switchToDevicePlace", () => {

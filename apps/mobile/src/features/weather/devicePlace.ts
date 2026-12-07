@@ -8,13 +8,17 @@ import {
 } from "@/features/weather/useWeatherStore";
 import type { Place } from "@/features/weather/weatherTypes";
 
+// Stands for the town until it can be looked up
+const positionName = (latitude: number, longitude: number) =>
+	`${latitude}, ${longitude}`;
+
 const placeName = async (latitude: number, longitude: number) => {
 	const [address] = await Location.reverseGeocodeAsync({
 		latitude,
 		longitude,
 	}).catch(() => []);
 	const name = [address?.city, address?.country].filter(Boolean).join(", ");
-	return name || `${latitude}, ${longitude}`;
+	return name || positionName(latitude, longitude);
 };
 
 const POSITION_TIMEOUT_MS = 10_000;
@@ -56,9 +60,14 @@ const readDevicePlace = async () => {
 	if (useWeatherStore.getState().source !== "device") return;
 	const position = await readPosition();
 	if (!position) return;
-	// Same place: no new geocoding, no write, no refetch
-	if (samePlace(useWeatherStore.getState().place, position)) return;
-	useWeatherStore.getState().setDevicePlace(await withName(position));
+	const known = useWeatherStore.getState().place;
+	// Same named place: no new geocoding, no write, no refetch
+	const unnamed =
+		known?.name === positionName(position.latitude, position.longitude);
+	if (samePlace(known, position) && !unnamed) return;
+	const place = await withName(position);
+	if (samePlace(known, place) && place.name === known?.name) return;
+	useWeatherStore.getState().setDevicePlace(place);
 };
 
 let pending: Promise<void> | undefined;
