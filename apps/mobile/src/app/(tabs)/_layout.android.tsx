@@ -4,10 +4,10 @@ import {
 	TAB_BAR_SHADOW,
 	TabBarIndicator,
 	TabBarItem,
-	useTabBarBottom,
 	useTabBarIndicator,
 } from "@/components/TabBar";
 import { tabs } from "@/constants/tabs";
+import { useTabBarBottom } from "@/utils/tabBarOffset";
 
 export default function TabsLayout() {
 	const bottom = useTabBarBottom();

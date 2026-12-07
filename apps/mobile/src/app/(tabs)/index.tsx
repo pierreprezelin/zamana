@@ -1,7 +1,6 @@
 import { useIsFocused } from "expo-router";
 import { useMemo } from "react";
 import { View } from "react-native";
-import { useTabBarOffset } from "@/components/TabBar";
 import { TabScreen } from "@/components/TabScreen";
 import { ResourcesPreview } from "@/features/articles/components/ResourcesPreview";
 import { TodayTasks } from "@/features/care/components/TodayTasks";
@@ -28,6 +27,7 @@ import {
 import { useWeatherAlert } from "@/features/weather/useWeatherAlert";
 import { toISODate } from "@/utils/dates";
 import { pluralForm, t } from "@/utils/i18n";
+import { useTabBarOffset } from "@/utils/tabBarOffset";
 
 export default function TodayScreen() {
 	const name = useUserStore((state) => state.name);

@@ -16,7 +16,6 @@ import SearchField, {
 	REMOTE_SEARCH_MAX_LENGTH,
 } from "@/components/SearchField";
 import StatusCard from "@/components/StatusCard";
-import { useTabBarOffset } from "@/components/TabBar";
 import { TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
 import { LoadState } from "@/features/encyclopedia/components/LoadState";
@@ -43,6 +42,7 @@ import { useIdentify } from "@/features/identification/useIdentify";
 import { PhotoSourceSheet } from "@/features/plants/components/PhotoSourceSheet";
 import { usePlantStore } from "@/features/plants/usePlantStore";
 import { locale, pluralForm, t } from "@/utils/i18n";
+import { useTabBarOffset } from "@/utils/tabBarOffset";
 import { SEARCH_MIN_LENGTH } from "@/utils/useDebouncedSearch";
 import { useIsMounted } from "@/utils/useIsMounted";
 

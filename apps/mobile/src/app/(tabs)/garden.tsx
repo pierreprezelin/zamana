@@ -5,7 +5,6 @@ import Chip from "@/components/Chip";
 import { HeaderIconButton } from "@/components/HeaderIconButton";
 import SearchField from "@/components/SearchField";
 import StatusCard from "@/components/StatusCard";
-import { useTabBarOffset } from "@/components/TabBar";
 import { TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
 import { groupCaresByPlant, nextCare } from "@/features/care/careSchedule";
@@ -29,6 +28,7 @@ import {
 } from "@/features/plants/usePlantStore";
 import { toISODate } from "@/utils/dates";
 import { pluralForm, t } from "@/utils/i18n";
+import { useTabBarOffset } from "@/utils/tabBarOffset";
 
 type Tab = "current" | "past";
 

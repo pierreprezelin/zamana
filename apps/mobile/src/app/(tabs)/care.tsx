@@ -4,7 +4,6 @@ import { ScrollView, View } from "react-native";
 import Button from "@/components/Button";
 import Chip from "@/components/Chip";
 import StatusCard from "@/components/StatusCard";
-import { useTabBarOffset } from "@/components/TabBar";
 import { TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
 import {
@@ -29,6 +28,7 @@ import { displayName } from "@/features/plants/plantLabels";
 import { usePlantStore } from "@/features/plants/usePlantStore";
 import { toISODate } from "@/utils/dates";
 import { lowerFirst, t } from "@/utils/i18n";
+import { useTabBarOffset } from "@/utils/tabBarOffset";
 
 type SectionProps = {
 	title: string;

@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { FlatList, ScrollView, View } from "react-native";
 import SearchField from "@/components/SearchField";
 import StatusCard from "@/components/StatusCard";
-import { useTabBarOffset } from "@/components/TabBar";
 import { TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
 import {
@@ -15,6 +14,7 @@ import { ArticlesUnavailable } from "@/features/articles/components/ArticlesUnav
 import { CategoryCard } from "@/features/articles/components/CategoryCard";
 import { useArticles } from "@/features/articles/useArticles";
 import { pluralForm, t } from "@/utils/i18n";
+import { useTabBarOffset } from "@/utils/tabBarOffset";
 
 const CARDS_PER_ROW = 2;
 const categoryRows = Array.from(
