@@ -13,7 +13,7 @@ import {
 	type TabTriggerSlotProps,
 } from "expo-router/ui";
 import { useMemo, useRef, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import Animated, {
 	useAnimatedStyle,
 	useSharedValue,
@@ -144,7 +144,10 @@ export default function PlantSectionsLayout() {
 						/>
 					),
 					headerRight: () => (
-						<View className="-mr-3 flex-row">
+						// The negative margin aligns the icons with the gutter on Android, on iOS it pushes them out of the glass bubble
+						<View
+							className={Platform.OS === "ios" ? "flex-row" : "-mr-3 flex-row"}
+						>
 							{headerAction && (
 								<Link href={`/plant/${id}${headerAction.path}`} asChild>
 									<HeaderIconButton
