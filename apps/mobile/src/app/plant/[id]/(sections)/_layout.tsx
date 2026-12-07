@@ -32,6 +32,7 @@ import { PlantSheetScrollProvider } from "@/features/plants/components/PlantShee
 import { displayName } from "@/features/plants/plantLabels";
 import { usePlant } from "@/features/plants/usePlantStore";
 import { t } from "@/utils/i18n";
+import { useLastDefined } from "@/utils/useLastDefined";
 
 type Section = {
 	name: string;
@@ -87,6 +88,10 @@ export default function PlantSectionsLayout() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const plant = usePlant(id);
 	const pathname = usePathname();
+	// While a screen is pushed over the plant, the pathname is its own; iOS only restores it once the back transition ends
+	const selectedSection = useLastDefined(
+		sections.find((section) => pathname === `/plant/${id}${section.path}`),
+	);
 	const wasShown = useRef(false);
 	if (plant) wasShown.current = true;
 	const fadingTitle = useFadingHeaderTitle();
@@ -121,14 +126,11 @@ export default function PlantSectionsLayout() {
 		);
 	}
 
-	const section = sections.find(
-		(section) => pathname === `/plant/${id}${section.path}`,
-	);
 	// The history of a past plant is read-only
 	const headerAction =
-		plant.archivedAt && section?.name === "history"
+		plant.archivedAt && selectedSection?.name === "history"
 			? undefined
-			: section?.headerAction;
+			: selectedSection?.headerAction;
 
 	return (
 		// Back leaves the plant, wherever it was opened, instead of walking back through its sections
@@ -227,7 +229,7 @@ export default function PlantSectionsLayout() {
 						>
 							<TabChip
 								label={section.label}
-								selected={pathname === `/plant/${id}${section.path}`}
+								selected={selectedSection?.name === section.name}
 							/>
 						</TabTrigger>
 					))}
