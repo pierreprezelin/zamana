@@ -11,7 +11,10 @@ import SegmentedControl from "@/components/SegmentedControl";
 import Text from "@/components/Text";
 import WarningBanner from "@/components/WarningBanner";
 import { usePlantStore } from "@/features/plants/usePlantStore";
-import { switchToDevicePlace } from "@/features/weather/devicePlace";
+import {
+	refreshDevicePlace,
+	switchToDevicePlace,
+} from "@/features/weather/devicePlace";
 import { searchCities } from "@/features/weather/openMeteo";
 import { useLocationPermissionStore } from "@/features/weather/useLocationPermissionStore";
 import {
@@ -123,8 +126,10 @@ export function WeatherPlaceSettings() {
 	const [mode, setMode] = useState<PlaceSource>(source);
 	const [switching, setSwitching] = useState(false);
 
+	// Without an outdoor plant, the position is only read here
 	useEffect(() => {
 		permission.refresh();
+		refreshDevicePlace().catch(() => undefined);
 	}, [permission.refresh]);
 
 	// The chosen city stays until the position can replace it

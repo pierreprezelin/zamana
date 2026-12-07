@@ -1,6 +1,7 @@
 import * as Notifications from "expo-notifications";
 import { AppState, type AppStateStatus } from "react-native";
 import type { Care } from "@/features/care/careTypes";
+import { refreshDevicePlace } from "@/features/weather/devicePlace";
 import { refreshForecast } from "@/features/weather/refreshForecast";
 
 const mockPreferences = { remindersEnabled: true, reminderTime: "09:00" };
@@ -95,6 +96,12 @@ jest.mock("@/features/notifications/useNotificationPermissionStore", () => ({
 		subscribe: jest.fn(),
 	},
 }));
+jest.mock("@/features/weather/devicePlace", () => ({
+	refreshDevicePlace: jest.fn(() => Promise.resolve()),
+}));
+jest.mock("@/features/weather/useLocationPermissionStore", () => ({
+	useLocationPermissionStore: { subscribe: jest.fn() },
+}));
 jest.mock("@/features/weather/useWeatherStore", () => ({
 	useWeatherStore: { getState: () => mockWeather, subscribe: jest.fn() },
 }));
@@ -109,6 +116,8 @@ const { useNotificationPreferencesStore } =
 	require("@/features/notifications/useNotificationPreferencesStore") as typeof import("@/features/notifications/useNotificationPreferencesStore");
 const { useNotificationPermissionStore } =
 	require("@/features/notifications/useNotificationPermissionStore") as typeof import("@/features/notifications/useNotificationPermissionStore");
+const { useLocationPermissionStore } =
+	require("@/features/weather/useLocationPermissionStore") as typeof import("@/features/weather/useLocationPermissionStore");
 const { useWeatherStore } =
 	require("@/features/weather/useWeatherStore") as typeof import("@/features/weather/useWeatherStore");
 const { enqueueReschedule, rescheduleReminders, startReminderScheduler } =
@@ -251,6 +260,7 @@ describe("startReminderScheduler", () => {
 	let notificationPreferencesListener: Listener;
 	let permissionListener: Listener;
 	let weatherListeners: Listener[];
+	let locationListener: Listener;
 
 	// The scheduler starts once per app launch, so once for these tests
 	const start = async () => {
@@ -270,6 +280,7 @@ describe("startReminderScheduler", () => {
 				useNotificationPermissionStore,
 			);
 			weatherListeners = listenersOf(useWeatherStore);
+			[locationListener = () => {}] = listenersOf(useLocationPermissionStore);
 		}
 		await wait();
 		jest.clearAllMocks();
@@ -406,5 +417,23 @@ describe("startReminderScheduler", () => {
 			} as never,
 		);
 		expect(refreshForecast).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
+		["once granted", "granted", "undetermined", 1],
+		[
+			"at its first read, the launch reads it if alerts need it",
+			"granted",
+			null,
+			0,
+		],
+		["while still granted", "granted", "granted", 0],
+		["once denied", "denied", "undetermined", 0],
+	])("reads the device place %s", async (_, status, previous, reads) => {
+		await start();
+
+		locationListener({ status } as never, { status: previous } as never);
+
+		expect(refreshDevicePlace).toHaveBeenCalledTimes(reads);
 	});
 });

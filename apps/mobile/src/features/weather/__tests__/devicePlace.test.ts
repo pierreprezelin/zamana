@@ -93,6 +93,25 @@ describe("refreshDevicePlace", () => {
 		expect(useWeatherStore.getState().place).toBe(annecy);
 	});
 
+	it("names the place once when asked again during a read", async () => {
+		await Promise.all([refreshDevicePlace(), refreshDevicePlace()]);
+
+		expect(mocked.reverseGeocodeAsync).toHaveBeenCalledTimes(1);
+	});
+
+	it("reads again when the permission is granted during a read", async () => {
+		mocked.getForegroundPermissionsAsync.mockResolvedValueOnce({
+			status: "undetermined",
+			canAskAgain: true,
+		} as Location.LocationPermissionResponse);
+
+		const opening = refreshDevicePlace();
+		const granted = refreshDevicePlace();
+		await Promise.all([opening, granted]);
+
+		expect(useWeatherStore.getState().place?.name).toBe("Lyon, France");
+	});
+
 	it("keeps the place as is while the rounded position does not change", async () => {
 		const lyon = { name: "Lyon, France", latitude: 45.8, longitude: 4.8 };
 		useWeatherStore.setState({ place: lyon });
