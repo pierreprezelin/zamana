@@ -5,6 +5,9 @@ node_modules/
 .env*
 !.env.example
 
+# Impeccable
+.impeccable/
+
 # macOS
 .DS_Store
 
