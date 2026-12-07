@@ -1,4 +1,4 @@
-import { Link, router, useIsFocused, useLocalSearchParams } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { FlatList, View } from "react-native";
 import Chip from "@/components/Chip";
@@ -26,9 +26,9 @@ import {
 	useCurrentPlants,
 	usePastPlants,
 } from "@/features/plants/usePlantStore";
-import { toISODate } from "@/utils/dates";
 import { pluralForm, t } from "@/utils/i18n";
 import { useTabBarOffset } from "@/utils/tabBarOffset";
+import { useToday } from "@/utils/useToday";
 
 type Tab = "current" | "past";
 
@@ -48,9 +48,7 @@ export default function GardenScreen() {
 	const tabBarOffset = useTabBarOffset();
 	const cares = useCareStore((state) => state.cares);
 	const climate = useCarePreferencesStore((state) => state.climate);
-	// Re-renders on focus, so a screen left open overnight catches up with the date
-	useIsFocused();
-	const today = toISODate(new Date());
+	const today = useToday();
 	// Once for the whole list, not in every row
 	const nextCares = useMemo(() => {
 		const caresByPlant = groupCaresByPlant(cares);
