@@ -308,6 +308,7 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 					<>
 						<Button
 							title={plant ? t("common.save") : t("plant.form.add")}
+							icon={plant ? undefined : "add-outline"}
 							loading={saving}
 							onPress={submit}
 						/>
