@@ -40,7 +40,7 @@ export function PhotoPicker({
 					>
 						<PlantPhoto url={uri} className="size-full rounded-2xl" />
 					</Pressable>
-					<View className="items-start gap-3">
+					<View className="items-start">
 						<Button
 							variant="ghost"
 							title={t("plant.photo.importAnother")}
@@ -53,8 +53,8 @@ export function PhotoPicker({
 							variant="ghostDanger"
 							title={t("plant.photo.delete")}
 							className="h-auto px-0"
-							// The top slop stays within the gap so it never covers the button above
-							hitSlop={12}
+							// No top slop: it would cover the button right above
+							hitSlop={{ bottom: 12, left: 12, right: 12 }}
 							onPress={() => onChange(null)}
 						/>
 					</View>
