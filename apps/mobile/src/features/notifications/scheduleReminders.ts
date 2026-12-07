@@ -154,6 +154,7 @@ export const startReminderScheduler = () => {
 	AppState.addEventListener("change", (status) => {
 		if (status !== "active") return;
 		useNotificationPermissionStore.getState().refresh();
+		useLocationPermissionStore.getState().refresh();
 		refresh();
 		if (scheduledOn !== toISODate(new Date())) schedule();
 	});

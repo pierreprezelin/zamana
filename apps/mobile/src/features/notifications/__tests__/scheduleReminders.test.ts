@@ -90,6 +90,7 @@ jest.mock("@/features/notifications/useNotificationPreferencesStore", () => ({
 		subscribe: jest.fn(),
 	},
 }));
+const mockLocationPermission = { refresh: jest.fn(() => Promise.resolve()) };
 jest.mock("@/features/notifications/useNotificationPermissionStore", () => ({
 	useNotificationPermissionStore: {
 		getState: () => mockPermission,
@@ -100,7 +101,10 @@ jest.mock("@/features/weather/devicePlace", () => ({
 	refreshDevicePlace: jest.fn(() => Promise.resolve()),
 }));
 jest.mock("@/features/weather/useLocationPermissionStore", () => ({
-	useLocationPermissionStore: { subscribe: jest.fn() },
+	useLocationPermissionStore: {
+		getState: () => mockLocationPermission,
+		subscribe: jest.fn(),
+	},
 }));
 jest.mock("@/features/weather/useWeatherStore", () => ({
 	useWeatherStore: { getState: () => mockWeather, subscribe: jest.fn() },
@@ -303,6 +307,15 @@ describe("startReminderScheduler", () => {
 		foreground("active");
 		await wait();
 		expect(cancels()).toBe(2);
+	});
+
+	// With a chosen city, nothing else reads it again after a grant in the system settings
+	it("reads the location permission again back in the app", async () => {
+		await start();
+
+		foreground("active");
+
+		expect(mockLocationPermission.refresh).toHaveBeenCalled();
 	});
 
 	it("tries again back in the app after a failed pass", async () => {
