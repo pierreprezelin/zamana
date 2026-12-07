@@ -4,7 +4,6 @@ const SCREEN_PADDING = 16;
 const GRID_GAP = 8;
 export const GRID_COLUMNS = 3;
 
-// Width of a plant tile in the garden grid, also used for the form photo
 export const useGridTileWidth = () => {
 	const { width } = useWindowDimensions();
 	return (

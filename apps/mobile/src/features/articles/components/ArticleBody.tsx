@@ -16,7 +16,6 @@ const inlineClassNames: Record<InlinePart["style"], string | undefined> = {
 function InlineText({ text }: { text: string }) {
 	return parseInline(text).map((part, index) => (
 		<Text
-			// The parts of a text never move
 			// biome-ignore lint/suspicious/noArrayIndexKey: static content
 			key={index}
 			className={inlineClassNames[part.style]}
@@ -57,7 +56,6 @@ export function ArticleBody({ markdown }: { markdown: string }) {
 				return (
 					<View key={key} className="gap-2">
 						{block.items.map((item, itemIndex) => (
-							// Two items can share a text, and the list never reorders
 							// biome-ignore lint/suspicious/noArrayIndexKey: static content
 							<View key={itemIndex} className="flex-row gap-2">
 								<Text className={PARAGRAPH}>

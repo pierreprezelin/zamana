@@ -1,7 +1,6 @@
 import { View } from "react-native";
 import { Bone, SkeletonGroup } from "@/components/Skeleton";
 
-// The shape of a TaxonCard while results load
 function TaxonCardSkeleton() {
 	return (
 		<View className="flex-row items-center gap-3 rounded-2xl border border-line bg-surface p-4">

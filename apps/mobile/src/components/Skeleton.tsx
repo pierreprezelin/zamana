@@ -51,7 +51,6 @@ export function SkeletonGroup({
 	);
 }
 
-// Stands for content still loading, with its size and shape, inside a SkeletonGroup
 export function Bone({ className }: { className?: string }) {
 	return <View className={twMerge("rounded-xl bg-primary-tint", className)} />;
 }

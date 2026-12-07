@@ -72,7 +72,6 @@ const cropAroundCenter = async (uri: string, aspect: [number, number]) => {
 	}
 };
 
-// Returns the temporary picked uri, or null if the user cancelled
 export const pickPhoto = async (
 	source: PhotoSource,
 	aspect: [number, number],

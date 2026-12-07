@@ -21,7 +21,6 @@ type KeyboardFormLayoutProps = {
 	contentContainerClassName?: string;
 };
 
-// A form whose focused field and action bar both stay above the keyboard
 export default function KeyboardFormLayout({
 	children,
 	actions,
