@@ -16,6 +16,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { AppState, Platform, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { HeaderBackButton } from "@/components/HeaderBackButton";
@@ -79,82 +80,84 @@ function RootLayout() {
 	return (
 		<GestureHandlerRootView style={{ flex: 1 }}>
 			<ThemeProvider value={navigationTheme}>
-				<BottomSheetModalProvider>
-					<StatusBar style="auto" />
-					<Stack
-						screenOptions={{
-							headerTitleStyle: {
-								fontFamily: "Recoleta-SemiBold",
-								fontSize: 20,
-							},
-							headerTitleAlign: "left",
-							headerStyle: {
-								backgroundColor: navigationTheme.colors.background,
-							},
-							headerShadowVisible: false,
-							headerTintColor: navigationTheme.colors.text,
-							headerBackButtonDisplayMode: "minimal",
-							headerLeft:
-								Platform.OS === "android" ? HeaderBackButton : undefined,
-						}}
-					>
-						<Stack.Protected guard={!onboardingCompleted}>
-							<Stack.Screen name="welcome" options={{ headerShown: false }} />
-						</Stack.Protected>
-						<Stack.Protected guard={onboardingCompleted}>
-							<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-						</Stack.Protected>
-						<Stack.Screen
-							name="settings/index"
-							options={{ title: t("screens.settings") }}
-						/>
-						<Stack.Screen
-							name="settings/notifications"
-							options={{ title: t("screens.notifications") }}
-						/>
-						<Stack.Screen
-							name="settings/location"
-							options={{ title: t("screens.location") }}
-						/>
-						<Stack.Screen
-							name="settings/home"
-							options={{ title: t("screens.home") }}
-						/>
-						<Stack.Screen
-							name="settings/ergonomics"
-							options={{ title: t("screens.ergonomics") }}
-						/>
-						<Stack.Screen
-							name="settings/plantnet"
-							options={{ title: t("screens.plantnet") }}
-						/>
-						<Stack.Screen
-							name="settings/about"
-							options={{ title: t("screens.about") }}
-						/>
-						<Stack.Screen
-							name="plant/new"
-							options={{ title: t("screens.newPlant") }}
-						/>
-						<Stack.Screen
-							name="plant/[id]/(sections)"
-							options={{ title: "" }}
-						/>
-						<Stack.Screen
-							name="plant/[id]/edit"
-							options={{ title: t("screens.editPlant") }}
-						/>
-						<Stack.Screen
-							name="plant/[id]/history-entry"
-							options={{ title: t("screens.historyEntry") }}
-						/>
-						<Stack.Screen name="encyclopedia/[id]" options={{ title: "" }} />
-						<Stack.Screen name="tips/[id]" options={{ title: "" }} />
-						<Stack.Screen name="tips/category/[id]" />
-						<Stack.Screen name="+not-found" options={{ title: "" }} />
-					</Stack>
-					<ForceUpdateSheet />
-				</BottomSheetModalProvider>
+				<KeyboardProvider>
+					<BottomSheetModalProvider>
+						<StatusBar style="auto" />
+						<Stack
+							screenOptions={{
+								headerTitleStyle: {
+									fontFamily: "Recoleta-SemiBold",
+									fontSize: 20,
+								},
+								headerTitleAlign: "left",
+								headerStyle: {
+									backgroundColor: navigationTheme.colors.background,
+								},
+								headerShadowVisible: false,
+								headerTintColor: navigationTheme.colors.text,
+								headerBackButtonDisplayMode: "minimal",
+								headerLeft:
+									Platform.OS === "android" ? HeaderBackButton : undefined,
+							}}
+						>
+							<Stack.Protected guard={!onboardingCompleted}>
+								<Stack.Screen name="welcome" options={{ headerShown: false }} />
+							</Stack.Protected>
+							<Stack.Protected guard={onboardingCompleted}>
+								<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+							</Stack.Protected>
+							<Stack.Screen
+								name="settings/index"
+								options={{ title: t("screens.settings") }}
+							/>
+							<Stack.Screen
+								name="settings/notifications"
+								options={{ title: t("screens.notifications") }}
+							/>
+							<Stack.Screen
+								name="settings/location"
+								options={{ title: t("screens.location") }}
+							/>
+							<Stack.Screen
+								name="settings/home"
+								options={{ title: t("screens.home") }}
+							/>
+							<Stack.Screen
+								name="settings/ergonomics"
+								options={{ title: t("screens.ergonomics") }}
+							/>
+							<Stack.Screen
+								name="settings/plantnet"
+								options={{ title: t("screens.plantnet") }}
+							/>
+							<Stack.Screen
+								name="settings/about"
+								options={{ title: t("screens.about") }}
+							/>
+							<Stack.Screen
+								name="plant/new"
+								options={{ title: t("screens.newPlant") }}
+							/>
+							<Stack.Screen
+								name="plant/[id]/(sections)"
+								options={{ title: "" }}
+							/>
+							<Stack.Screen
+								name="plant/[id]/edit"
+								options={{ title: t("screens.editPlant") }}
+							/>
+							<Stack.Screen
+								name="plant/[id]/history-entry"
+								options={{ title: t("screens.historyEntry") }}
+							/>
+							<Stack.Screen name="encyclopedia/[id]" options={{ title: "" }} />
+							<Stack.Screen name="tips/[id]" options={{ title: "" }} />
+							<Stack.Screen name="tips/category/[id]" />
+							<Stack.Screen name="+not-found" options={{ title: "" }} />
+						</Stack>
+						<ForceUpdateSheet />
+					</BottomSheetModalProvider>
+				</KeyboardProvider>
 			</ThemeProvider>
 			<Toast config={toastConfig} topOffset={top + 8} />
 		</GestureHandlerRootView>
