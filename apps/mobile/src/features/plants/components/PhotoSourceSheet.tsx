@@ -13,6 +13,8 @@ import { showErrorToast } from "@/utils/toast";
 type PhotoSourceSheetProps = {
 	sheetRef: RefObject<BottomSheetModal | null>;
 	onPicked: (uri: string) => void;
+	// From the picker opening until the photo is ready, cropped
+	onImporting?: (importing: boolean) => void;
 	// Crop ratio, square by default like the garden tiles
 	aspect?: [number, number];
 	title?: string;
@@ -21,11 +23,13 @@ type PhotoSourceSheetProps = {
 export function PhotoSourceSheet({
 	sheetRef,
 	onPicked,
+	onImporting,
 	aspect = [1, 1],
 	title = t("plant.photo.sheetTitle"),
 }: PhotoSourceSheetProps) {
 	const pick = async (source: PhotoSource) => {
 		sheetRef.current?.dismiss();
+		onImporting?.(true);
 		try {
 			const picked = await pickPhoto(source, aspect);
 			if (picked) onPicked(picked);
@@ -35,6 +39,8 @@ export function PhotoSourceSheet({
 					? error.message
 					: t("plant.photo.importFailed"),
 			);
+		} finally {
+			onImporting?.(false);
 		}
 	};
 

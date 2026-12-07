@@ -293,6 +293,7 @@
 			"sheetTitle": "Plant photo",
 			"takePhoto": "Take a photo",
 			"chooseFromLibrary": "Choose from library",
+			"importing": "Importing the photo…",
 			"importFailed": "Importing the photo failed",
 			"cameraDenied": "Camera access was denied."
 		},

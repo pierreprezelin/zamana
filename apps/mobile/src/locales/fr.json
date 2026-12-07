@@ -293,6 +293,7 @@
 			"sheetTitle": "Photo de la plante",
 			"takePhoto": "Prendre une photo",
 			"chooseFromLibrary": "Choisir dans la galerie",
+			"importing": "Import de la photo…",
 			"importFailed": "L’import de la photo a échoué",
 			"cameraDenied": "L’accès à l’appareil photo a été refusé."
 		},
