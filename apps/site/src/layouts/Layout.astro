@@ -61,7 +61,10 @@ const fallbackUrl = getRelativeLocaleUrl(
 						chosenLocale = localStorage.getItem("locale");
 					} catch {}
 					const wantsFrench = chosenLocale ? chosenLocale === "fr" : speaksFrench;
-					if (!isCrawler && !wantsFrench) location.replace(fallbackUrl);
+					// Keeps the campaign tags and the anchor of the link that was followed
+					if (!isCrawler && !wantsFrench) {
+						location.replace(fallbackUrl + location.search + location.hash);
+					}
 				</script>
 			)
 		}
