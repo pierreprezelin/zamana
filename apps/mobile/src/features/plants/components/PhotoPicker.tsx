@@ -51,7 +51,7 @@ export function PhotoPicker({
 						<Button
 							variant="ghost"
 							title={t("plant.photo.importAnother")}
-							textClassName="text-primary"
+							textClassName="text-accent"
 							// Same side padding as the ~14px left above and below the label
 							className="border border-dashed border-primary px-3.5"
 							disabled={importing}

@@ -270,7 +270,7 @@ function Encyclopedia() {
 												variant="ghost"
 												size="small"
 												className="px-0"
-												textClassName="text-primary"
+												textClassName="text-accent"
 												title={t("identification.hint")}
 											/>
 										</Link>

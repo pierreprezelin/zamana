@@ -151,7 +151,7 @@ export default function PlantNetSettingsScreen() {
 						<CreditLink
 							label={t("identification.settings.openAccount")}
 							url={ACCOUNT_URL}
-							textClassName="text-primary"
+							textClassName="text-accent"
 						/>
 					</Step>
 					<Step number={2} text={t("identification.settings.stepPaste")} />
@@ -241,7 +241,7 @@ function Step({
 	return (
 		<View className="flex-row gap-3">
 			<View className="size-6 items-center justify-center rounded-full bg-primary-tint">
-				<Text className="font-outfit-semibold text-xs text-primary">
+				<Text className="font-outfit-semibold text-xs text-accent">
 					{number}
 				</Text>
 			</View>

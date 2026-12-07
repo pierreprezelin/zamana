@@ -5,8 +5,8 @@ import { tabs } from "@/constants/tabs";
 import { selectionFeedback } from "@/utils/haptics";
 
 export default function TabsLayout() {
-	// Unlike Android, not white in dark mode: iOS 26 liquid glass already draws the unselected tabs in white
-	const tintColor = useCSSVariable("--color-primary") as string;
+	// Not white in dark mode: iOS 26 liquid glass already draws the unselected tabs in white
+	const tintColor = useCSSVariable("--color-accent") as string;
 
 	return (
 		<NativeTabs

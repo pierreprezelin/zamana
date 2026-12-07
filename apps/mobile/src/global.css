@@ -6,6 +6,8 @@
 	:root {
 		@variant light {
 			--color-primary: #125B44;
+			/* Text and tab tint: the dark primary is too dark for small text */
+			--color-accent: #125B44;
 			--color-primary-tint: #E7EFEC;
 			--color-primary-tint-strong: #D0DEDA;
 			--color-on-primary: #FFFFFF;
@@ -49,6 +51,7 @@
 		}
 		@variant dark {
 			--color-primary: #348468;
+			--color-accent: #6CBF9C;
 			--color-primary-tint: #24372F;
 			--color-primary-tint-strong: #324A40;
 			--color-on-primary: #FFFFFF;
