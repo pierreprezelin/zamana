@@ -79,6 +79,8 @@
 			"stepPaste": "Copy the key from your account and paste it here.",
 			"keyLabel": "Pl@ntNet API key",
 			"keyHidden": "Hidden for security. Find it on my.plantnet.org.",
+			"keySaved": "Key saved, photo identification is ready! 🌿",
+			"keySavedQuotaExceeded": "Key saved. Today’s quota is used up, identification will be back tomorrow.",
 			"invalidFormat": "This key doesn’t have the right format: check it on my.plantnet.org.",
 			"testKey": "Test the key",
 			"deleteFailed": "The key could not be deleted, try again.",

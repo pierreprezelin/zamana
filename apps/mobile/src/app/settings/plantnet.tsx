@@ -1,6 +1,7 @@
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { type ReactNode, useEffect, useState } from "react";
-import { KeyboardAvoidingView, ScrollView, View } from "react-native";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Keyboard, KeyboardAvoidingView, ScrollView, View } from "react-native";
+import Toast from "react-native-toast-message";
 import Button from "@/components/Button";
 import CreditLink from "@/components/CreditLink";
 import FieldInput from "@/components/FieldInput";
@@ -11,10 +12,12 @@ import Text from "@/components/Text";
 import { LimitedInfoNote } from "@/features/encyclopedia/components/LimitedInfoNote";
 import { maskKey } from "@/features/identification/apiKey";
 import {
-	fetchDailyQuota,
-	PlantNetError,
-	type PlantNetErrorKind,
-} from "@/features/identification/plantnet";
+	type ConnectResult,
+	checkApiKey,
+	connectApiKey,
+	type KeyCheck,
+	storeQuota,
+} from "@/features/identification/connectApiKey";
 import {
 	isExhausted,
 	nextReset,
@@ -29,10 +32,7 @@ const ACCOUNT_URL = "https://my.plantnet.org/";
 // Shaped like a real key, to show what to paste
 const KEY_EXAMPLE = "2b10AbCdEfGhIjKlMnOpQrSt";
 
-type TestResult =
-	| "valid"
-	| Extract<PlantNetErrorKind, "invalidKey" | "offline" | "unknown">;
-type TestStatus = "testing" | TestResult;
+type TestStatus = "testing" | KeyCheck["status"];
 
 // One line whatever the status, so that the content below does not move
 const testFeedback: Record<
@@ -54,23 +54,19 @@ export default function PlantNetSettingsScreen() {
 		new Date(),
 	);
 	const [draft, setDraft] = useState("");
-	const [formatError, setFormatError] = useState(false);
+	const [keyError, setKeyError] = useState<string>();
+	const [saving, setSaving] = useState(false);
+	// The return key and the button can both submit before a render
+	const savingRef = useRef(false);
 	const [status, setStatus] = useState<TestStatus>("testing");
 
 	// The key may have been deleted or replaced while it was tested
 	const test = async (key: string) => {
 		setStatus("testing");
-		const stillCurrent = () => usePlantNetStore.getState().apiKey === key;
-		try {
-			const quota = await fetchDailyQuota(key);
-			if (!stillCurrent()) return;
-			usePlantNetStore.getState().setQuota(quota);
-			setStatus("valid");
-		} catch (error) {
-			if (!stillCurrent()) return;
-			const kind = error instanceof PlantNetError ? error.kind : "unknown";
-			setStatus(kind === "invalidKey" || kind === "offline" ? kind : "unknown");
-		}
+		const check = await checkApiKey(key);
+		if (usePlantNetStore.getState().apiKey !== key) return;
+		if (check.status === "valid") storeQuota(check.quota);
+		setStatus(check.status);
 	};
 
 	// The quota moves with every identification, even from another device
@@ -79,14 +75,38 @@ export default function PlantNetSettingsScreen() {
 		if (apiKey) test(apiKey);
 	}, []);
 
-	const save = () => {
-		const saved = usePlantNetStore.getState().setApiKey(draft);
-		setFormatError(saved === "invalid");
-		if (saved === "failed") showErrorToast(t("common.saveFailed"));
-		if (saved !== "saved") return;
-		setDraft("");
-		const key = usePlantNetStore.getState().apiKey;
-		if (key) test(key);
+	// The keyboard stays up while Pl@ntNet checks the key, to correct it if refused
+	const save = async () => {
+		if (savingRef.current) return;
+		savingRef.current = true;
+		setSaving(true);
+		const result = await connectApiKey(draft)
+			.catch((): ConnectResult => "failed")
+			.finally(() => {
+				savingRef.current = false;
+				setSaving(false);
+			});
+		if (result === "invalid") {
+			setKeyError(t("identification.settings.invalidFormat"));
+		} else if (result === "invalidKey") {
+			setKeyError(t("identification.settings.test.invalidKey"));
+		} else if (result === "failed") {
+			showErrorToast(t("common.saveFailed"));
+		} else if (result === "saved" || result === "quotaExceeded") {
+			Keyboard.dismiss();
+			setStatus("valid");
+			setDraft("");
+			Toast.show({
+				type: result === "saved" ? "success" : "info",
+				text1: t(
+					result === "saved"
+						? "identification.settings.keySaved"
+						: "identification.settings.keySavedQuotaExceeded",
+				),
+			});
+		} else {
+			showErrorToast(t(`identification.settings.test.${result}`));
+		}
 	};
 
 	const feedback = testFeedback[status];
@@ -139,9 +159,11 @@ export default function PlantNetSettingsScreen() {
 					) : (
 						<FieldInput
 							value={draft}
+							// Frozen while checked, without editable={false} that would close the keyboard
 							onChangeText={(text) => {
+								if (savingRef.current) return;
 								setDraft(text);
-								setFormatError(false);
+								setKeyError(undefined);
 							}}
 							placeholder={KEY_EXAMPLE}
 							accessibilityLabel={t("identification.settings.keyLabel")}
@@ -151,12 +173,9 @@ export default function PlantNetSettingsScreen() {
 							secureTextEntry
 							maxLength={100}
 							returnKeyType="done"
+							submitBehavior="submit"
 							onSubmitEditing={save}
-							error={
-								formatError
-									? t("identification.settings.invalidFormat")
-									: undefined
-							}
+							error={keyError}
 						/>
 					)}
 				</View>
@@ -205,6 +224,7 @@ export default function PlantNetSettingsScreen() {
 					<Button
 						title={t("identification.settings.saveKey")}
 						disabled={!draft.trim()}
+						loading={saving}
 						onPress={save}
 					/>
 				)}

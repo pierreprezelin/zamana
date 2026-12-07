@@ -79,6 +79,8 @@
 			"stepPaste": "Copiez la clé depuis votre compte et collez-la ici.",
 			"keyLabel": "Clé API Pl@ntNet",
 			"keyHidden": "Cachée par sécurité. Retrouvez-la sur my.plantnet.org.",
+			"keySaved": "Clé enregistrée, l’identification par photo est prête ! 🌿",
+			"keySavedQuotaExceeded": "Clé enregistrée. Le quota du jour est épuisé, l’identification reprendra demain.",
 			"invalidFormat": "Cette clé n’a pas le bon format : vérifiez-la sur my.plantnet.org.",
 			"testKey": "Tester la clé",
 			"deleteFailed": "La clé n’a pas pu être supprimée, réessayez.",
