@@ -291,6 +291,7 @@ export function CareFormSheet({ ref, plant, type, care }: CareFormSheetProps) {
 		<BottomSheet
 			ref={ref}
 			title={t(care ? "care.form.editTitle" : "care.form.configureTitle")}
+			endsWithButtons
 		>
 			{type && (
 				// Starts afresh for another care, or once this one is created

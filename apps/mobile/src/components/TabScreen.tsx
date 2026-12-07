@@ -1,10 +1,10 @@
 import { Link } from "expo-router";
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeaderIconButton } from "@/components/HeaderIconButton";
 import Text from "@/components/Text";
 import { t } from "@/utils/i18n";
+import { useScreenInsets } from "@/utils/useScreenInsets";
 
 type TabScreenProps = {
 	title: string;
@@ -24,7 +24,7 @@ export function TabScreen({
 	scrollBottomInset,
 	children,
 }: TabScreenProps) {
-	const { top } = useSafeAreaInsets();
+	const { top } = useScreenInsets();
 	const content = (
 		<>
 			<View className="flex-row items-start justify-between gap-4">

@@ -19,7 +19,11 @@ export function UserNameSetting() {
 				value={name ?? t("settings.userName.empty")}
 				onPress={() => sheetRef.current?.present()}
 			/>
-			<BottomSheet ref={sheetRef} title={t("settings.userName.title")}>
+			<BottomSheet
+				ref={sheetRef}
+				title={t("settings.userName.title")}
+				endsWithButtons
+			>
 				<UserNameForm />
 			</BottomSheet>
 		</>
