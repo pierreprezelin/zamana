@@ -13,11 +13,11 @@ export function TipCard({ tip, today }: { tip: Tip; today: string }) {
 
 	return (
 		<View className="flex-row items-start gap-4 rounded-2xl bg-highlight p-4">
-			<View className="size-12 items-center justify-center rounded-3xl bg-on-primary/25">
+			<View className="size-12 items-center justify-center rounded-3xl bg-surface">
 				<Ionicons
 					name={tip.kind === "protip" ? "bulb-outline" : "sparkles-outline"}
 					size={24}
-					className="text-on-primary"
+					className="text-accent"
 				/>
 			</View>
 			<View

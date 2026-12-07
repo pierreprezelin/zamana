@@ -33,11 +33,11 @@ export function WeatherAlertBanner({
 	return (
 		<View className="gap-2">
 			<View className="flex-row items-start gap-4 rounded-2xl bg-danger-strong p-4">
-				<View className="size-12 items-center justify-center rounded-3xl bg-on-primary/25">
+				<View className="size-12 items-center justify-center rounded-3xl bg-surface">
 					<Ionicons
 						name={RISK_ICONS[risks[0]?.kind ?? "cold"]}
 						size={24}
-						className="text-on-primary"
+						className="text-danger"
 					/>
 				</View>
 				<View className="flex-1 gap-0.5">
