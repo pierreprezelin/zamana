@@ -2,7 +2,8 @@ import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export const MIN_BOTTOM_OFFSET = 16;
-export const TAB_BAR_HEIGHT = 56;
+// Same height as the native iOS tab bar: 54 per tab plus the 4 padding on each side
+export const TAB_BAR_HEIGHT = 62;
 
 export function useTabBarBottom() {
 	const { bottom } = useSafeAreaInsets();

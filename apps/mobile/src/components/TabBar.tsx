@@ -47,7 +47,7 @@ function TabBarItemContent({
 }) {
 	return (
 		<View className="items-center">
-			<Ionicons name={iconName} size={20} className={colorClassName} />
+			<Ionicons name={iconName} size={24} className={colorClassName} />
 			<Text
 				numberOfLines={1}
 				className={`font-outfit text-[10px] leading-[15px] ${colorClassName}`}
@@ -102,21 +102,21 @@ export function TabBarItem({
 			}}
 			accessibilityRole="tab"
 			accessibilityState={{ selected: isFocused }}
-			className="h-12 grow items-center justify-center px-2"
+			className="h-13.5 grow items-center justify-center px-2"
 		>
 			<View>
 				<Animated.View style={defaultStyle}>
 					<TabBarItemContent
 						label={label}
 						iconName={icon.default}
-						colorClassName="text-muted"
+						colorClassName="text-foreground"
 					/>
 				</Animated.View>
 				<Animated.View style={[StyleSheet.absoluteFill, selectedStyle]}>
 					<TabBarItemContent
 						label={label}
 						iconName={icon.selected}
-						colorClassName="text-primary dark:text-white"
+						colorClassName="text-accent"
 					/>
 				</Animated.View>
 			</View>
