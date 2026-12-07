@@ -6,6 +6,7 @@ import {
 	launchImageLibraryAsync,
 	requestCameraPermissionsAsync,
 } from "expo-image-picker";
+import { Platform } from "react-native";
 import { t } from "@/utils/i18n";
 
 export type PhotoSource = "camera" | "library";
@@ -30,6 +31,47 @@ export const photoUri = (filename: string) => {
 	return `${photosUri}${filename}`;
 };
 
+// The largest area of the photo in the aspect ratio, around its center
+export const centerCrop = (
+	width: number,
+	height: number,
+	[x, y]: [number, number],
+) => {
+	const cropWidth = Math.floor(Math.min(width, (height * x) / y));
+	const cropHeight = Math.floor((cropWidth * y) / x);
+	return {
+		originX: Math.floor((width - cropWidth) / 2),
+		originY: Math.floor((height - cropHeight) / 2),
+		width: cropWidth,
+		height: cropHeight,
+	};
+};
+
+// Twice the stored size: the crop still covers MAX_PHOTO_SIDE for any photo up to 2:1
+const CROP_SOURCE_MAX_SIDE = 2 * MAX_PHOTO_SIDE;
+
+// A temporary file, at full quality: savePhoto shrinks it later.
+// Loaded already shrunk, so that a 48MP photo is never decoded whole.
+const cropAroundCenter = async (uri: string, aspect: [number, number]) => {
+	const image = await ImageManipulator.manipulate(uri, {
+		maxWidth: CROP_SOURCE_MAX_SIDE,
+		maxHeight: CROP_SOURCE_MAX_SIDE,
+	}).renderAsync();
+	const cropped = await ImageManipulator.manipulate(image)
+		.crop(centerCrop(image.width, image.height, aspect))
+		.renderAsync()
+		.finally(() => image.release());
+	try {
+		const { uri: croppedUri } = await cropped.saveAsync({
+			compress: 1,
+			format: SaveFormat.JPEG,
+		});
+		return croppedUri;
+	} finally {
+		cropped.release();
+	}
+};
+
 // Returns the temporary picked uri, or null if the user cancelled
 export const pickPhoto = async (
 	source: PhotoSource,
@@ -42,15 +84,20 @@ export const pickPhoto = async (
 
 	const launch =
 		source === "camera" ? launchCameraAsync : launchImageLibraryAsync;
+	// Cropping makes iOS fall back to its legacy library picker, which returns no image
+	const crops = source === "camera" || Platform.OS !== "ios";
 	const result = await launch({
 		mediaTypes: "images",
-		allowsEditing: true,
+		allowsEditing: crops,
 		aspect,
-		quality: 0.75,
+		// Below 1, iOS decodes the whole photo to re-encode it, before cropAroundCenter shrinks it
+		quality: crops ? 0.75 : 1,
 	});
 	if (result.canceled) return null;
 
-	return result.assets[0]?.uri ?? null;
+	const uri = result.assets[0]?.uri;
+	if (!uri) return null;
+	return crops ? uri : cropAroundCenter(uri, aspect);
 };
 
 // A photo prefilled from the encyclopedia is still on the web
