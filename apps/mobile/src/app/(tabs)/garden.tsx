@@ -5,7 +5,7 @@ import Chip from "@/components/Chip";
 import { HeaderIconButton } from "@/components/HeaderIconButton";
 import SearchField from "@/components/SearchField";
 import StatusCard from "@/components/StatusCard";
-import { TabScreen } from "@/components/TabScreen";
+import { TAB_SCREEN_LIST_CLASS_NAME, TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
 import { groupCaresByPlant, nextCare } from "@/features/care/careSchedule";
 import { useCarePreferencesStore } from "@/features/care/useCarePreferencesStore";
@@ -115,8 +115,7 @@ export default function GardenScreen() {
 						</View>
 					</View>
 					<FlatList
-						// Scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
-						className="-mx-4 -mb-4"
+						className={TAB_SCREEN_LIST_CLASS_NAME}
 						// numColumns can't change on the fly, and a new tab starts fresh (a background data swap left it blank)
 						key={`${viewMode}-${tab}`}
 						data={plants}

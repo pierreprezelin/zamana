@@ -6,6 +6,9 @@ import Text from "@/components/Text";
 import { t } from "@/utils/i18n";
 import { useScreenInsets } from "@/utils/useScreenInsets";
 
+// On a list of the screen: scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
+export const TAB_SCREEN_LIST_CLASS_NAME = "-mx-4 -mb-4";
+
 type TabScreenProps = {
 	title: string;
 	subtitle?: string;

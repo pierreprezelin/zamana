@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { FlatList, ScrollView, View } from "react-native";
 import SearchField from "@/components/SearchField";
 import StatusCard from "@/components/StatusCard";
-import { TabScreen } from "@/components/TabScreen";
+import { TAB_SCREEN_LIST_CLASS_NAME, TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
 import {
 	ARTICLE_CATEGORIES,
@@ -57,8 +57,7 @@ export default function TipsScreen() {
 					/>
 					{query.trim() ? (
 						<FlatList
-							// Scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
-							className="-mx-4 -mb-4"
+							className={TAB_SCREEN_LIST_CLASS_NAME}
 							data={results}
 							keyExtractor={(article) => article.slug}
 							renderItem={({ item }) => (
