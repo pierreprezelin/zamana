@@ -22,7 +22,11 @@ type PlantListRowProps = {
 
 function NextCareLine({ next, today }: { next: NextCare; today: string }) {
 	const { icon, text } = careAppearance[next.care.type];
-	const late = careStatus(next.dueDate, today).kind === "late";
+	const status = careStatus(next.dueDate, today);
+	const late = status.kind === "late";
+	const due = late
+		? t("care.due.lateShort", { amount: status.days })
+		: lowerFirst(dueLabel(next.dueDate, today));
 	// Late, the whole line turns red: a single color says it is urgent
 	const textClassName = late
 		? "font-outfit-semibold text-danger"
@@ -32,9 +36,10 @@ function NextCareLine({ next, today }: { next: NextCare; today: string }) {
 			<Ionicons name={icon} size={14} className={late ? "text-danger" : text} />
 			<Text
 				numberOfLines={1}
+				accessibilityLabel={`${careName(next.care.type)} · ${lowerFirst(dueLabel(next.dueDate, today))}`}
 				className={twMerge("shrink text-xs", textClassName)}
 			>
-				{`${careName(next.care.type)} · ${lowerFirst(dueLabel(next.dueDate, today))}`}
+				{`${careName(next.care.type)} · ${due}`}
 			</Text>
 			{next.otherDueCount > 0 && (
 				<Text
