@@ -30,6 +30,8 @@ export const useLocationPermissionStore = create<LocationPermissionState>()(
 			request: async () => {
 				try {
 					if (!get().canAskAgain) return await Linking.openSettings();
+					// A grant straight from an unknown status would pass for the first read at launch
+					if (get().status === null) await get().refresh();
 					apply(await Location.requestForegroundPermissionsAsync());
 				} catch (error) {
 					console.warn("Location permission not asked", error);
