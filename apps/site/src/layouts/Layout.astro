@@ -46,8 +46,14 @@ const fallbackUrl = getRelativeLocaleUrl(
 			locale === "fr" && (
 				<script is:inline define:vars={{ fallbackUrl }}>
 					// Crawlers are left on the French page so it stays indexed
-					const isCrawler = /bot|crawl|spider|slurp/i.test(navigator.userAgent);
-					const speaksFrench = navigator.languages.some((language) =>
+					const isCrawler = /bot|crawl|spider|slurp|inspectiontool|lighthouse/i.test(
+						navigator.userAgent,
+					);
+					// Some browsers give no list, only their own language
+					const languages = navigator.languages?.length
+						? navigator.languages
+						: [navigator.language ?? ""];
+					const speaksFrench = languages.some((language) =>
 						language.startsWith("fr"),
 					);
 					let chosenLocale = null;
