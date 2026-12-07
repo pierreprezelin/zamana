@@ -1,4 +1,4 @@
-import { Appearance } from "react-native";
+import { Uniwind } from "uniwind";
 import { z } from "zod";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -12,10 +12,9 @@ type ThemeState = {
 	setPreference: (preference: ThemePreference) => void;
 };
 
+// Uniwind keeps its own theme: setting the native one directly can leave it stale
 const applyTheme = (preference: ThemePreference) =>
-	Appearance.setColorScheme(
-		preference === "system" ? "unspecified" : preference,
-	);
+	Uniwind.setTheme(preference);
 
 export const useThemeStore = create<ThemeState>()(
 	persist(

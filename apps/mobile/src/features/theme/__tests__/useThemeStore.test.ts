@@ -1,9 +1,7 @@
 import { Storage } from "expo-sqlite/kv-store";
-import { Appearance } from "react-native";
 
-const setColorScheme = jest
-	.spyOn(Appearance, "setColorScheme")
-	.mockImplementation(() => {});
+const mockSetTheme = jest.fn();
+jest.mock("uniwind", () => ({ Uniwind: { setTheme: mockSetTheme } }));
 
 const { useThemeStore } =
 	require("@/features/theme/useThemeStore") as typeof import("@/features/theme/useThemeStore");
@@ -11,13 +9,13 @@ const { useThemeStore } =
 describe("useThemeStore", () => {
 	it("follows the system theme by default", () => {
 		expect(useThemeStore.getState().preference).toBe("system");
-		expect(setColorScheme).toHaveBeenLastCalledWith("unspecified");
+		expect(mockSetTheme).toHaveBeenLastCalledWith("system");
 	});
 
 	it("applies and saves the chosen theme", () => {
 		useThemeStore.getState().setPreference("dark");
 
-		expect(setColorScheme).toHaveBeenLastCalledWith("dark");
+		expect(mockSetTheme).toHaveBeenLastCalledWith("dark");
 		expect(Storage.getItemSync("theme")).toContain('"preference":"dark"');
 	});
 
@@ -30,6 +28,6 @@ describe("useThemeStore", () => {
 		useThemeStore.persist.rehydrate();
 
 		expect(useThemeStore.getState().preference).toBe("light");
-		expect(setColorScheme).toHaveBeenLastCalledWith("light");
+		expect(mockSetTheme).toHaveBeenLastCalledWith("light");
 	});
 });
