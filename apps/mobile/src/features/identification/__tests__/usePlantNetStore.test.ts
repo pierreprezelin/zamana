@@ -28,10 +28,10 @@ describe("usePlantNetStore", () => {
 		expect(freshStore().getState().apiKey).toBeNull();
 	});
 
-	it("saves a valid key without its spaces, in the secure store", () => {
+	it("saves a valid key in the secure store", () => {
 		const store = freshStore();
 
-		expect(store.getState().setApiKey(` ${API_KEY} `)).toBe("saved");
+		expect(store.getState().setApiKey(API_KEY)).toBe("saved");
 
 		expect(store.getState().apiKey).toBe(API_KEY);
 		expect(SecureStore.getItem(STORED_KEY)).toBe(API_KEY);

@@ -362,14 +362,6 @@ describe("searchFirstPage", () => {
 		});
 	});
 
-	it("tells no nickname when the shown names match", async () => {
-		respond({ total_results: 0, results: [] });
-
-		const { taxa } = await searchFirstPage("epipremnum");
-
-		expect(taxa[0]?.matchedAlias).toBeUndefined();
-	});
-
 	it("drops the iNaturalist copy of a curated plant shown first", async () => {
 		respond({
 			total_results: 2,

@@ -1,7 +1,11 @@
 import { renderHook } from "@testing-library/react-native";
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTabBarOffset } from "@/utils/tabBarOffset";
+import {
+	MIN_BOTTOM_OFFSET,
+	TAB_BAR_HEIGHT,
+	useTabBarOffset,
+} from "@/utils/tabBarOffset";
 
 jest.mock("react-native-safe-area-context", () => ({
 	...jest.requireActual("react-native-safe-area-context"),
@@ -28,9 +32,9 @@ describe("useTabBarOffset", () => {
 	it("adds the floating tab bar to its bottom offset on Android", async () => {
 		jest.replaceProperty(Platform, "OS", "android");
 		withBottomInset(24);
-		expect(await offset()).toBe(24 + 56);
+		expect(await offset()).toBe(24 + TAB_BAR_HEIGHT);
 
 		withBottomInset(0);
-		expect(await offset()).toBe(16 + 56);
+		expect(await offset()).toBe(MIN_BOTTOM_OFFSET + TAB_BAR_HEIGHT);
 	});
 });

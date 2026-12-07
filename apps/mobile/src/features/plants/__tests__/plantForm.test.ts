@@ -88,16 +88,9 @@ describe("plantForm", () => {
 			archiveReason: "given" as const,
 		};
 
-		it("clears the nickname, the identity of the plant", () => {
-			expect(duplicateFormState(source, now).nickname).toBe("");
-		});
-
-		it("copies every other field, for the user to adjust", () => {
-			expect(duplicateFormState(source, now)).toEqual({
-				...initialFormState(source, now),
-				nickname: "",
-			});
+		it("copies every field but the nickname, the identity of the plant", () => {
 			expect(duplicateFormState(source, now)).toMatchObject({
+				nickname: "",
 				name: "Monstera",
 				origin: "cutting",
 				acquiredAt: "2026-06-01",

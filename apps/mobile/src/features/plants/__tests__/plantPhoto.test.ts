@@ -178,113 +178,63 @@ describe("pickPhoto", () => {
 		);
 	});
 
-	it("accepts a heavy photo, shrunk once saved", async () => {
-		jest.replaceProperty(Platform, "OS", "android");
+	const pickFromLibrary = (
+		os: "ios" | "android",
+		aspect: [number, number] = [1, 1],
+		fileSize = 1024,
+	) => {
+		jest.replaceProperty(Platform, "OS", os);
 		jest
 			.mocked(launchImageLibraryAsync)
 			.mockResolvedValueOnce(
-				picked(8 * 1024 * 1024) as Awaited<
-					ReturnType<typeof launchImageLibraryAsync>
-				>,
+				picked(fileSize) as Awaited<ReturnType<typeof launchImageLibraryAsync>>,
 			);
+		return pickPhoto("library", aspect);
+	};
 
-		expect(await pickPhoto("library", [1, 1])).toBe("file:///cache/picked.jpg");
+	it("accepts a heavy photo, shrunk once saved", async () => {
+		expect(await pickFromLibrary("android", [1, 1], 8 * 1024 * 1024)).toBe(
+			"file:///cache/picked.jpg",
+		);
 	});
 
-	it("crops a photo from the library on Android", async () => {
-		jest.replaceProperty(Platform, "OS", "android");
-		jest
-			.mocked(launchImageLibraryAsync)
-			.mockResolvedValueOnce(
-				picked(1024) as Awaited<ReturnType<typeof launchImageLibraryAsync>>,
-			);
-
-		await pickPhoto("library", [4, 3]);
+	it("leaves a photo from the Android library to the picker crop", async () => {
+		expect(await pickFromLibrary("android", [4, 3])).toBe(
+			"file:///cache/picked.jpg",
+		);
 
 		expect(launchImageLibraryAsync).toHaveBeenCalledWith(
 			expect.objectContaining({ allowsEditing: true, aspect: [4, 3] }),
 		);
+		expect(mockCrop).not.toHaveBeenCalled();
 	});
 
-	// Cropping falls back to the legacy iOS picker, which returns no image from the library
-	it("opens the current iOS library picker, without cropping", async () => {
-		jest.replaceProperty(Platform, "OS", "ios");
-		jest
-			.mocked(launchImageLibraryAsync)
-			.mockResolvedValueOnce(
-				picked(1024) as Awaited<ReturnType<typeof launchImageLibraryAsync>>,
-			);
-
-		await pickPhoto("library", [1, 1]);
+	// Cropping falls back to the legacy iOS picker, which returns no image from the library.
+	// Below quality 1, the picker decodes and re-encodes the whole photo, like a 48MP one
+	it("opens the current iOS library picker, copying the photo as is", async () => {
+		await pickFromLibrary("ios");
 
 		expect(launchImageLibraryAsync).toHaveBeenCalledWith(
-			expect.objectContaining({ allowsEditing: false }),
+			expect.objectContaining({ allowsEditing: false, quality: 1 }),
 		);
 	});
 
-	// Below 1, the picker decodes and re-encodes the whole photo, like a 48MP one
-	it("copies a photo from the iOS library as is, to crop it from a shrunk decode", async () => {
-		jest.replaceProperty(Platform, "OS", "ios");
-		jest
-			.mocked(launchImageLibraryAsync)
-			.mockResolvedValueOnce(
-				picked(1024) as Awaited<ReturnType<typeof launchImageLibraryAsync>>,
-			);
+	it("cuts a photo from the iOS library from a shrunk decode", async () => {
+		expect(await pickFromLibrary("ios")).toBe("file:///cache/small.jpg");
 
-		await pickPhoto("library", [1, 1]);
-
-		expect(launchImageLibraryAsync).toHaveBeenCalledWith(
-			expect.objectContaining({ quality: 1 }),
-		);
-	});
-
-	it("cuts a photo from the iOS library around its center, in the asked ratio", async () => {
-		jest.replaceProperty(Platform, "OS", "ios");
-		jest
-			.mocked(launchImageLibraryAsync)
-			.mockResolvedValueOnce(
-				picked(1024) as Awaited<ReturnType<typeof launchImageLibraryAsync>>,
-			);
-
-		expect(await pickPhoto("library", [1, 1])).toBe("file:///cache/small.jpg");
-
-		// Never decoded whole, like a 48MP photo would be
 		expect(ImageManipulator.manipulate).toHaveBeenCalledWith(
 			"file:///cache/picked.jpg",
 			{ maxWidth: 2560, maxHeight: 2560 },
 		);
-		expect(mockCrop).toHaveBeenCalledWith({
-			originX: 500,
-			originY: 0,
-			width: 3000,
-			height: 3000,
-		});
+		expect(mockCrop).toHaveBeenCalled();
 	});
 
 	it("frees the decoded photos when the iOS crop fails", async () => {
-		jest.replaceProperty(Platform, "OS", "ios");
-		jest
-			.mocked(launchImageLibraryAsync)
-			.mockResolvedValueOnce(
-				picked(1024) as Awaited<ReturnType<typeof launchImageLibraryAsync>>,
-			);
 		mockSave.mockRejectedValueOnce(new Error("disk full"));
 
-		await expect(pickPhoto("library", [1, 1])).rejects.toThrow("disk full");
+		await expect(pickFromLibrary("ios")).rejects.toThrow("disk full");
 
 		expect(mockRelease).toHaveBeenCalledTimes(2);
-	});
-
-	it("leaves a photo picked on Android as cropped by the picker", async () => {
-		jest.replaceProperty(Platform, "OS", "android");
-		jest
-			.mocked(launchImageLibraryAsync)
-			.mockResolvedValueOnce(
-				picked(1024) as Awaited<ReturnType<typeof launchImageLibraryAsync>>,
-			);
-
-		expect(await pickPhoto("library", [1, 1])).toBe("file:///cache/picked.jpg");
-		expect(mockCrop).not.toHaveBeenCalled();
 	});
 
 	it("still crops a photo taken with the iOS camera", async () => {

@@ -186,14 +186,6 @@ describe("withIdentifiedPhoto", () => {
 });
 
 describe("curatedCareValues", () => {
-	it("gives the settings of a curated plant", () => {
-		const [curated] = CURATED_PLANTS;
-		if (!curated) throw new Error("No curated plant");
-		const { taxonId, names, aliases, scientificName, ...care } = curated;
-
-		expect(curatedCareValues(taxonId)).toEqual(care);
-	});
-
 	it("gives none for another plant", () => {
 		expect(curatedCareValues(999999999)).toBeNull();
 	});

@@ -1,8 +1,8 @@
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const MIN_BOTTOM_OFFSET = 16;
-const TAB_BAR_HEIGHT = 56;
+export const MIN_BOTTOM_OFFSET = 16;
+export const TAB_BAR_HEIGHT = 56;
 
 export function useTabBarBottom() {
 	const { bottom } = useSafeAreaInsets();

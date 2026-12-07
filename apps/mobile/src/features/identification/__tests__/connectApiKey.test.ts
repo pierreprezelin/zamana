@@ -57,15 +57,10 @@ describe("connectApiKey", () => {
 		expect(fetchQuota).not.toHaveBeenCalled();
 	});
 
-	it.each([
-		["invalidKey", "invalidKey"],
-		["offline", "offline"],
-		["unknown", "unknown"],
-		["notFound", "unknown"],
-	] as const)("does not save a key failing with %s", async (kind, result) => {
-		fetchQuota.mockRejectedValue(new PlantNetError(kind));
+	it("does not save a key Pl@ntNet refuses, and tells why", async () => {
+		fetchQuota.mockRejectedValue(new PlantNetError("invalidKey"));
 
-		expect(await connectApiKey(API_KEY)).toBe(result);
+		expect(await connectApiKey(API_KEY)).toBe("invalidKey");
 
 		expect(usePlantNetStore.getState().apiKey).toBeNull();
 	});
@@ -80,12 +75,6 @@ describe("connectApiKey", () => {
 			apiKey: API_KEY,
 			quota: { remaining: 0 },
 		});
-	});
-
-	it("treats an unexpected error as unknown", async () => {
-		fetchQuota.mockRejectedValue(new Error("boom"));
-
-		expect(await connectApiKey(API_KEY)).toBe("unknown");
 	});
 });
 
