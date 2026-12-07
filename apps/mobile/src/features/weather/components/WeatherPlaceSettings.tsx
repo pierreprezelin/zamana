@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Keyboard, View } from "react-native";
 import Button from "@/components/Button";
 import FieldLabel from "@/components/FieldLabel";
 import { Ionicons } from "@/components/ionicons";
@@ -107,6 +107,7 @@ function CitySearch() {
 						const city = results[Number(index)];
 						if (city) setCity(city);
 						setQuery("");
+						Keyboard.dismiss();
 					}}
 				/>
 			)}
