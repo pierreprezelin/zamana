@@ -90,12 +90,12 @@
 	--primary-tint: #e7efec;
 	--primary-tint-strong: #d0deda;
 	--muted-foreground: #4d6f61;
-	--border: #e2ebe8;
+	--border: #e7efec;
 	--input: #889892;
 	--info: #4e67bc;
 	--success: #3e7828;
 	--warning: #995f08;
-	--error: #c63931;
+	--error: #c1352d;
 	--error-tint: #f9ebea;
 	--on-status: #ffffff;
 	--care-water: #0074a4;
@@ -117,7 +117,7 @@
 	--primary-tint: #24372f;
 	--primary-tint-strong: #324a40;
 	--muted-foreground: #a0bcaf;
-	--border: #24312c;
+	--border: #24372f;
 	--input: #5e7169;
 	--info: #94aef8;
 	--success: #8ec27d;
