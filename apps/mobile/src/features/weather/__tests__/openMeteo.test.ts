@@ -3,12 +3,7 @@ import {
 	roundCoordinate,
 	searchCities,
 } from "@/features/weather/openMeteo";
-
-const respond = (body: unknown, ok = true) => {
-	globalThis.fetch = jest.fn(() =>
-		Promise.resolve({ ok, json: () => Promise.resolve(body) }),
-	) as jest.Mock;
-};
+import { mockFetch } from "@/test/mockFetch";
 
 const requestedUrl = () =>
 	(globalThis.fetch as jest.Mock).mock.calls[0][0] as string;
@@ -22,7 +17,7 @@ describe("roundCoordinate", () => {
 
 describe("fetchForecast", () => {
 	it("asks for the hourly variables at a rounded position, in local time", async () => {
-		respond({
+		mockFetch({
 			hourly: {
 				time: [],
 				temperature_2m: [],
@@ -45,7 +40,7 @@ describe("fetchForecast", () => {
 	});
 
 	it("pairs each hour with its values and drops the incomplete ones", async () => {
-		respond({
+		mockFetch({
 			hourly: {
 				time: ["2026-11-20T05:00", "2026-11-20T06:00"],
 				temperature_2m: [-2.4, null],
@@ -63,14 +58,14 @@ describe("fetchForecast", () => {
 	});
 
 	it("fails when the service does", async () => {
-		respond({}, false);
+		mockFetch({}, 500);
 		await expect(fetchForecast(45.8, 4.8)).rejects.toThrow();
 	});
 });
 
 describe("searchCities", () => {
 	it("names each place with its region and country", async () => {
-		respond({
+		mockFetch({
 			results: [
 				{
 					name: "Lyon",
@@ -102,7 +97,7 @@ describe("searchCities", () => {
 	});
 
 	it("skips the places the service describes badly", async () => {
-		respond({
+		mockFetch({
 			results: [
 				{ name: "Nowhere", latitude: "45", longitude: 4.85 },
 				{ name: "Lyon", country: "France", latitude: 45.75, longitude: 4.85 },
@@ -114,7 +109,7 @@ describe("searchCities", () => {
 	});
 
 	it("finds nothing when the service has no result", async () => {
-		respond({});
+		mockFetch({});
 		await expect(searchCities("zzz")).resolves.toEqual([]);
 	});
 });
