@@ -24,6 +24,9 @@
 			"android": {
 				"withoutCredentials": true,
 				"buildType": "apk"
+			},
+			"env": {
+				"NODE_ENV": "preview"
 			}
 		},
 		"production": {
