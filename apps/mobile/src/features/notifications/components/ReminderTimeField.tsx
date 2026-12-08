@@ -84,6 +84,8 @@ export function ReminderTimeField({
 					<DateTimePicker
 						{...pickerProps}
 						display="spinner"
+						// The wheel keeps its natural width at the left of a wide sheet, like an unfolded iPhone Duo's
+						style={{ width: "100%", maxWidth: 320, alignSelf: "center" }}
 						locale={locale()}
 						accentColor={primary}
 					/>

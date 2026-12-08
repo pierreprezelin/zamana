@@ -1,10 +1,4 @@
-import {
-	Link,
-	router,
-	Stack,
-	useLocalSearchParams,
-	usePathname,
-} from "expo-router";
+import { router, useLocalSearchParams, usePathname } from "expo-router";
 import {
 	TabList,
 	TabSlot,
@@ -13,7 +7,7 @@ import {
 	type TabTriggerSlotProps,
 } from "expo-router/ui";
 import { useMemo, useRef, useState } from "react";
-import { Platform, View } from "react-native";
+import { View } from "react-native";
 import Animated, {
 	useAnimatedStyle,
 	useSharedValue,
@@ -23,32 +17,25 @@ import {
 	FadingHeaderTitle,
 	useFadingHeaderTitle,
 } from "@/components/FadingHeaderTitle";
-import { HeaderIconButton } from "@/components/HeaderIconButton";
-import type { IoniconsIconName } from "@/components/ionicons";
 import { MessageScreen } from "@/components/MessageScreen";
 import Text from "@/components/Text";
+import {
+	type PlantHeaderAction,
+	PlantHeaderActions,
+} from "@/features/plants/components/PlantHeaderActions";
 import { PlantPhoto } from "@/features/plants/components/PlantPhoto";
 import { PlantSheetScrollProvider } from "@/features/plants/components/PlantSheetScroll";
 import { displayName } from "@/features/plants/plantLabels";
 import { usePlant } from "@/features/plants/usePlantStore";
 import { t } from "@/utils/i18n";
+import { useHeaderOffset, useIsIphoneDuo } from "@/utils/iphoneDuo";
 import { useLastDefined } from "@/utils/useLastDefined";
 
 type Section = {
 	name: string;
 	path: "" | "/care" | "/history";
 	label: string;
-	// Shortcut on the right of the header, aligned with the back arrow
-	headerAction?: {
-		icon: IoniconsIconName;
-		// Glyph about as big as the 17×16 back arrow
-		iconSize: number;
-		label: string;
-	} & (
-		| { path: "/edit" | "/history-entry" }
-		// Opens a sheet of the section itself, which reads this param
-		| { params: { manage: "true" } }
-	);
+	headerAction?: PlantHeaderAction;
 };
 
 const sections: Section[] = [
@@ -59,6 +46,7 @@ const sections: Section[] = [
 		headerAction: {
 			icon: "pencil-outline",
 			iconSize: 20,
+			sfSymbol: "pencil",
 			label: t("plant.info.edit"),
 			path: "/edit",
 		},
@@ -70,6 +58,7 @@ const sections: Section[] = [
 		headerAction: {
 			icon: "options-outline",
 			iconSize: 22,
+			sfSymbol: "slider.horizontal.3",
 			label: t("care.manageSheet.title"),
 			params: { manage: "true" },
 		},
@@ -81,11 +70,18 @@ const sections: Section[] = [
 		headerAction: {
 			icon: "document-text-outline",
 			iconSize: 22,
+			sfSymbol: "doc.text",
 			label: t("plant.info.addHistoryEntry"),
 			path: "/history-entry",
 		},
 	},
 ];
+
+// On the iPhone Duo, the plant name shows above the chips once scrolled away: one title line and the gap to the chips
+const RAIL_TITLE_HEIGHT = 26 + 8;
+// The iPhone Duo header is see-through: the plant header starts at the top of the screen, as far down as a tab title
+const RAIL_SCREEN_TOP = 24;
+const RAIL_TITLE_TOP = 16;
 
 type TabChipProps = TabTriggerSlotProps & {
 	label: string;
@@ -108,14 +104,25 @@ export default function PlantSectionsLayout() {
 	const wasShown = useRef(false);
 	if (plant) wasShown.current = true;
 	const fadingTitle = useFadingHeaderTitle();
+	const isIphoneDuo = useIsIphoneDuo();
+	const headerOffset = useHeaderOffset();
 	const { scrollY, onScroll } = fadingTitle;
 	// Scrolls the photo and name away, the chips then stay under the navigation bar
 	const chipsTop = useSharedValue(0);
 	const [headerHeight, setHeaderHeight] = useState(0);
-	const headerStyle = useAnimatedStyle(() => ({
-		transform: [
-			{ translateY: -Math.min(Math.max(scrollY.get(), 0), chipsTop.get()) },
-		],
+	const headerStyle = useAnimatedStyle(() => {
+		const stickyTop = isIphoneDuo
+			? chipsTop.get() - RAIL_TITLE_HEIGHT - RAIL_TITLE_TOP
+			: chipsTop.get();
+		return {
+			transform: [
+				{ translateY: -Math.min(Math.max(scrollY.get(), 0), stickyTop) },
+			],
+		};
+	});
+	// Covers the photo and the name, with the title at the bottom
+	const railTitleStyle = useAnimatedStyle(() => ({
+		paddingTop: chipsTop.get() - RAIL_TITLE_HEIGHT,
 	}));
 	const sheetScroll = useMemo(
 		// With the header bottom padding, 24px between the chips and the section, as between sections
@@ -127,15 +134,17 @@ export default function PlantSectionsLayout() {
 		// Just deleted, the screen is being dismissed
 		if (wasShown.current) return null;
 		return (
-			<MessageScreen
-				title={t("common.pageNotFound")}
-				text={t("plant.notFound")}
-				action={{
-					title: t("plant.backToGarden"),
-					icon: "leaf-outline",
-					onPress: () => router.replace("/garden"),
-				}}
-			/>
+			<View className="flex-1" style={{ paddingTop: headerOffset }}>
+				<MessageScreen
+					title={t("common.pageNotFound")}
+					text={t("plant.notFound")}
+					action={{
+						title: t("plant.backToGarden"),
+						icon: "leaf-outline",
+						onPress: () => router.replace("/garden"),
+					}}
+				/>
+			</View>
 		);
 	}
 
@@ -144,59 +153,26 @@ export default function PlantSectionsLayout() {
 		plant.archivedAt && selectedSection?.name !== "index"
 			? undefined
 			: selectedSection?.headerAction;
+	const openManageSheet = (params: { manage: "true" }) => {
+		// Still shown over a pushed screen during the iOS back transition
+		if (pathname === `/plant/${id}/care`) router.setParams(params);
+	};
 
 	return (
 		// Back leaves the plant, wherever it was opened, instead of walking back through its sections
 		<Tabs style={{ flex: 1 }} options={{ backBehavior: "none" }}>
-			<Stack.Screen
-				options={{
-					headerTitle: () => (
-						<FadingHeaderTitle
-							title={displayName(plant)}
-							scrollY={scrollY}
-							titleTop={fadingTitle.titleTop}
-							titleBottom={fadingTitle.titleBottom}
-						/>
-					),
-					headerRight: () => (
-						// The negative margin aligns the icons with the gutter on Android, on iOS it pushes them out of the glass bubble
-						<View
-							className={Platform.OS === "ios" ? "flex-row" : "-mr-3 flex-row"}
-						>
-							{headerAction &&
-								("path" in headerAction ? (
-									<Link href={`/plant/${id}${headerAction.path}`} asChild>
-										<HeaderIconButton
-											icon={headerAction.icon}
-											iconSize={headerAction.iconSize}
-											accessibilityLabel={headerAction.label}
-										/>
-									</Link>
-								) : (
-									<HeaderIconButton
-										icon={headerAction.icon}
-										iconSize={headerAction.iconSize}
-										accessibilityLabel={headerAction.label}
-										onPress={() => {
-											// Still shown over a pushed screen during the iOS back transition
-											if (pathname === `/plant/${id}/care`)
-												router.setParams(headerAction.params);
-										}}
-									/>
-								))}
-							<Link
-								href={{ pathname: "/plant/new", params: { from: id } }}
-								asChild
-							>
-								<HeaderIconButton
-									icon="copy-outline"
-									iconSize={20}
-									accessibilityLabel={t("plant.info.duplicate")}
-								/>
-							</Link>
-						</View>
-					),
-				}}
+			<PlantHeaderActions
+				plantId={id}
+				action={headerAction}
+				onParams={openManageSheet}
+				headerTitle={() => (
+					<FadingHeaderTitle
+						title={displayName(plant)}
+						scrollY={scrollY}
+						titleTop={fadingTitle.titleTop}
+						titleBottom={fadingTitle.titleBottom}
+					/>
+				)}
 			/>
 			{/* Tabs only reads the triggers of a TabList it holds directly, so the chips below refer to them by name */}
 			<TabList style={{ display: "none" }}>
@@ -211,10 +187,10 @@ export default function PlantSectionsLayout() {
 			<Animated.View
 				ref={fadingTitle.containerRef}
 				onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
-				style={headerStyle}
 				// A swipe on the photo or the name scrolls the section underneath
 				pointerEvents="box-none"
 				// Before the section, so screen readers read the name and the tabs first
+				style={[headerStyle, { paddingTop: isIphoneDuo ? RAIL_SCREEN_TOP : 0 }]}
 				className="absolute inset-x-0 top-0 z-10 gap-4 bg-background px-4 pb-2"
 			>
 				<View className="flex-row items-center gap-4" pointerEvents="none">
@@ -239,6 +215,17 @@ export default function PlantSectionsLayout() {
 						)}
 					</View>
 				</View>
+				{isIphoneDuo && (
+					// The rail has no header bar to show the name in
+					<FadingHeaderTitle
+						title={displayName(plant)}
+						scrollY={scrollY}
+						titleTop={fadingTitle.titleTop}
+						titleBottom={fadingTitle.titleBottom}
+						className="absolute inset-x-0 top-0 bg-background px-4"
+						style={railTitleStyle}
+					/>
+				)}
 				<View
 					className="flex-row gap-2"
 					pointerEvents="box-none"

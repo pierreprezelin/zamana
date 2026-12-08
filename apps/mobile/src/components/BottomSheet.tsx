@@ -14,12 +14,14 @@ import {
 	useCallback,
 } from "react";
 import { Keyboard, Platform, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCSSVariable } from "uniwind";
 import { Ionicons } from "@/components/ionicons";
 import Pressable from "@/components/Pressable";
 import Text from "@/components/Text";
 import { t } from "@/utils/i18n";
 import { twMerge } from "@/utils/twMerge";
+import { useScreenGutter } from "@/utils/useEdgeToEdge";
 import { useScreenInsets } from "@/utils/useScreenInsets";
 
 const MIN_BOTTOM_SPACING = 16;
@@ -64,6 +66,9 @@ export default function BottomSheet({
 	const handleColor = useCSSVariable("--color-border") as string;
 	// The sheet covers the whole screen, tab bar included
 	const { top, bottom } = useScreenInsets();
+	// Live, unlike useScreenInsets: the iPhone Duo rail comes and goes as the phone folds
+	const { left, right } = useSafeAreaInsets();
+	const gutter = useScreenGutter();
 	const { dismiss } = useBottomSheetModal();
 	// Buttons rest on the bottom inset. So does text on iOS, whose inset is tall, but not on Android's thin one
 	const childrenRestOnInset =
@@ -84,6 +89,7 @@ export default function BottomSheet({
 						"flex-row items-center justify-between gap-4 p-4",
 						closable && "pt-0",
 					)}
+					style={{ paddingHorizontal: gutter }}
 				>
 					<Text className="flex-1 font-recoleta text-section-title text-foreground mt-1.5">
 						{title}
@@ -102,7 +108,7 @@ export default function BottomSheet({
 				</View>
 			</View>
 		),
-		[closable, handleColor, title, dismiss],
+		[closable, handleColor, title, dismiss, gutter],
 	);
 
 	return (
@@ -110,6 +116,7 @@ export default function BottomSheet({
 			ref={ref}
 			// A sheet taller than the screen stops below the status bar
 			topInset={top}
+			style={{ marginLeft: left, marginRight: right }}
 			// Keeps the sheet below mounted when another one opens from it, or the new one unmounts with its parent
 			stackBehavior="push"
 			backdropComponent={closable ? Backdrop : LockedBackdrop}
@@ -137,11 +144,16 @@ export default function BottomSheet({
 				bounces={false}
 			>
 				<View
-					className={twMerge("gap-4 px-4 pb-4", childrenRestOnInset && "pb-0")}
+					className={twMerge("gap-4 pb-4", childrenRestOnInset && "pb-0")}
+					style={{ paddingHorizontal: gutter }}
 				>
 					{children}
 				</View>
-				{actions && <View className="gap-2 px-4">{actions}</View>}
+				{actions && (
+					<View className="gap-2" style={{ paddingHorizontal: gutter }}>
+						{actions}
+					</View>
+				)}
 			</BottomSheetScrollView>
 		</BottomSheetModal>
 	);

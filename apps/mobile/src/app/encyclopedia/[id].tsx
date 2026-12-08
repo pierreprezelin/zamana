@@ -1,5 +1,5 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { Link, Stack, useLocalSearchParams } from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { type ScrollViewInstance, View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Button from "@/components/Button";
 import CreditLink from "@/components/CreditLink";
 import {
-	FadingHeaderTitle,
+	ScreenFadingTitle,
 	useFadingHeaderTitle,
 } from "@/components/FadingHeaderTitle";
 import Text from "@/components/Text";
@@ -32,14 +32,17 @@ import {
 	seasonLabel,
 } from "@/features/plants/plantOptions";
 import { locale, t } from "@/utils/i18n";
+import { useHeaderOffset, useHeaderScrollInset } from "@/utils/iphoneDuo";
 
 export default function EncyclopediaResultScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const taxonId = Number(id);
 	const { bottom } = useSafeAreaInsets();
+	const headerScrollInset = useHeaderScrollInset();
 	const helpSheetRef = useRef<BottomSheetModal>(null);
 	const [help, setHelp] = useState(floweringTypeHelp);
 	const fadingTitle = useFadingHeaderTitle<ScrollViewInstance>();
+	const headerOffset = useHeaderOffset();
 	const {
 		status,
 		data: taxon,
@@ -50,17 +53,24 @@ export default function EncyclopediaResultScreen() {
 
 	if (status === "error") {
 		return (
-			<View className="px-4">
+			<View className="px-4" style={{ paddingTop: headerOffset }}>
 				<LoadState failed onRetry={retry} />
 			</View>
 		);
 	}
 	if (status !== "success") {
-		return <TaxonDetailSkeleton />;
+		return (
+			<View style={{ paddingTop: headerOffset }}>
+				<TaxonDetailSkeleton />
+			</View>
+		);
 	}
 	if (!taxon) {
 		return (
-			<Text className="p-4 text-center text-muted">
+			<Text
+				className="p-4 text-center text-muted"
+				style={{ marginTop: headerOffset }}
+			>
 				{t("encyclopedia.notFound")}
 			</Text>
 		);
@@ -74,19 +84,8 @@ export default function EncyclopediaResultScreen() {
 
 	return (
 		<>
-			<Stack.Screen
-				options={{
-					headerTitle: () => (
-						<FadingHeaderTitle
-							title={taxon.name}
-							scrollY={fadingTitle.scrollY}
-							titleTop={fadingTitle.titleTop}
-							titleBottom={fadingTitle.titleBottom}
-						/>
-					),
-				}}
-			/>
 			<Animated.ScrollView
+				{...headerScrollInset}
 				ref={fadingTitle.containerRef}
 				onScroll={fadingTitle.onScroll}
 				scrollEventThrottle={16}
@@ -178,6 +177,12 @@ export default function EncyclopediaResultScreen() {
 					{t("encyclopedia.source")}
 				</Text>
 			</Animated.ScrollView>
+			<ScreenFadingTitle
+				title={taxon.name}
+				scrollY={fadingTitle.scrollY}
+				titleTop={fadingTitle.titleTop}
+				titleBottom={fadingTitle.titleBottom}
+			/>
 			<View
 				className="gap-2 bg-background px-4 pt-2.5"
 				style={{ paddingBottom: bottom }}

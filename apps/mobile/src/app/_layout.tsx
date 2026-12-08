@@ -15,7 +15,7 @@ import {
 } from "expo-router/react-navigation";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { AppState, Platform, useColorScheme } from "react-native";
+import { AppState, Platform, useColorScheme, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,6 +36,8 @@ import "@/features/theme/useThemeStore";
 import { useCSSVariable } from "uniwind";
 import { tabLabel } from "@/constants/tabs";
 import { t } from "@/utils/i18n";
+import { DUO_HEADER_OPTIONS, useIsIphoneDuo } from "@/utils/iphoneDuo";
+import { useScreenSidePadding } from "@/utils/useEdgeToEdge";
 
 defineWeatherTask();
 startReminderScheduler();
@@ -65,6 +67,8 @@ function RootLayout() {
 	const onboardingCompleted = useOnboardingStore((state) => state.completed);
 	const { markInteractive } = useObserve();
 	const { top } = useSafeAreaInsets();
+	const isIphoneDuo = useIsIphoneDuo();
+	const screenSidePadding = useScreenSidePadding();
 
 	useEffect(() => {
 		markInteractive();
@@ -100,6 +104,9 @@ function RootLayout() {
 								headerBackButtonDisplayMode: "minimal",
 								headerLeft:
 									Platform.OS === "android" ? HeaderBackButton : undefined,
+								// Keeps the content out of the iPhone Duo vertical rail
+								contentStyle: screenSidePadding,
+								...(isIphoneDuo ? DUO_HEADER_OPTIONS : {}),
 							}}
 						>
 							<Stack.Protected guard={!onboardingCompleted}>
@@ -110,6 +117,8 @@ function RootLayout() {
 									name="(tabs)"
 									options={({ route }) => ({
 										headerShown: false,
+										// TabScreen leaves room for the rail: the native tab bar must stay at the edge
+										contentStyle: {},
 										// Names the tab in the menu of a long press on the back button
 										title: tabLabel(getFocusedRouteNameFromRoute(route)),
 									})}
@@ -175,17 +184,21 @@ function RootLayout() {
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 	useEffect(() => Observe.reportError(error), [error]);
+	// Shown instead of the stack, so without its room for the iPhone Duo rail
+	const screenSidePadding = useScreenSidePadding();
 
 	return (
-		<MessageScreen
-			title={t("common.unexpectedError")}
-			text={t("common.unexpectedErrorText")}
-			action={{
-				title: t("common.retry"),
-				icon: "refresh-outline",
-				onPress: retry,
-			}}
-		/>
+		<View className="flex-1" style={screenSidePadding}>
+			<MessageScreen
+				title={t("common.unexpectedError")}
+				text={t("common.unexpectedErrorText")}
+				action={{
+					title: t("common.retry"),
+					icon: "refresh-outline",
+					onPress: retry,
+				}}
+			/>
+		</View>
 	);
 }
 
