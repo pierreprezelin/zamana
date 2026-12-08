@@ -7,6 +7,11 @@ import {
 } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
+import {
+	LargeTitle,
+	LargeTitleHeader,
+	useLargeTitle,
+} from "@/components/LargeTitle";
 
 const StyledKeyboardAwareScrollView = withUniwind(KeyboardAwareScrollView);
 
@@ -15,6 +20,7 @@ const ABOVE_KEYBOARD_SPACING = 16;
 const CARET_TO_FIELD_BOTTOM = Platform.OS === "ios" ? 16 : 8;
 
 type KeyboardFormLayoutProps = {
+	title: string;
 	children: ReactNode;
 	actions: ReactNode;
 	scrollRef?: Ref<KeyboardAwareScrollViewRef>;
@@ -22,12 +28,14 @@ type KeyboardFormLayoutProps = {
 };
 
 export default function KeyboardFormLayout({
+	title,
 	children,
 	actions,
 	scrollRef,
 	contentContainerClassName,
 }: KeyboardFormLayoutProps) {
 	const { bottom } = useSafeAreaInsets();
+	const largeTitle = useLargeTitle();
 	const [actionsHeight, setActionsHeight] = useState(0);
 	// Over the keyboard, the actions trade their bottom inset for the spacing above it
 	const actionsAboveKeyboard = actionsHeight - bottom + ABOVE_KEYBOARD_SPACING;
@@ -35,6 +43,7 @@ export default function KeyboardFormLayout({
 	return (
 		<View className="flex-1">
 			<StyledKeyboardAwareScrollView
+				{...largeTitle.scrollProps}
 				ref={scrollRef}
 				bottomOffset={actionsAboveKeyboard + CARET_TO_FIELD_BOTTOM}
 				keyboardShouldPersistTaps="handled"
@@ -42,8 +51,10 @@ export default function KeyboardFormLayout({
 				disableScrollOnKeyboardHide
 				contentContainerClassName={contentContainerClassName}
 			>
+				<LargeTitle title={title} largeTitle={largeTitle} />
 				{children}
 			</StyledKeyboardAwareScrollView>
+			<LargeTitleHeader title={title} largeTitle={largeTitle} />
 
 			{/* The keyboard covers the bottom inset, which would otherwise leave a gap above it */}
 			<KeyboardStickyView offset={{ opened: bottom - ABOVE_KEYBOARD_SPACING }}>

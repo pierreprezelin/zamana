@@ -131,13 +131,19 @@ function LabeledField({
 }
 
 type PlantFormProps = {
+	title: string;
 	plant?: Plant;
 	// Opened from a shortcut to one setting, like the outdoor toggle of a weather alert
 	openSection?: FormSection;
 	prefill?: PlantPrefill | null;
 };
 
-export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
+export function PlantForm({
+	title,
+	plant,
+	openSection,
+	prefill,
+}: PlantFormProps) {
 	const createPlant = usePlantStore((state) => state.createPlant);
 	const updatePlant = usePlantStore((state) => state.updatePlant);
 	const [initialState] = useState(() =>
@@ -301,9 +307,10 @@ export function PlantForm({ plant, openSection, prefill }: PlantFormProps) {
 	return (
 		<>
 			<KeyboardFormLayout
+				title={title}
 				scrollRef={scrollRef}
 				// With the action bar padding, ends 32px above the button like the gap between sections
-				contentContainerClassName="px-4 pb-5.5"
+				contentContainerClassName="gap-6 px-4 pb-5.5"
 				actions={
 					<>
 						<Button

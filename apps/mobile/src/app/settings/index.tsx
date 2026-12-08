@@ -2,6 +2,7 @@ import { nativeApplicationVersion } from "expo-application";
 import { Link, router } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LargeTitleScrollView } from "@/components/LargeTitle";
 import SettingsRow from "@/components/SettingsRow";
 import Text from "@/components/Text";
 import { usePlantNetStore } from "@/features/identification/usePlantNetStore";
@@ -16,9 +17,10 @@ export default function SettingsScreen() {
 	const plantNetEnabled = usePlantNetStore((state) => state.apiKey !== null);
 
 	return (
-		<View
-			className="flex-1 gap-6 p-4"
-			style={{ paddingBottom: insets.bottom + 16 }}
+		<LargeTitleScrollView
+			title={t("screens.settings")}
+			contentContainerClassName="grow gap-6 p-4"
+			contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
 		>
 			<ThemeSelector />
 			<View>
@@ -83,6 +85,6 @@ export default function SettingsScreen() {
 			<Text className="mt-auto text-center text-xs text-muted">
 				v{nativeApplicationVersion}-beta.5 · {t("settings.openSource")}
 			</Text>
-		</View>
+		</LargeTitleScrollView>
 	);
 }

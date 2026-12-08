@@ -1,6 +1,7 @@
-import { Platform, ScrollView, View } from "react-native";
+import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CreditLink from "@/components/CreditLink";
+import { LargeTitleScrollView } from "@/components/LargeTitle";
 import SettingsRow from "@/components/SettingsRow";
 import Text from "@/components/Text";
 import { PLANTNET_URL } from "@/features/identification/plantnet";
@@ -19,7 +20,8 @@ export default function AboutScreen() {
 	const privacyUrl = `${SITE_URL}${locale() === "fr" ? "/confidentialite/" : "/en/privacy/"}`;
 
 	return (
-		<ScrollView
+		<LargeTitleScrollView
+			title={t("screens.about")}
 			contentContainerClassName="grow gap-6 p-4"
 			contentContainerStyle={{ paddingBottom: bottom + 16 }}
 		>
@@ -68,6 +70,6 @@ export default function AboutScreen() {
 				<CreditLink label={t("about.plantnetCredit")} url={PLANTNET_URL} />
 				<WeatherCredits />
 			</View>
-		</ScrollView>
+		</LargeTitleScrollView>
 	);
 }

@@ -1,5 +1,5 @@
-import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LargeTitleScrollView } from "@/components/LargeTitle";
 import ToggleRow from "@/components/ToggleRow";
 import { useNewPlantStore } from "@/features/plants/useNewPlantStore";
 import { TipsPreferences } from "@/features/tips/components/TipsPreferences";
@@ -11,7 +11,11 @@ export default function HomeSettingsScreen() {
 	const setNewPlantEnabled = useNewPlantStore((state) => state.setEnabled);
 
 	return (
-		<View className="flex-1 gap-6 p-4" style={{ paddingBottom: bottom + 16 }}>
+		<LargeTitleScrollView
+			title={t("screens.home")}
+			contentContainerClassName="grow gap-6 p-4"
+			contentContainerStyle={{ paddingBottom: bottom + 16 }}
+		>
 			<ToggleRow
 				label={t("plant.newPlantCard.show")}
 				helper={t("plant.newPlantCard.showHelper")}
@@ -19,6 +23,6 @@ export default function HomeSettingsScreen() {
 				onChange={setNewPlantEnabled}
 			/>
 			<TipsPreferences />
-		</View>
+		</LargeTitleScrollView>
 	);
 }

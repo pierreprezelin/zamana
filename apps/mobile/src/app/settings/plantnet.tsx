@@ -111,6 +111,7 @@ export default function PlantNetSettingsScreen() {
 
 	return (
 		<KeyboardFormLayout
+			title={t("screens.plantnet")}
 			contentContainerClassName="gap-6 p-4"
 			actions={
 				apiKey ? (

@@ -2,6 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { PlantForm } from "@/features/plants/components/PlantForm";
 import { isFormSection } from "@/features/plants/plantForm";
 import { usePlant } from "@/features/plants/usePlantStore";
+import { t } from "@/utils/i18n";
 
 export default function EditPlantScreen() {
 	const { id, section } = useLocalSearchParams<{
@@ -15,6 +16,7 @@ export default function EditPlantScreen() {
 
 	return (
 		<PlantForm
+			title={t("screens.editPlant")}
 			plant={plant}
 			openSection={isFormSection(section) ? section : undefined}
 		/>

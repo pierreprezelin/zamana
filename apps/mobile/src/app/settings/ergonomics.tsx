@@ -1,5 +1,5 @@
-import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LargeTitleScrollView } from "@/components/LargeTitle";
 import ToggleRow from "@/components/ToggleRow";
 import { SwipeSelector } from "@/features/care/components/CarePreferences";
 import { useHapticsStore } from "@/utils/haptics";
@@ -11,7 +11,11 @@ export default function ErgonomicsSettingsScreen() {
 	const setHapticsEnabled = useHapticsStore((state) => state.setEnabled);
 
 	return (
-		<View className="flex-1 gap-6 p-4" style={{ paddingBottom: bottom + 16 }}>
+		<LargeTitleScrollView
+			title={t("screens.ergonomics")}
+			contentContainerClassName="grow gap-6 p-4"
+			contentContainerStyle={{ paddingBottom: bottom + 16 }}
+		>
 			<SwipeSelector />
 			<ToggleRow
 				label={t("settings.haptics.title")}
@@ -19,6 +23,6 @@ export default function ErgonomicsSettingsScreen() {
 				value={hapticsEnabled}
 				onChange={setHapticsEnabled}
 			/>
-		</View>
+		</LargeTitleScrollView>
 	);
 }

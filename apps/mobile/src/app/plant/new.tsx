@@ -34,6 +34,7 @@ export default function NewPlantScreen() {
 				<Stack.Screen options={{ title: t("screens.duplicatePlant") }} />
 			)}
 			<PlantForm
+				title={source ? t("screens.duplicatePlant") : t("screens.newPlant")}
 				prefill={
 					source
 						? {

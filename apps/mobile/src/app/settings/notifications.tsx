@@ -1,6 +1,7 @@
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FieldLabel from "@/components/FieldLabel";
+import { LargeTitleScrollView } from "@/components/LargeTitle";
 import Text from "@/components/Text";
 import ToggleRow from "@/components/ToggleRow";
 import { RemindersOffBanner } from "@/features/notifications/components/RemindersOffBanner";
@@ -30,7 +31,8 @@ export default function NotificationsSettingsScreen() {
 		useWeatherStore();
 
 	return (
-		<ScrollView
+		<LargeTitleScrollView
+			title={t("screens.notifications")}
 			contentContainerClassName="gap-6 p-4"
 			contentContainerStyle={{ paddingBottom: bottom + 16 }}
 		>
@@ -86,6 +88,6 @@ export default function NotificationsSettingsScreen() {
 					</Text>
 				</View>
 			</View>
-		</ScrollView>
+		</LargeTitleScrollView>
 	);
 }

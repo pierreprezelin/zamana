@@ -1,7 +1,12 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
-import { FlatList } from "react-native";
+import { FlatList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+	LargeTitle,
+	LargeTitleHeader,
+	useLargeTitle,
+} from "@/components/LargeTitle";
 import Text from "@/components/Text";
 import {
 	ARTICLE_CATEGORIES,
@@ -20,6 +25,8 @@ export default function ArticleCategoryScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const { articles, availability, retry } = useArticles();
 	const { bottom } = useSafeAreaInsets();
+	const largeTitle = useLargeTitle();
+	const title = isCategory(id) ? t(`articles.categories.${id}`) : "";
 	const inCategory = useMemo(
 		() => articles.filter((article) => article.category === id),
 		[articles, id],
@@ -27,11 +34,7 @@ export default function ArticleCategoryScreen() {
 
 	return (
 		<>
-			<Stack.Screen
-				options={{
-					title: isCategory(id) ? t(`articles.categories.${id}`) : "",
-				}}
-			/>
+			<Stack.Screen options={{ title }} />
 			{!isCategory(id) ? (
 				<Text className="py-8 text-center text-muted">
 					{t("articles.categoryNotFound")}
@@ -40,6 +43,14 @@ export default function ArticleCategoryScreen() {
 				<ArticlesUnavailable availability={availability} onRetry={retry} />
 			) : (
 				<FlatList
+					{...largeTitle.scrollProps}
+					ListHeaderComponent={
+						largeTitle.isIphoneDuo ? (
+							<View className="pb-4">
+								<LargeTitle title={title} largeTitle={largeTitle} />
+							</View>
+						) : undefined
+					}
 					data={inCategory}
 					keyExtractor={(article) => article.slug}
 					renderItem={({ item }) => <ArticleRow article={item} />}
@@ -52,6 +63,7 @@ export default function ArticleCategoryScreen() {
 					}
 				/>
 			)}
+			<LargeTitleHeader title={title} largeTitle={largeTitle} />
 		</>
 	);
 }

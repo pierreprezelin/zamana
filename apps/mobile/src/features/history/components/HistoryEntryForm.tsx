@@ -79,14 +79,13 @@ export function HistoryEntryForm({ plantId, entry }: HistoryEntryFormProps) {
 		}
 	};
 
+	const title = entry ? t("history.editEntry") : t("history.newEntry");
+
 	return (
 		<>
-			<Stack.Screen
-				options={{
-					title: entry ? t("history.editEntry") : t("history.newEntry"),
-				}}
-			/>
+			<Stack.Screen options={{ title }} />
 			<KeyboardFormLayout
+				title={title}
 				contentContainerClassName="gap-6 px-4 pb-5.5"
 				actions={
 					<>
