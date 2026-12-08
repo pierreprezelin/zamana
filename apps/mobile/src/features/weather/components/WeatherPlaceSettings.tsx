@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useState } from "react";
 import { Keyboard, View } from "react-native";
 import Button from "@/components/Button";
 import FieldLabel from "@/components/FieldLabel";
@@ -11,12 +11,9 @@ import SegmentedControl from "@/components/SegmentedControl";
 import Text from "@/components/Text";
 import WarningBanner from "@/components/WarningBanner";
 import { usePlantStore } from "@/features/plants/usePlantStore";
-import {
-	refreshDevicePlace,
-	shouldFollowDevice,
-	switchToDevicePlace,
-} from "@/features/weather/devicePlace";
+import { refreshDevicePlace } from "@/features/weather/devicePlace";
 import { searchCities } from "@/features/weather/openMeteo";
+import { useDevicePlaceMode } from "@/features/weather/useDevicePlaceMode";
 import { useLocationPermissionStore } from "@/features/weather/useLocationPermissionStore";
 import {
 	type PlaceSource,
@@ -25,7 +22,6 @@ import {
 import { alertedPlants } from "@/features/weather/weatherRisks";
 import { formatTime } from "@/utils/dates";
 import { t } from "@/utils/i18n";
-import { showErrorToast } from "@/utils/toast";
 import { useDebouncedSearch } from "@/utils/useDebouncedSearch";
 
 const sourceOptions: { value: PlaceSource; label: string }[] = [
@@ -121,36 +117,15 @@ function CitySearch() {
 
 // Where the forecast is read, and how recent it is
 export function WeatherPlaceSettings() {
-	const source = useWeatherStore((state) => state.source);
 	const place = useWeatherStore((state) => state.place);
 	const permission = useLocationPermissionStore();
-	const [mode, setMode] = useState<PlaceSource>(source);
-	const [switching, setSwitching] = useState(false);
+	const { mode, setMode, switching } = useDevicePlaceMode();
 
 	// Without an outdoor plant, the position is only read here
 	useEffect(() => {
 		permission.refresh();
 		refreshDevicePlace().catch(() => undefined);
 	}, [permission.refresh]);
-
-	// The chosen city stays until the position can replace it. Without one, the chip goes back to it
-	const followDevice = useEffectEvent(async () => {
-		setSwitching(true);
-		const found = await switchToDevicePlace().finally(() =>
-			setSwitching(false),
-		);
-		if (!found) {
-			setMode("city");
-			showErrorToast(t("weather.settings.positionFailed"));
-		}
-	});
-
-	// Granted from the app or back from the system settings: one path, one read
-	useEffect(() => {
-		if (shouldFollowDevice({ mode, status: permission.status, source })) {
-			followDevice();
-		}
-	}, [mode, permission.status, source]);
 
 	// Never asked yet or refused: the position can only come from this button
 	const needsPermission =
