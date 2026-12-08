@@ -218,7 +218,7 @@ export default function PlantSectionsLayout() {
 				className="absolute inset-x-0 top-0 z-10 gap-4 bg-background px-4 pb-2"
 			>
 				<View className="flex-row items-center gap-4" pointerEvents="none">
-					<PlantPhoto photo={plant.photo} className="size-16 rounded-2xl" />
+					<PlantPhoto photo={plant.photo} className="size-16 rounded-xl" />
 					<View className="flex-1">
 						<Text
 							ref={fadingTitle.titleRef}

@@ -27,7 +27,7 @@ export const TaxonCard = memo(function TaxonCard({
 					<PlantPhoto
 						url={taxon.photo?.thumbnailUrl}
 						loading={photoLoading}
-						className="size-16 rounded-2xl"
+						className="size-16 rounded-xl"
 					/>
 					<View className="flex-1">
 						<Text

@@ -68,7 +68,7 @@ export const PlantListRow = memo(function PlantListRow({
 				pressedOpacity={0.75}
 				className="flex-row items-center gap-3 rounded-2xl border border-line bg-surface p-4"
 			>
-				<PlantPhoto photo={plant.photo} className="size-16 rounded-2xl" />
+				<PlantPhoto photo={plant.photo} className="size-16 rounded-xl" />
 				<View className="flex-1">
 					<Text
 						numberOfLines={1}
