@@ -50,12 +50,15 @@ const unitOptions = FREQUENCY_UNITS.map((value) => ({
 	value,
 	label: t(`care.form.units.${value}`),
 }));
-const monthOptions = Array.from({ length: 12 }, (_, index) => ({
-	value: String(index + 1),
-	label: new Date(2000, index, 1).toLocaleDateString(locale(), {
+const monthOptions = Array.from({ length: 12 }, (_, index) => {
+	const month = new Date(2000, index, 1).toLocaleDateString(locale(), {
 		month: "long",
-	}),
-}));
+	});
+	return {
+		value: String(index + 1),
+		label: month.charAt(0).toLocaleUpperCase(locale()) + month.slice(1),
+	};
+});
 
 type CareFormProps = {
 	plant: Plant;
