@@ -92,12 +92,10 @@ export const refreshDevicePlace = (): Promise<void> => {
 	return pending;
 };
 
-// The chosen city stays until the position can replace it. False when none was found
-export const switchToDevicePlace = async () => {
+// Null when no position was found. Left to the caller to choose, as the user may have changed their mind meanwhile
+export const findDevicePlace = async () => {
 	const position = await readPosition().catch(() => null);
-	if (!position) return false;
-	useWeatherStore.getState().chooseDevice(await withName(position));
-	return true;
+	return position && withName(position);
 };
 
 // The position chosen in the settings, once the permission allows it, from the app or the system settings

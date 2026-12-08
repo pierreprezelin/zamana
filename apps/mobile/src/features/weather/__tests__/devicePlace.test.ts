@@ -1,8 +1,8 @@
 import * as Location from "expo-location";
 import {
+	findDevicePlace,
 	refreshDevicePlace,
 	shouldFollowDevice,
-	switchToDevicePlace,
 } from "@/features/weather/devicePlace";
 import { useLocationPermissionStore } from "@/features/weather/useLocationPermissionStore";
 import { useWeatherStore } from "@/features/weather/useWeatherStore";
@@ -144,38 +144,27 @@ describe("refreshDevicePlace", () => {
 	});
 });
 
-describe("switchToDevicePlace", () => {
+describe("findDevicePlace", () => {
 	const annecy = { name: "Annecy, France", latitude: 45.9, longitude: 6.1 };
 
-	it("follows the device once its position is read", async () => {
-		useWeatherStore.setState({ source: "city", place: annecy });
-
-		await switchToDevicePlace();
-
-		expect(useWeatherStore.getState()).toMatchObject({
-			source: "device",
-			place: { name: "Lyon, France", latitude: 45.8, longitude: 4.8 },
+	it("finds the device position with the name of the town", async () => {
+		expect(await findDevicePlace()).toEqual({
+			name: "Lyon, France",
+			latitude: 45.8,
+			longitude: 4.8,
 		});
 	});
 
 	it("names the place by its position when the town cannot be looked up", async () => {
-		useWeatherStore.setState({ source: "city", place: annecy });
 		mocked.reverseGeocodeAsync.mockRejectedValue(new Error("offline"));
 
-		await switchToDevicePlace();
-
-		expect(useWeatherStore.getState()).toMatchObject({
-			source: "device",
-			place: { name: "45.8, 4.8", latitude: 45.8, longitude: 4.8 },
-		});
+		expect((await findDevicePlace())?.name).toBe("45.8, 4.8");
 	});
 
-	it("keeps the chosen city when no position can be read", async () => {
+	it("leaves the chosen city to the caller", async () => {
 		useWeatherStore.setState({ source: "city", place: annecy });
-		mocked.getLastKnownPositionAsync.mockResolvedValue(null);
-		mocked.getCurrentPositionAsync.mockRejectedValue(new Error("No fix"));
 
-		expect(await switchToDevicePlace()).toBe(false);
+		await findDevicePlace();
 
 		expect(useWeatherStore.getState()).toMatchObject({
 			source: "city",
@@ -183,21 +172,22 @@ describe("switchToDevicePlace", () => {
 		});
 	});
 
-	it("tells the position was found", async () => {
-		expect(await switchToDevicePlace()).toBe(true);
+	it("finds nothing when no position can be read", async () => {
+		mocked.getLastKnownPositionAsync.mockResolvedValue(null);
+		mocked.getCurrentPositionAsync.mockRejectedValue(new Error("No fix"));
+
+		expect(await findDevicePlace()).toBeNull();
 	});
 
 	it("gives up on a position that never comes", async () => {
 		jest.useFakeTimers();
-		useWeatherStore.setState({ source: "city", place: annecy });
 		mocked.getLastKnownPositionAsync.mockResolvedValue(null);
 		mocked.getCurrentPositionAsync.mockReturnValue(new Promise(() => {}));
 
-		const switching = switchToDevicePlace();
+		const finding = findDevicePlace();
 		await jest.advanceTimersByTimeAsync(10_000);
 
-		expect(await switching).toBe(false);
-		expect(useWeatherStore.getState().source).toBe("city");
+		expect(await finding).toBeNull();
 		jest.useRealTimers();
 	});
 });

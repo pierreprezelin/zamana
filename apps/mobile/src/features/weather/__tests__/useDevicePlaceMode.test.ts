@@ -1,75 +1,137 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { PermissionStatus } from "expo-location";
-import { switchToDevicePlace } from "@/features/weather/devicePlace";
+import { findDevicePlace } from "@/features/weather/devicePlace";
 import { useDevicePlaceMode } from "@/features/weather/useDevicePlaceMode";
 import { useLocationPermissionStore } from "@/features/weather/useLocationPermissionStore";
 import { useWeatherStore } from "@/features/weather/useWeatherStore";
+import type { Place } from "@/features/weather/weatherTypes";
 import { t } from "@/utils/i18n";
 import { showErrorToast } from "@/utils/toast";
 
 jest.mock("@/features/weather/devicePlace", () => ({
 	...jest.requireActual("@/features/weather/devicePlace"),
-	switchToDevicePlace: jest.fn(),
+	findDevicePlace: jest.fn(),
 }));
 jest.mock("@/utils/toast", () => ({ showErrorToast: jest.fn() }));
 
-const switchMock = switchToDevicePlace as jest.Mock;
+const findMock = findDevicePlace as jest.Mock;
 const annecy = { name: "Annecy, France", latitude: 45.9, longitude: 6.1 };
+const lyon = { name: "Lyon, France", latitude: 45.8, longitude: 4.8 };
 
-// A city chosen, then the position chip while it is still refused
-const chooseDeviceWhileRefused = async () => {
-	useWeatherStore.setState({ source: "city", place: annecy });
-	useLocationPermissionStore.setState({
-		status: PermissionStatus.DENIED,
-		canAskAgain: false,
-	});
-	const hook = await renderHook(() => useDevicePlaceMode());
-	await act(async () => hook.result.current.setMode("device"));
-	return hook;
+// A position read the test answers when it wants
+const pendingFind = () => {
+	let answer: (place: Place | null) => void = () => {};
+	findMock.mockReturnValueOnce(
+		new Promise<Place | null>((resolve) => {
+			answer = resolve;
+		}),
+	);
+	return (place: Place | null) => act(async () => answer(place));
 };
 
-const grantFromSystemSettings = () =>
-	act(async () => {
-		useLocationPermissionStore.setState({ status: PermissionStatus.GRANTED });
-	});
+const renderWithCity = (status: PermissionStatus) => {
+	useWeatherStore.setState({ source: "city", place: annecy });
+	useLocationPermissionStore.setState({ status, canAskAgain: false });
+	return renderHook(() => useDevicePlaceMode());
+};
+
+const choose = (
+	result: { current: ReturnType<typeof useDevicePlaceMode> },
+	mode: "device" | "city",
+) => act(async () => result.current.setMode(mode));
 
 beforeEach(() => {
 	jest.clearAllMocks();
-	switchMock.mockReset();
+	findMock.mockReset();
 });
 
 describe("useDevicePlaceMode", () => {
-	it("switches to the position once granted back from the system settings", async () => {
-		switchMock.mockResolvedValue(true);
-		const { result } = await chooseDeviceWhileRefused();
+	it("follows the position once granted back from the system settings", async () => {
+		findMock.mockResolvedValue(lyon);
+		const { result } = await renderWithCity(PermissionStatus.DENIED);
+		await choose(result, "device");
 
-		expect(switchMock).not.toHaveBeenCalled();
+		expect(findMock).not.toHaveBeenCalled();
 
-		await grantFromSystemSettings();
+		await act(async () => {
+			useLocationPermissionStore.setState({ status: PermissionStatus.GRANTED });
+		});
 
-		expect(switchMock).toHaveBeenCalledTimes(1);
-		expect(result.current.mode).toBe("device");
-		expect(result.current.switching).toBe(false);
+		expect(findMock).toHaveBeenCalledTimes(1);
+		expect(useWeatherStore.getState()).toMatchObject({
+			source: "device",
+			place: lyon,
+		});
+		expect(result.current).toMatchObject({ mode: "device", switching: false });
 	});
 
 	it("goes back to the city with an error when no position is found", async () => {
-		switchMock.mockResolvedValue(false);
-		const { result } = await chooseDeviceWhileRefused();
+		findMock.mockResolvedValue(null);
+		const { result } = await renderWithCity(PermissionStatus.GRANTED);
 
-		await grantFromSystemSettings();
+		await choose(result, "device");
 
 		expect(result.current.mode).toBe("city");
+		expect(useWeatherStore.getState().place).toBe(annecy);
 		expect(showErrorToast).toHaveBeenCalledWith(
 			t("weather.settings.positionFailed"),
 		);
 	});
 
 	it("shows the switch while the position is on its way", async () => {
-		switchMock.mockReturnValue(new Promise(() => {}));
-		const { result } = await chooseDeviceWhileRefused();
+		pendingFind();
+		const { result } = await renderWithCity(PermissionStatus.GRANTED);
 
-		await grantFromSystemSettings();
+		await choose(result, "device");
 
 		expect(result.current.switching).toBe(true);
+	});
+
+	it("keeps the city chosen back while the position was on its way", async () => {
+		const answer = pendingFind();
+		const { result } = await renderWithCity(PermissionStatus.GRANTED);
+		await choose(result, "device");
+
+		await choose(result, "city");
+		await answer(lyon);
+
+		expect(useWeatherStore.getState()).toMatchObject({
+			source: "city",
+			place: annecy,
+		});
+		expect(result.current).toMatchObject({ mode: "city", switching: false });
+	});
+
+	it("only answers the last switch when the chip changes quickly", async () => {
+		const answerFirst = pendingFind();
+		const answerLast = pendingFind();
+		const { result } = await renderWithCity(PermissionStatus.GRANTED);
+		await choose(result, "device");
+		await choose(result, "city");
+		await choose(result, "device");
+
+		await answerFirst(null);
+
+		expect(showErrorToast).not.toHaveBeenCalled();
+		expect(result.current).toMatchObject({ mode: "device", switching: true });
+
+		await answerLast(lyon);
+
+		expect(useWeatherStore.getState().source).toBe("device");
+		expect(result.current.switching).toBe(false);
+	});
+
+	it("keeps the position chosen when the settings close during the read", async () => {
+		const answer = pendingFind();
+		const { result, unmount } = await renderWithCity(PermissionStatus.GRANTED);
+		await choose(result, "device");
+
+		await act(async () => unmount());
+		await answer(lyon);
+
+		expect(useWeatherStore.getState()).toMatchObject({
+			source: "device",
+			place: lyon,
+		});
 	});
 });

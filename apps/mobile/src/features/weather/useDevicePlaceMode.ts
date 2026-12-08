@@ -1,7 +1,7 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
+	findDevicePlace,
 	shouldFollowDevice,
-	switchToDevicePlace,
 } from "@/features/weather/devicePlace";
 import { useLocationPermissionStore } from "@/features/weather/useLocationPermissionStore";
 import {
@@ -17,24 +17,27 @@ export function useDevicePlaceMode() {
 	const status = useLocationPermissionStore((state) => state.status);
 	const [mode, setMode] = useState<PlaceSource>(source);
 	const [switching, setSwitching] = useState(false);
+	const choiceVersion = useRef(0);
 
 	// The chosen city stays until the position can replace it. Without one, the chip goes back to it
 	const followDevice = useEffectEvent(async () => {
+		const asked = choiceVersion.current;
 		setSwitching(true);
-		const found = await switchToDevicePlace().finally(() =>
-			setSwitching(false),
-		);
-		if (!found) {
-			setMode("city");
-			showErrorToast(t("weather.settings.positionFailed"));
-		}
+		const place = await findDevicePlace();
+		// A chip changed during the read drops it, so the last choice wins.
+		// Closing the settings does not: the position asked for is still kept
+		if (asked !== choiceVersion.current) return;
+		setSwitching(false);
+		if (place) return useWeatherStore.getState().chooseDevice(place);
+		setMode("city");
+		showErrorToast(t("weather.settings.positionFailed"));
 	});
 
 	// Granted from the app or back from the system settings: one path, one read
 	useEffect(() => {
-		if (shouldFollowDevice({ mode, status, source })) {
-			followDevice();
-		}
+		choiceVersion.current++;
+		setSwitching(false);
+		if (shouldFollowDevice({ mode, status, source })) followDevice();
 	}, [mode, status, source]);
 
 	return { mode, setMode, switching };
