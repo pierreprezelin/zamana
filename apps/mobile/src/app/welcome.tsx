@@ -85,8 +85,8 @@ export default function WelcomeScreen() {
 		progress.value = event.contentOffset.x / pageWidth;
 	});
 
-	// Folding the phone resizes the pages: the pager stays on its step rather than between two.
-	// progress still holds the step, it is only updated by a scroll
+	// Folding the phone resizes the pages:
+	// the pager stays on its step rather than between two. progress still holds the step, it is only updated by a scroll.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: reruns when the page width changes only
 	useEffect(() => {
 		scrollRef.current?.scrollTo({
