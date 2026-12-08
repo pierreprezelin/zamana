@@ -29,7 +29,7 @@ export function NeedTile({ icon, label, value, level }: NeedTileProps) {
 				{LEVELS.map((step) => (
 					<View
 						key={step}
-						className={`h-1 flex-1 rounded-xs ${step <= level ? "bg-primary" : "bg-primary-tint-strong"}`}
+						className={`h-1 flex-1 rounded-full ${step <= level ? "bg-primary" : "bg-primary-tint-strong"}`}
 					/>
 				))}
 			</View>

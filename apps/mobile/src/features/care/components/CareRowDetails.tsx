@@ -26,12 +26,12 @@ export function CareProgressBar({ type, progress }: CareProgressBarProps) {
 	return (
 		<View
 			className={twMerge(
-				"mt-1 h-1 overflow-hidden rounded-xs",
+				"mt-1 h-1 overflow-hidden rounded-full",
 				appearance.tint,
 			)}
 		>
 			<View
-				className={twMerge("h-full rounded-xs", appearance.background)}
+				className={twMerge("h-full rounded-full", appearance.background)}
 				style={{ width: `${progress * 100}%` }}
 			/>
 		</View>
