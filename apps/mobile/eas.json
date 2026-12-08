@@ -1,14 +1,11 @@
 {
 	"cli": {
 		"version": "28.x",
-		"appVersionSource": "remote"
+		"appVersionSource": "remote",
+		"promptToConfigurePushNotifications": false
 	},
 	"build": {
-		"base": {
-			"env": {}
-		},
 		"development": {
-			"extends": "base",
 			"autoIncrement": false,
 			"distribution": "internal",
 			"developmentClient": true,
@@ -18,9 +15,6 @@
 			},
 			"ios": {
 				"simulator": false
-			},
-			"env": {
-				"NODE_ENV": "development"
 			}
 		},
 		"preview": {
@@ -30,13 +24,9 @@
 			"android": {
 				"withoutCredentials": true,
 				"buildType": "apk"
-			},
-			"env": {
-				"NODE_ENV": "preview"
 			}
 		},
 		"production": {
-			"extends": "base",
 			"autoIncrement": true,
 			"distribution": "store",
 			"android": {
