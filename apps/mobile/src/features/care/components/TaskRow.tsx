@@ -48,7 +48,7 @@ export function TaskRow({ task, plant, today }: TaskRowProps) {
 					key="handled"
 					className="flex-row items-center gap-3 rounded-xl border border-line bg-surface p-2"
 				>
-					<CareBadge type={care.type} size={32} muted />
+					<CareBadge type={care.type} size={36} muted />
 					<View className="flex-1">
 						<Text
 							className={twMerge(
@@ -78,7 +78,7 @@ export function TaskRow({ task, plant, today }: TaskRowProps) {
 						appearance.tint,
 					)}
 				>
-					<CareBadge type={care.type} size={32} onTint />
+					<CareBadge type={care.type} size={36} onTint />
 					<View className="flex-1">
 						<Text className="font-outfit-semibold text-foreground">{name}</Text>
 						<Text

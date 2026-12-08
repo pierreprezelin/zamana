@@ -50,10 +50,10 @@ export function CareIconButton({
 			accessibilityRole="button"
 			accessibilityLabel={label}
 			pressedOpacity={0.6}
-			// 32 + 2 × 6 reaches the 44 points touch target
+			// 36 + 2 × 6 reaches the 48 points touch target
 			hitSlop={6}
 			className={twMerge(
-				"size-8 items-center justify-center rounded-xl",
+				"size-9 items-center justify-center rounded-xl",
 				className,
 			)}
 			onPress={onPress}

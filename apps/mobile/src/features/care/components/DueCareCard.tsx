@@ -127,7 +127,6 @@ export function HandledCareCard({
 					icon="refresh-outline"
 					mirrored
 					label={t("care.undo", { care: name })}
-					className="size-9"
 					iconClassName="text-muted"
 					onPress={() => undo(handledLog)}
 				/>

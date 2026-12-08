@@ -6,7 +6,6 @@ import { twMerge } from "@/utils/twMerge";
 
 // The badge matches the height of the buttons on its row
 const SIZES = {
-	32: { className: "size-8", icon: 16 },
 	36: { className: "size-9", icon: 18 },
 	48: { className: "size-12", icon: 24 },
 };
