@@ -16,9 +16,16 @@ export function TodayTasks({ groups, today }: TodayTasksProps) {
 
 	return (
 		<View className="gap-3">
-			<Text className="font-recoleta text-section-title text-foreground">
-				{t("care.tasks.title")}
-			</Text>
+			<View className="flex-row items-center justify-between">
+				<Text className="font-recoleta text-section-title text-foreground">
+					{t("care.tasks.title")}
+				</Text>
+				<Link href="/care">
+					<Text className="font-outfit-semibold text-muted">
+						{t("care.tasks.seeUpcoming")}
+					</Text>
+				</Link>
+			</View>
 			<View className="gap-2">
 				{groups.map(
 					({ plant, tasks, pendingCount, doneCount, skippedCount }) => (

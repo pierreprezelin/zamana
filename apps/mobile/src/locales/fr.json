@@ -661,6 +661,7 @@
 		},
 		"tasks": {
 			"title": "Tâches",
+			"seeUpcoming": "À venir",
 			"none": "Rien de prévu aujourd'hui, profitez-en !",
 			"allDoneSubtitle": "Tout est fait pour aujourd'hui, bravo !",
 			"allDone": "Tout est fait pour aujourd'hui 🎉",

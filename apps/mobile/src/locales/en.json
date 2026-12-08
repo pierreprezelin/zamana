@@ -654,6 +654,7 @@
 		},
 		"tasks": {
 			"title": "Tasks",
+			"seeUpcoming": "Upcoming",
 			"none": "Nothing planned today, enjoy!",
 			"allDoneSubtitle": "Everything is done for today, well done!",
 			"allDone": "Everything is done for today 🎉",
