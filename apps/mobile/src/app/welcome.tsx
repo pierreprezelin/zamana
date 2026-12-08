@@ -91,12 +91,12 @@ export default function WelcomeScreen() {
 			className="flex-1 bg-background"
 			style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
 		>
-			<View className="h-14 flex-row items-center justify-between px-4">
+			<View className="flex-row items-center justify-between px-4 pt-4">
 				<StepsIndicator count={steps.length} progress={progress} />
 				<Button
 					title={t("welcome.skip")}
 					variant="ghost"
-					className="-mr-2 min-h-8 rounded-lg px-2"
+					className="-mr-2 min-h-8 rounded-xl px-2"
 					pressedOpacity={0.5}
 					hitSlop={8}
 					onPress={complete}
@@ -114,7 +114,7 @@ export default function WelcomeScreen() {
 				{steps.map((step, index) => {
 					const permission = permissionSteps[step.key];
 					return (
-						<View key={step.key} style={{ width }} className="px-4 pb-5">
+						<View key={step.key} style={{ width }} className="px-4">
 							<View className="flex-1 items-center justify-center">
 								<View className="size-16 items-center justify-center rounded-full bg-primary/5">
 									<Ionicons
