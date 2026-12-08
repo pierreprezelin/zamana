@@ -4,10 +4,12 @@ import { ScrollView, View } from "react-native";
 import { HeaderIconButton } from "@/components/HeaderIconButton";
 import Text from "@/components/Text";
 import { t } from "@/utils/i18n";
+import { useIsIphoneDuo } from "@/utils/iphoneDuo";
+import { useEdgeToEdge } from "@/utils/useEdgeToEdge";
 import { useScreenInsets } from "@/utils/useScreenInsets";
 
-// On a list of the screen: scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
-export const TAB_SCREEN_LIST_CLASS_NAME = "-mx-4 -mb-4";
+// On a list of the screen, with the bleed of useEdgeToEdge: scrolls under the tab bar down to the screen edge
+export const TAB_SCREEN_LIST_CLASS_NAME = "-mb-4";
 
 type TabScreenProps = {
 	title: string;
@@ -28,6 +30,10 @@ export function TabScreen({
 	children,
 }: TabScreenProps) {
 	const { top } = useScreenInsets();
+	const isIphoneDuo = useIsIphoneDuo();
+	// The iPhone Duo rail holds the status bar: the title sits as far from the top as the content from the subtitle, and the content scrolls up to the top
+	const topSpacing = isIphoneDuo ? { paddingTop: 24 } : undefined;
+	const { gutterStyle, scrollIndicatorProps } = useEdgeToEdge();
 	const content = (
 		<>
 			<View className="flex-row items-start justify-between gap-4">
@@ -56,11 +62,18 @@ export function TabScreen({
 	return (
 		<View style={{ flex: 1, paddingTop: top }}>
 			{scrollBottomInset === undefined ? (
-				<View className="flex-1 gap-6 p-4">{content}</View>
+				<View className="flex-1 gap-6 py-4" style={[gutterStyle, topSpacing]}>
+					{content}
+				</View>
 			) : (
 				<ScrollView
-					contentContainerClassName="gap-6 p-4"
-					contentContainerStyle={{ paddingBottom: scrollBottomInset }}
+					{...scrollIndicatorProps}
+					contentContainerClassName="gap-6 py-4"
+					contentContainerStyle={[
+						gutterStyle,
+						topSpacing,
+						{ paddingBottom: scrollBottomInset },
+					]}
 				>
 					{content}
 				</ScrollView>

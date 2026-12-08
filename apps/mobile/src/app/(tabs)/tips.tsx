@@ -15,6 +15,7 @@ import { CategoryCard } from "@/features/articles/components/CategoryCard";
 import { useArticles } from "@/features/articles/useArticles";
 import { pluralForm, t } from "@/utils/i18n";
 import { useTabBarOffset } from "@/utils/tabBarOffset";
+import { useEdgeToEdge } from "@/utils/useEdgeToEdge";
 
 const CARDS_PER_ROW = 2;
 const categoryRows = Array.from(
@@ -27,6 +28,7 @@ export default function TipsScreen() {
 	const { articles, availability, retry } = useArticles();
 	const [query, setQuery] = useState("");
 	const tabBarOffset = useTabBarOffset();
+	const { gutterStyle, bleedStyle, scrollIndicatorProps } = useEdgeToEdge();
 	const counts = useMemo(() => countByCategory(articles), [articles]);
 	const results = useMemo(
 		() => searchArticles(articles, query),
@@ -58,6 +60,8 @@ export default function TipsScreen() {
 					{query.trim() ? (
 						<FlatList
 							className={TAB_SCREEN_LIST_CLASS_NAME}
+							style={bleedStyle}
+							{...scrollIndicatorProps}
 							data={results}
 							keyExtractor={(article) => article.slug}
 							renderItem={({ item }) => (
@@ -65,8 +69,11 @@ export default function TipsScreen() {
 							)}
 							keyboardDismissMode="on-drag"
 							keyboardShouldPersistTaps="handled"
-							contentContainerClassName="gap-2 px-4 pt-4"
-							contentContainerStyle={{ paddingBottom: tabBarOffset + 16 }}
+							contentContainerClassName="gap-2 pt-4"
+							contentContainerStyle={[
+								gutterStyle,
+								{ paddingBottom: tabBarOffset + 16 },
+							]}
 							ListEmptyComponent={
 								<StatusCard
 									icon="search-outline"
@@ -77,9 +84,14 @@ export default function TipsScreen() {
 						/>
 					) : (
 						<ScrollView
-							className="-mx-4 -mb-4"
-							contentContainerClassName="gap-3 px-4 pt-4"
-							contentContainerStyle={{ paddingBottom: tabBarOffset + 16 }}
+							className={TAB_SCREEN_LIST_CLASS_NAME}
+							style={bleedStyle}
+							{...scrollIndicatorProps}
+							contentContainerClassName="gap-3 pt-4"
+							contentContainerStyle={[
+								gutterStyle,
+								{ paddingBottom: tabBarOffset + 16 },
+							]}
 						>
 							<Text className="font-recoleta text-card-title text-foreground">
 								{t("articles.categoriesTitle")}

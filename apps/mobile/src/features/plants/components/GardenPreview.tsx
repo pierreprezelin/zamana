@@ -6,12 +6,14 @@ import { PlantCard } from "@/features/plants/components/PlantCard";
 import { useGridTileWidth } from "@/features/plants/useGridTileWidth";
 import { useCurrentPlants } from "@/features/plants/usePlantStore";
 import { t } from "@/utils/i18n";
+import { useEdgeToEdge } from "@/utils/useEdgeToEdge";
 
 const GARDEN_PREVIEW_LIMIT = 10;
 
 export function GardenPreview() {
 	const plants = useCurrentPlants();
 	const tileWidth = useGridTileWidth();
+	const { gutterStyle, bleedStyle } = useEdgeToEdge();
 
 	return (
 		<View className="gap-3">
@@ -45,8 +47,9 @@ export function GardenPreview() {
 					)}
 					showsHorizontalScrollIndicator={false}
 					// Bleeds to the screen edges like the design
-					className="-mx-4"
-					contentContainerClassName="gap-2 px-4"
+					style={bleedStyle}
+					contentContainerClassName="gap-2"
+					contentContainerStyle={gutterStyle}
 				/>
 			) : (
 				<View className="rounded-2xl bg-primary-tint p-6">

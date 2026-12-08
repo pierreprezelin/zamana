@@ -28,6 +28,7 @@ import {
 } from "@/features/plants/usePlantStore";
 import { pluralForm, t } from "@/utils/i18n";
 import { useTabBarOffset } from "@/utils/tabBarOffset";
+import { useEdgeToEdge } from "@/utils/useEdgeToEdge";
 import { useToday } from "@/utils/useToday";
 
 type Tab = "current" | "past";
@@ -46,6 +47,7 @@ export default function GardenScreen() {
 	const [viewMode, setViewMode] = useState<ViewMode>("list");
 	const [query, setQuery] = useState("");
 	const tabBarOffset = useTabBarOffset();
+	const { gutterStyle, bleedStyle, scrollIndicatorProps } = useEdgeToEdge();
 	const cares = useCareStore((state) => state.cares);
 	const climate = useCarePreferencesStore((state) => state.climate);
 	const today = useToday();
@@ -116,6 +118,8 @@ export default function GardenScreen() {
 					</View>
 					<FlatList
 						className={TAB_SCREEN_LIST_CLASS_NAME}
+						style={bleedStyle}
+						{...scrollIndicatorProps}
 						// numColumns can't change on the fly, and a new tab starts fresh (a background data swap left it blank)
 						key={`${viewMode}-${tab}`}
 						data={plants}
@@ -138,10 +142,13 @@ export default function GardenScreen() {
 						keyboardShouldPersistTaps="handled"
 						contentContainerClassName={
 							viewMode === "grid" || !plants.length
-								? "gap-4 px-4 pt-2"
-								: "gap-2 px-4 pt-2"
+								? "gap-4 pt-2"
+								: "gap-2 pt-2"
 						}
-						contentContainerStyle={{ paddingBottom: tabBarOffset + 16 }}
+						contentContainerStyle={[
+							gutterStyle,
+							{ paddingBottom: tabBarOffset + 16 },
+						]}
 						columnWrapperClassName={viewMode === "grid" ? "gap-2" : undefined}
 						ListEmptyComponent={
 							query ? (

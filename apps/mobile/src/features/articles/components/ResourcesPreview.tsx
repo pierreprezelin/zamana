@@ -8,8 +8,10 @@ import {
 	categoryIcons,
 } from "@/features/articles/articles";
 import { t } from "@/utils/i18n";
+import { useEdgeToEdge } from "@/utils/useEdgeToEdge";
 
 export function ResourcesPreview() {
+	const { gutterStyle, bleedStyle } = useEdgeToEdge();
 	return (
 		<View className="gap-3">
 			<View className="flex-row items-center justify-between">
@@ -26,8 +28,9 @@ export function ResourcesPreview() {
 				horizontal
 				showsHorizontalScrollIndicator={false}
 				// Bleeds to the screen edges like the garden preview
-				className="-mx-4"
-				contentContainerClassName="gap-2 px-4"
+				style={bleedStyle}
+				contentContainerClassName="gap-2"
+				contentContainerStyle={gutterStyle}
 			>
 				{ARTICLE_CATEGORIES.map((category) => (
 					<Link key={category} href={`/tips/category/${category}`} asChild>

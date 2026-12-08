@@ -4,7 +4,7 @@ import { ScrollView, View } from "react-native";
 import Button from "@/components/Button";
 import Chip from "@/components/Chip";
 import StatusCard from "@/components/StatusCard";
-import { TabScreen } from "@/components/TabScreen";
+import { TAB_SCREEN_LIST_CLASS_NAME, TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
 import {
 	careName,
@@ -28,6 +28,7 @@ import { displayName } from "@/features/plants/plantLabels";
 import { usePlantStore } from "@/features/plants/usePlantStore";
 import { lowerFirst, t } from "@/utils/i18n";
 import { useTabBarOffset } from "@/utils/tabBarOffset";
+import { useEdgeToEdge } from "@/utils/useEdgeToEdge";
 import { useToday } from "@/utils/useToday";
 
 type SectionProps = {
@@ -116,6 +117,7 @@ export default function CareScreen() {
 	const climate = useCarePreferencesStore((state) => state.climate);
 	const remindersOff = useRemindersOff().reason !== null;
 	const tabBarOffset = useTabBarOffset();
+	const { gutterStyle, bleedStyle, scrollIndicatorProps } = useEdgeToEdge();
 	const [selectedType, setSelectedType] = useState<CareType>();
 	const today = useToday();
 
@@ -169,8 +171,10 @@ export default function CareScreen() {
 						showsHorizontalScrollIndicator={false}
 						accessibilityRole="tablist"
 						// Scrolls to the screen edges, the chips aligned with the content
-						className="-mx-4 shrink-0 grow-0"
-						contentContainerClassName="gap-2 px-4"
+						className="shrink-0 grow-0"
+						style={bleedStyle}
+						contentContainerClassName="gap-2"
+						contentContainerStyle={gutterStyle}
 					>
 						{types.map((chipType) => (
 							<Chip
@@ -183,9 +187,14 @@ export default function CareScreen() {
 					</ScrollView>
 					<ScrollView
 						// Scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
-						className="-mx-4 -mb-4"
-						contentContainerClassName="gap-6 px-4 pt-4"
-						contentContainerStyle={{ paddingBottom: tabBarOffset + 16 }}
+						className={TAB_SCREEN_LIST_CLASS_NAME}
+						style={bleedStyle}
+						{...scrollIndicatorProps}
+						contentContainerClassName="gap-6 pt-4"
+						contentContainerStyle={[
+							gutterStyle,
+							{ paddingBottom: tabBarOffset + 16 },
+						]}
 					>
 						<RemindersOffBanner />
 						<Section

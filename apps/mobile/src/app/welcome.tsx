@@ -15,6 +15,7 @@ import { permissionStep } from "@/features/onboarding/permissionStep";
 import { useOnboardingStore } from "@/features/onboarding/useOnboardingStore";
 import { useLocationPermissionStore } from "@/features/weather/useLocationPermissionStore";
 import { t } from "@/utils/i18n";
+import { useScreenSidePadding } from "@/utils/useEdgeToEdge";
 
 type Step = {
 	key: "intro" | "reminders" | "weather" | "done";
@@ -70,21 +71,33 @@ const usePermissionSteps = () => {
 };
 
 export default function WelcomeScreen() {
-	const { width } = useWindowDimensions();
+	const { width: windowWidth } = useWindowDimensions();
+	const insets = useSafeAreaInsets();
+	// The root stack leaves room for the iPhone Duo rail: each page fills the rest
+	const { paddingLeft, paddingRight } = useScreenSidePadding();
+	const pageWidth = windowWidth - paddingLeft - paddingRight;
 	const complete = useOnboardingStore((state) => state.complete);
 	const scrollRef = useAnimatedRef<Animated.ScrollView>();
 	const progress = useSharedValue(0);
 	const permissionSteps = usePermissionSteps();
 
 	const onScroll = useAnimatedScrollHandler((event) => {
-		progress.value = event.contentOffset.x / width;
+		progress.value = event.contentOffset.x / pageWidth;
 	});
 
-	const goToStep = (step: number) => {
-		scrollRef.current?.scrollTo({ x: step * width, animated: true });
-	};
+	// Folding the phone resizes the pages: the pager stays on its step rather than between two.
+	// progress still holds the step, it is only updated by a scroll
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reruns when the page width changes only
+	useEffect(() => {
+		scrollRef.current?.scrollTo({
+			x: Math.round(progress.get()) * pageWidth,
+			animated: false,
+		});
+	}, [pageWidth]);
 
-	const insets = useSafeAreaInsets();
+	const goToStep = (step: number) => {
+		scrollRef.current?.scrollTo({ x: step * pageWidth, animated: true });
+	};
 
 	return (
 		<View
@@ -114,7 +127,7 @@ export default function WelcomeScreen() {
 				{steps.map((step, index) => {
 					const permission = permissionSteps[step.key];
 					return (
-						<View key={step.key} style={{ width }} className="px-4">
+						<View key={step.key} style={{ width: pageWidth }} className="px-4">
 							<View className="flex-1 items-center justify-center">
 								<View className="size-16 items-center justify-center rounded-full bg-primary/5">
 									<Ionicons

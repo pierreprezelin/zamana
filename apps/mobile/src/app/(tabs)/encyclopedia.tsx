@@ -8,6 +8,7 @@ import {
 	useWindowDimensions,
 	View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Button from "@/components/Button";
 import Chip from "@/components/Chip";
 import { Ionicons } from "@/components/ionicons";
@@ -44,6 +45,7 @@ import { usePlantStore } from "@/features/plants/usePlantStore";
 import { locale, pluralForm, t } from "@/utils/i18n";
 import { useTabBarOffset } from "@/utils/tabBarOffset";
 import { SEARCH_MIN_LENGTH } from "@/utils/useDebouncedSearch";
+import { useEdgeToEdge } from "@/utils/useEdgeToEdge";
 import { useIsMounted } from "@/utils/useIsMounted";
 
 // Enough to fill the screen, then a hint of the next page at the bottom
@@ -88,7 +90,11 @@ function Encyclopedia() {
 	const [query, setQuery] = useState("");
 	const [category, setCategory] = useState<Category>("popular");
 	const tabBarOffset = useTabBarOffset();
-	const { width } = useWindowDimensions();
+	const { width: windowWidth } = useWindowDimensions();
+	const { left, right } = useSafeAreaInsets();
+	const { gutterStyle, bleedStyle, scrollIndicatorProps } = useEdgeToEdge();
+	// The chips row runs under the iPhone Duo rail: the chosen chip centers in the part left visible
+	const visibleWidth = windowWidth - left - right;
 	const listRef = useRef<FlatList<Taxon>>(null);
 	const chipsRef = useRef<ComponentRef<typeof ScrollView>>(null);
 	const chipLayouts = useRef<
@@ -101,9 +107,9 @@ function Encyclopedia() {
 		setCategory(key);
 		const layout = chipLayouts.current[key];
 		if (layout) {
-			const centered = layout.x + layout.width / 2 - width / 2;
+			const centered = layout.x + layout.width / 2 - left - visibleWidth / 2;
 			chipsRef.current?.scrollTo({
-				x: Math.max(0, Math.min(centered, chipsWidth.current - width)),
+				x: Math.max(0, Math.min(centered, chipsWidth.current - windowWidth)),
 			});
 		}
 	};
@@ -204,8 +210,10 @@ function Encyclopedia() {
 						horizontal
 						showsHorizontalScrollIndicator={false}
 						accessibilityRole="tablist"
-						className="-mx-4 mt-2 shrink-0 grow-0"
-						contentContainerClassName="gap-2 px-4"
+						className="mt-2 shrink-0 grow-0"
+						style={bleedStyle}
+						contentContainerClassName="gap-2"
+						contentContainerStyle={gutterStyle}
 					>
 						{CATEGORIES.map((key) => (
 							<Chip
@@ -223,6 +231,8 @@ function Encyclopedia() {
 				<FlatList
 					ref={listRef}
 					className={TAB_SCREEN_LIST_CLASS_NAME}
+					style={bleedStyle}
+					{...scrollIndicatorProps}
 					// The previous results stay while the next search loads, rather than flashing an empty list
 					data={shown.taxa}
 					keyExtractor={(taxon) => String(taxon.id)}
@@ -234,8 +244,11 @@ function Encyclopedia() {
 					)}
 					keyboardDismissMode="on-drag"
 					keyboardShouldPersistTaps="handled"
-					contentContainerClassName="gap-2 px-4 pt-2"
-					contentContainerStyle={{ paddingBottom: tabBarOffset + 16 }}
+					contentContainerClassName="gap-2 pt-2"
+					contentContainerStyle={[
+						gutterStyle,
+						{ paddingBottom: tabBarOffset + 16 },
+					]}
 					onEndReached={searching ? search.loadMore : undefined}
 					onEndReachedThreshold={0.5}
 					ListHeaderComponent={
