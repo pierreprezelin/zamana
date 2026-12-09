@@ -11,12 +11,13 @@ interface Props {
 const { t, locale } = Astro.props;
 const year = new Date().getFullYear();
 const links = [
-	{ href: `${GITHUB_URL}/blob/main/LICENSE`, label: t.footer.license },
 	{
 		href: getRelativeLocaleUrl(locale, privacyPaths[locale]),
 		label: t.footer.privacy,
 	},
 	{ href: "mailto:contact@pierreprezelin.com", label: t.footer.contact },
+	{ href: `${GITHUB_URL}/blob/main/LICENSE`, label: t.footer.license },
+	{ href: "https://www.transhumans.xyz", label: t.footer.illustrations },
 ];
 ---
 
