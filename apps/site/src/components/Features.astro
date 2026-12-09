@@ -22,7 +22,7 @@ const features = [
 	{
 		id: "garden",
 		icon: "ion:leaf",
-		tone: "bg-primary-tint text-primary",
+		tone: "bg-primary-tint text-accent-text",
 	},
 	{
 		id: "reminders",
@@ -109,7 +109,7 @@ const showcases = [
 					{
 						moreFeatures.map(({ id, icon }) => (
 							<li class="flex items-center gap-2 rounded-full border bg-card py-2 pr-4 pl-3 font-semibold">
-								<Icon name={icon} class="size-5 shrink-0 text-primary" aria-hidden="true" />
+								<Icon name={icon} class="size-5 shrink-0 text-accent-text" aria-hidden="true" />
 								{t.more.items[id]}
 							</li>
 						))
@@ -123,7 +123,7 @@ const showcases = [
 				<div class="grid items-center gap-12 lg:grid-cols-2">
 					<div
 						class:list={[
-							"flex items-end justify-center rounded-[2.5rem] bg-primary-tint px-4 pt-12",
+							"flex items-end justify-center rounded-[2.5rem] bg-primary-tint px-4 pt-12 dark:bg-card",
 							index % 2 === 1 && "lg:order-last",
 						]}
 					>

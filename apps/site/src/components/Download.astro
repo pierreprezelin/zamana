@@ -1,4 +1,5 @@
 ---
+import Curves from "@/components/Curves.astro";
 import Promises from "@/components/Promises.astro";
 import StoreButtons from "@/components/StoreButtons.astro";
 import type { Dictionary } from "@/i18n";
@@ -16,18 +17,9 @@ const { t } = Astro.props;
 	class="mx-auto max-w-6xl scroll-mt-24 px-4 pt-16 pb-24"
 >
 	<div
-		class="relative overflow-hidden rounded-[2.5rem] bg-primary px-8 py-16 text-primary-foreground md:px-16 md:py-20"
+		class="relative overflow-hidden rounded-[2.5rem] bg-highlight px-8 py-16 text-primary-foreground md:px-16 md:py-20"
 	>
-		<div aria-hidden="true" class="pointer-events-none absolute inset-0">
-			<div
-				class="absolute -top-32 -left-24 size-96 rounded-[45%_55%_60%_40%/50%_45%_55%_50%] bg-primary-foreground/8"
-			>
-			</div>
-			<div
-				class="absolute -right-20 -bottom-40 size-[30rem] rounded-[60%_40%_45%_55%/45%_55%_50%_50%] bg-primary-foreground/8"
-			>
-			</div>
-		</div>
+		<Curves variant="download" class="text-primary-foreground/15 dark:text-primary-tint-strong" />
 		<div class="relative mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
 			<h2
 				id="download-title"

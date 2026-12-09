@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { screens } from "@/assets/screens";
+import Curves from "@/components/Curves.astro";
 import Illustration from "@/components/Illustration.astro";
 import PhoneMockup from "@/components/PhoneMockup.astro";
 import Promises from "@/components/Promises.astro";
@@ -15,23 +16,14 @@ interface Props {
 const { t, locale } = Astro.props;
 ---
 
-<section class="relative overflow-hidden bg-primary-tint pt-32 pb-16">
-	<div
-		aria-hidden="true"
-		class="absolute -top-24 -right-32 size-[36rem] rounded-[45%_55%_60%_40%/50%_45%_55%_50%] bg-primary-tint-strong"
-	>
-	</div>
-	<div
-		aria-hidden="true"
-		class="absolute -bottom-40 -left-32 size-[28rem] rounded-[60%_40%_45%_55%/45%_55%_50%_50%] bg-primary-tint-strong/60"
-	>
-	</div>
+<section class="relative overflow-hidden bg-primary-tint pt-32 pb-16 dark:bg-card">
+	<Curves variant="hero" class="text-primary-tint-strong" />
 	<div
 		class="relative mx-auto grid max-w-6xl items-center gap-12 px-4 lg:grid-cols-2"
 	>
 		<div class="flex flex-col items-start gap-6">
 			<p
-				class="flex items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-semibold text-primary"
+				class="flex items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-semibold text-accent-text"
 			>
 				<Icon name="ion:leaf" class="size-4" aria-hidden="true" />
 				{t.hero.eyebrow}

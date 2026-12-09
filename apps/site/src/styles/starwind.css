@@ -40,6 +40,8 @@
 	--color-primary-accent: var(--primary);
 	--color-primary-tint: var(--primary-tint);
 	--color-primary-tint-strong: var(--primary-tint-strong);
+	--color-accent-text: var(--accent);
+	--color-highlight: var(--highlight);
 	--color-secondary: var(--primary-tint);
 	--color-secondary-foreground: var(--foreground);
 	--color-secondary-accent: var(--foreground);
@@ -89,6 +91,9 @@
 	--primary-foreground: #ffffff;
 	--primary-tint: #e7efec;
 	--primary-tint-strong: #d0deda;
+	/* The app's accent: green for small text, the dark primary is too dark for it */
+	--accent: #125b44;
+	--highlight: #125b44;
 	--muted-foreground: #4d6f61;
 	--border: #e7efec;
 	--input: #889892;
@@ -116,6 +121,8 @@
 	--primary-foreground: #ffffff;
 	--primary-tint: #24372f;
 	--primary-tint-strong: #324a40;
+	--accent: #6cbf9c;
+	--highlight: #24372f;
 	--muted-foreground: #a0bcaf;
 	--border: #24372f;
 	--input: #5e7169;
@@ -150,20 +157,18 @@
 	}
 }
 
+/* Same edge as the app's tab bar (TabBar.tsx): its shadow, plus a line border in dark mode only */
 @utility glass {
-	--glass-edge: rgb(255 255 255 / 0.7);
-	background: color-mix(in srgb, var(--background) 88%, transparent);
-	border: 1px solid var(--glass-edge);
-	box-shadow:
-		inset 0 1px 0 var(--glass-edge),
-		0 8px 32px rgb(12 61 45 / 0.12);
+	background: color-mix(in srgb, var(--card) 88%, transparent);
+	border: 1px solid transparent;
+	box-shadow: 0 8px 24px rgb(8 41 30 / 0.15);
 
 	&:where(.dark *) {
-		--glass-edge: rgb(255 255 255 / 0.12);
+		border-color: var(--border);
 	}
 
 	@supports (backdrop-filter: blur(1px)) {
-		background: color-mix(in srgb, var(--background) 60%, transparent);
+		background: color-mix(in srgb, var(--card) 60%, transparent);
 		backdrop-filter: blur(20px) saturate(180%);
 	}
 }
