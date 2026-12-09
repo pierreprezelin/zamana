@@ -11,6 +11,9 @@ node_modules/
 # macOS
 .DS_Store
 
+# Playwright
+.playwright-mcp/
+
 # Tests
 coverage/
 
