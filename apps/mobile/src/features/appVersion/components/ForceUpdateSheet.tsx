@@ -9,9 +9,8 @@ import { isUpdateRequired } from "@/features/appVersion/updateRequired";
 import { t } from "@/utils/i18n";
 import { showErrorToast } from "@/utils/toast";
 
-// TODO: replace with the App Store ID once the app is published
 const STORE_URL = Platform.select({
-	ios: "itms-apps://apps.apple.com/app/idXXXXXXXXXX",
+	ios: "itms-apps://apps.apple.com/app/id6842439892",
 	default: "market://details?id=com.pierreprezelin.zamana",
 });
 
