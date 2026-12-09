@@ -1,9 +1,6 @@
 {
   "fill" : {
-    "linear-gradient" : [
-      "display-p3:0.22588,0.44062,0.35144,1.00000",
-      "display-p3:0.16631,0.35152,0.27235,1.00000"
-    ],
+    "automatic-gradient" : "display-p3:0.16640,0.35152,0.27235,1.00000",
     "orientation" : {
       "start" : {
         "x" : 0.5,
