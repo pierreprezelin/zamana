@@ -25,8 +25,8 @@
 	"hero": {
 		"eyebrow": "Plantes d’intérieur et d’extérieur",
 		"title": "Le pense-bête de vos plantes",
-		"description": "N’oubliez plus l’entretien de vos plantes ! Zamana vous dit quand vous occuper de chacune, et vous prévient quand il fait anormalement froid ou chaud.",
-		"screenAlt": "Fiche de la plante « Raven » dans l’application : toxicité, besoins en lumière, arrosage, température et humidité."
+		"description": "N’oubliez plus l’entretien de vos plantes. Zamana vous dit quand vous occuper de chacune, et vous prévient quand il fait anormalement froid ou chaud.",
+		"screenAlt": "Écran « Aujourd’hui » de l’application : une alerte canicule, l’astuce du jour et les soins prévus aujourd’hui."
 	},
 	"features": {
 		"title": "Tout pour prendre soin de vos plantes",
@@ -38,15 +38,15 @@
 			},
 			"garden": {
 				"title": "Votre jardin",
-				"description": "Une fiche par plante, avec sa photo, ses besoins et l’historique de ses soins."
+				"description": "Une fiche par plante, avec sa photo, son emplacement, ses besoins et l’historique de ses soins."
 			},
 			"weather": {
 				"title": "Alertes météo",
-				"description": "Rentrez vos plantes à l’intérieur si le temps est anormalement froid ou chaud."
+				"description": "Gel, canicule, vent fort ou orage : Zamana vous prévient à temps pour mettre vos plantes à l’abri."
 			},
 			"knowledge": {
 				"title": "Encyclopédie et conseils",
-				"description": "Des fiches et des articles pour prendre soin de chacune. Une photo suffit pour la reconnaître."
+				"description": "Des fiches et des articles pour prendre soin de chacune. Une simple photo suffit pour la reconnaître."
 			}
 		}
 	},
@@ -56,6 +56,7 @@
 			"timeline": "Historique pour suivre l’évolution",
 			"seasons": "Intervalles au rythme des saisons",
 			"dailyTip": "Astuces ou anecdotes du jour",
+			"articles": "30 articles de conseils",
 			"identification": "Identification par photo",
 			"platforms": "Android et iOS",
 			"darkTheme": "Thème sombre",
@@ -65,23 +66,23 @@
 	},
 	"showcases": {
 		"care": {
-			"title": "Chaque soin au bon moment",
+			"title": "Le bon soin, au bon moment",
 			"description": "Zamana calcule la prochaine échéance à partir du dernier soin. Un coup d’œil suffit pour savoir quoi faire aujourd’hui, et ce qui peut attendre.",
 			"screenAlt": "Écran « Entretien » de l’application : les arrosages à faire, faits et à venir."
 		},
 		"garden": {
-			"title": "Toutes vos plantes au même endroit",
+			"title": "Toute votre jungle dans la poche",
 			"description": "Retrouvez le surnom, l’emplacement et les besoins de chacune en un instant. Et gardez une trace de celles qui ne sont plus là.",
-			"screenAlt": "Écran « Jardin » de l’application : la liste des plantes et leur nom scientifique."
+			"screenAlt": "Écran « Jardin » de l’application : la liste des plantes, avec leur nom scientifique et leur prochain arrosage."
 		},
 		"knowledge": {
-			"title": "Des réponses à vos questions",
+			"title": "Une photo, et vous savez ce que c’est",
 			"description": "Quelle est cette plante ? De quoi a-t-elle besoin ? Plus de 300 000 fiches, une identification par photo et des conseils pour ne plus être dans le doute.",
-			"screenAlt": "Écran « Encyclopédie » de l’application : la recherche, avec identification par photo, et les plantes populaires."
+			"screenAlt": "Écran « Encyclopédie » de l’application : un ficus reconnu par Pl@ntNet, avec les espèces suggérées et les résultats de recherche."
 		},
 		"weather": {
-			"title": "Prévenu avant le gel ou la canicule",
-			"description": "Zamana surveille la météo là où se trouvent vos plantes d’extérieur. Au moindre coup de froid ou de chaud, une alerte vous invite à les mettre à l’abri.",
+			"title": "Gel ou canicule ? Vous êtes prévenus",
+			"description": "L’application surveille la météo là où se trouvent vos plantes d’extérieur. Au moindre coup de froid ou de chaud, une alerte vous invite à les mettre à l’abri.",
 			"screenAlt": "Écran verrouillé d’un téléphone : une notification de Zamana annonce du gel pour demain, et une autre rappelle les soins du jour."
 		}
 	},
@@ -97,7 +98,8 @@
 	"footer": {
 		"license": "Open source (GPLv3)",
 		"privacy": "Confidentialité",
-		"contact": "Contact"
+		"contact": "Contact",
+		"illustrations": "Illustrations : Transhumans"
 	},
 	"legal": {
 		"updatedOn": "Mise à jour le"

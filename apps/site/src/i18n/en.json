@@ -25,8 +25,8 @@
 	"hero": {
 		"eyebrow": "Indoor and outdoor plants",
 		"title": "Your plants’ reminder",
-		"description": "Never forget to look after your plants again! Zamana tells you when each one needs care, and warns you when it gets unusually cold or hot.",
-		"screenAlt": "The “Raven” plant page in the app: toxicity and light, watering, temperature and humidity needs."
+		"description": "Never forget to look after your plants again. Zamana tells you when each one needs care, and warns you when it gets unusually cold or hot.",
+		"screenAlt": "The app’s “Today” screen: a heat alert, the tip of the day and the cares planned today."
 	},
 	"features": {
 		"title": "Everything to look after your plants",
@@ -38,15 +38,15 @@
 			},
 			"garden": {
 				"title": "Your garden",
-				"description": "A page for each plant, with its photo, its needs and its care history."
+				"description": "A page for each plant, with its photo, where it lives, what it needs and the full history of its care."
 			},
 			"weather": {
 				"title": "Weather alerts",
-				"description": "Bring your plants indoors when the weather gets unusually cold or hot."
+				"description": "Frost, heatwave, strong wind or storm: Zamana warns you in time to get your plants to shelter."
 			},
 			"knowledge": {
 				"title": "Encyclopedia and tips",
-				"description": "Plant profiles and articles to look after each one. A photo is enough to identify it."
+				"description": "Plant profiles and articles to look after each one. A single photo is all it takes to identify it."
 			}
 		}
 	},
@@ -56,6 +56,7 @@
 			"timeline": "History to follow their progress",
 			"seasons": "Intervals paced by the seasons",
 			"dailyTip": "Daily tips or fun facts",
+			"articles": "30 plant care articles",
 			"identification": "Photo identification",
 			"platforms": "Android and iOS",
 			"darkTheme": "Dark theme",
@@ -65,22 +66,22 @@
 	},
 	"showcases": {
 		"care": {
-			"title": "Every bit of care at the right time",
+			"title": "The right care at the right time",
 			"description": "Zamana works out when each task is next due from the last time you did it. One glance tells you what to do today, and what can wait.",
 			"screenAlt": "The app’s “Care” screen: waterings to do, done and upcoming."
 		},
 		"garden": {
-			"title": "All your plants in one place",
+			"title": "Your whole jungle in your pocket",
 			"description": "Find each one’s nickname, location and needs in an instant. And keep a record of those that are gone.",
-			"screenAlt": "The app’s “Garden” screen: the list of plants and their scientific names."
+			"screenAlt": "The app’s “Garden” screen: the list of plants, with their scientific names and next watering."
 		},
 		"knowledge": {
-			"title": "Answers to your questions",
+			"title": "Snap a photo to meet your plant",
 			"description": "What plant is this? What does it need? Over 300,000 plant profiles, photo identification and tips so you’re no longer in doubt.",
-			"screenAlt": "The app’s “Encyclopedia” screen: the search, with photo identification, and popular plants."
+			"screenAlt": "The app’s “Encyclopedia” screen: a ficus recognized by Pl@ntNet, with the suggested species and the search results."
 		},
 		"weather": {
-			"title": "A heads-up before frost or heatwaves",
+			"title": "Frost or heatwave? We’ve got you!",
 			"description": "Zamana keeps an eye on the weather where your outdoor plants live. At the first cold snap or heatwave, an alert reminds you to bring them to shelter.",
 			"screenAlt": "A phone lock screen: a Zamana notification warns of frost tomorrow, and another lists today’s care tasks."
 		}
@@ -97,7 +98,8 @@
 	"footer": {
 		"license": "Open source (GPLv3)",
 		"privacy": "Privacy",
-		"contact": "Contact"
+		"contact": "Contact",
+		"illustrations": "Illustrations: Transhumans"
 	},
 	"legal": {
 		"updatedOn": "Last updated on"
