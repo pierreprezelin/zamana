@@ -47,8 +47,8 @@ Zamana started as an app for my own plants, but it's meant to be useful to every
 - [iNaturalist](https://www.inaturalist.org) for species search
 - [Pl@ntNet](https://my.plantnet.org) for plant identification from photos
 - [Bun](https://bun.com/) as package manager
-- [Transhumans](https://www.transhumans.xyz) by Pablo Stanley for the website illustrations (CC0)
 - [Vercel](https://vercel.com/) and [Cloudflare](https://www.cloudflare.com/products/pages/) for hosting and deployments
+- [Transhumans](https://www.transhumans.xyz) by Pablo Stanley for the website illustrations (CC0)
 
 **Suggestions, fixes and new features are welcome!** See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
