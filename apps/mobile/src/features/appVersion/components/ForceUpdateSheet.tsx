@@ -1,18 +1,14 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { nativeApplicationVersion } from "expo-application";
 import { useEffect, useRef } from "react";
-import { Linking, Platform } from "react-native";
+import { Linking } from "react-native";
 import BottomSheet from "@/components/BottomSheet";
 import Button from "@/components/Button";
 import Text from "@/components/Text";
+import { STORE_URL } from "@/features/appVersion/storeUrl";
 import { isUpdateRequired } from "@/features/appVersion/updateRequired";
 import { t } from "@/utils/i18n";
 import { showErrorToast } from "@/utils/toast";
-
-const STORE_URL = Platform.select({
-	ios: "itms-apps://apps.apple.com/app/id6842439892",
-	default: "market://details?id=com.pierreprezelin.zamana",
-});
 
 export function ForceUpdateSheet() {
 	const sheetRef = useRef<BottomSheetModal>(null);
