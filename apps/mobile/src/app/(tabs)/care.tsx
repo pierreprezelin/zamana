@@ -1,13 +1,18 @@
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { Link } from "expo-router";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import Button from "@/components/Button";
 import Chip from "@/components/Chip";
+import { ConfirmSheet } from "@/components/ConfirmSheet";
+import Pressable from "@/components/Pressable";
 import StatusCard from "@/components/StatusCard";
 import { TAB_SCREEN_LIST_CLASS_NAME, TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
+import { careAppearance } from "@/features/care/careAppearance";
 import {
 	careName,
+	careVerb,
 	dueLabel,
 	plantTasksSummary,
 } from "@/features/care/careLabels";
@@ -19,6 +24,7 @@ import {
 import { wasDueWhenDone } from "@/features/care/careSchedule";
 import type { CareType, Climate } from "@/features/care/careTypes";
 import { CarePlantRow } from "@/features/care/components/CarePlantRow";
+import { useCareActions } from "@/features/care/useCareActions";
 import { useCarePreferencesStore } from "@/features/care/useCarePreferencesStore";
 import { useCareStore } from "@/features/care/useCareStore";
 import { RemindersOffBanner } from "@/features/notifications/components/RemindersOffBanner";
@@ -36,6 +42,7 @@ type SectionProps = {
 	entries: CareOverviewEntry[];
 	today: string;
 	remindersOff: boolean;
+	action?: ReactNode;
 	whenEmpty?: ReactNode;
 };
 
@@ -44,17 +51,21 @@ function Section({
 	entries,
 	today,
 	remindersOff,
+	action,
 	whenEmpty,
 }: SectionProps) {
 	if (!entries.length && !whenEmpty) return null;
 	return (
 		<View className="gap-3">
-			<Text
-				accessibilityRole="header"
-				className="font-recoleta text-card-title text-foreground"
-			>
-				{title}
-			</Text>
+			<View className="flex-row items-center justify-between gap-3">
+				<Text
+					accessibilityRole="header"
+					className="shrink font-recoleta text-card-title text-foreground"
+				>
+					{title}
+				</Text>
+				{action}
+			</View>
 			{entries.length ? (
 				<View className="gap-2 rounded-2xl border border-line bg-surface p-2">
 					{entries.map((entry) => (
@@ -70,6 +81,58 @@ function Section({
 				whenEmpty
 			)}
 		</View>
+	);
+}
+
+type DoneAllButtonProps = { type: CareType; entries: CareOverviewEntry[] };
+
+// Kept mounted by the due section, which shows its whenEmpty card once the list empties while the cares are done
+function DoneAllButton({ type, entries }: DoneAllButtonProps) {
+	const sheetRef = useRef<BottomSheetModal>(null);
+	const { doneAll } = useCareActions();
+	const [confirming, setConfirming] = useState<CareOverviewEntry[]>([]);
+	const verb = careVerb(type);
+
+	return (
+		<>
+			{entries.length >= 2 && (
+				<Pressable
+					accessibilityRole="button"
+					accessibilityLabel={t("careOverview.doneAll.label", {
+						verb,
+						amount: entries.length,
+					})}
+					pressedOpacity={0.6}
+					hitSlop={12}
+					onPress={() => {
+						setConfirming(entries);
+						sheetRef.current?.present();
+					}}
+				>
+					<Text className="font-outfit-semibold text-muted">
+						{t("careOverview.doneAll.button")}
+					</Text>
+				</Pressable>
+			)}
+			<ConfirmSheet
+				ref={sheetRef}
+				title={t("careOverview.doneAll.title", {
+					verb,
+					amount: confirming.length,
+				})}
+				description={t("careOverview.doneAll.description")}
+				confirmLabel={verb}
+				confirmColors={{
+					className: careAppearance[type].background,
+					textClassName: "text-surface",
+					indicatorClassName: "accent-surface",
+				}}
+				onConfirm={async () => {
+					await doneAll(confirming.map(({ care }) => care));
+					sheetRef.current?.dismiss();
+				}}
+			/>
+		</>
 	);
 }
 
@@ -205,6 +268,7 @@ export default function CareScreen() {
 							entries={sections.due}
 							today={today}
 							remindersOff={remindersOff}
+							action={<DoneAllButton type={type} entries={sections.due} />}
 							whenEmpty={
 								<UpToDateCard
 									type={type}

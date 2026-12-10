@@ -7,7 +7,7 @@ import { useCareStore } from "@/features/care/useCareStore";
 import type { Plant } from "@/features/plants/plantSchema";
 import { toISODate } from "@/utils/dates";
 import { successFeedback } from "@/utils/haptics";
-import { lowerFirst, t } from "@/utils/i18n";
+import { lowerFirst, pluralForm, t } from "@/utils/i18n";
 import { showErrorToast } from "@/utils/toast";
 
 // Resolves to whether the action went through, so a success can be confirmed
@@ -36,6 +36,41 @@ export const useCareActions = () => {
 
 	return {
 		done,
+		// Cares of a single type. One by one, as SQLite runs one transaction at a time
+		doneAll: async (cares: Care[]) => {
+			const [first] = cares;
+			if (!first) return 0;
+			let doneCount = 0;
+			let failedCount = 0;
+			for (const care of cares) {
+				try {
+					if (await markDone(care.id)) doneCount++;
+				} catch {
+					failedCount++;
+				}
+			}
+			const showFailure = () =>
+				showErrorToast(
+					t(`careOverview.doneAll.failed.${pluralForm(failedCount)}`, {
+						amount: failedCount,
+					}),
+				);
+			if (!doneCount) {
+				if (failedCount) showFailure();
+				return 0;
+			}
+			successFeedback();
+			Toast.show({
+				type: "success",
+				text1: t(`careOverview.doneAll.done.${pluralForm(doneCount)}`, {
+					care: careName(first.type),
+					amount: doneCount,
+				}),
+				// One toast at a time: the failure would replace the success
+				onHide: failedCount ? showFailure : undefined,
+			});
+			return doneCount;
+		},
 		// Done ahead of time, the row barely changes: say it was noted
 		doneEarly: async (care: Care, plant: Plant, today: string) => {
 			if (!(await done(care))) return;

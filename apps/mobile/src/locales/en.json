@@ -694,6 +694,20 @@
 			"title": "No care tracked",
 			"description": "Set up watering, fertilizing… from your plants' pages to find them here.",
 			"seeGarden": "See my garden"
+		},
+		"doneAll": {
+			"button": "Do all",
+			"label": "{{verb}} the {{amount}} plants",
+			"title": "{{verb}} the {{amount}} plants?",
+			"description": "You can undo each care under “Done today”.",
+			"done": {
+				"one": "{{care}}: {{amount}} plant done",
+				"other": "{{care}}: {{amount}} plants done"
+			},
+			"failed": {
+				"one": "{{amount}} care could not be done, try again",
+				"other": "{{amount}} cares could not be done, try again"
+			}
 		}
 	},
 	"history": {

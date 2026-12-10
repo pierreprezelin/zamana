@@ -96,6 +96,100 @@ describe("useCareActions", () => {
 		expect(successFeedback).not.toHaveBeenCalled();
 	});
 
+	describe("doneAll", () => {
+		const cares = ["care-1", "care-2", "care-3"].map((id) => ({
+			...care,
+			id,
+		}));
+
+		afterEach(() =>
+			mockStore.markDone.mockImplementation((_id: string) =>
+				Promise.resolve(true),
+			),
+		);
+
+		it("marks each care done one after the other, in order", async () => {
+			const started: string[] = [];
+			let running = 0;
+			mockStore.markDone.mockImplementation(async (id: string) => {
+				expect(running).toBe(0);
+				running++;
+				started.push(id);
+				await Promise.resolve();
+				running--;
+				return true;
+			});
+
+			expect(await useCareActions().doneAll(cares)).toBe(3);
+			expect(started).toEqual(["care-1", "care-2", "care-3"]);
+		});
+
+		it("confirms the batch with one feedback and one toast", async () => {
+			await useCareActions().doneAll(cares);
+			expect(successFeedback).toHaveBeenCalledTimes(1);
+			expect(Toast.show).toHaveBeenCalledTimes(1);
+			expect(Toast.show).toHaveBeenCalledWith(
+				expect.objectContaining({
+					type: "success",
+					text1: "Arrosage : 3 plantes faites",
+				}),
+			);
+		});
+
+		// One toast at a time: the error follows the success once it hides
+		it("goes on after a failed care, then tells about both", async () => {
+			mockStore.markDone
+				.mockResolvedValueOnce(true)
+				.mockRejectedValueOnce(new Error("db"));
+
+			expect(await useCareActions().doneAll(cares)).toBe(2);
+			expect(mockStore.markDone).toHaveBeenCalledTimes(3);
+			expect(successFeedback).toHaveBeenCalledTimes(1);
+			expect(Toast.show).toHaveBeenCalledTimes(1);
+			const success = jest.mocked(Toast.show).mock.calls[0]?.[0];
+			expect(success).toMatchObject({
+				type: "success",
+				text1: "Arrosage : 2 plantes faites",
+			});
+			expect(errorFeedback).not.toHaveBeenCalled();
+
+			success?.onHide?.();
+			expect(errorFeedback).toHaveBeenCalledTimes(1);
+			expect(Toast.show).toHaveBeenLastCalledWith({
+				type: "error",
+				text1: "1 soin n'a pas pu être fait, réessayez",
+			});
+		});
+
+		it("leaves a care already done out of the count", async () => {
+			mockStore.markDone
+				.mockResolvedValueOnce(true)
+				.mockResolvedValueOnce(false);
+
+			expect(await useCareActions().doneAll(cares)).toBe(2);
+			expect(Toast.show).toHaveBeenCalledWith(
+				expect.objectContaining({ text1: "Arrosage : 2 plantes faites" }),
+			);
+		});
+
+		it("only signals the error when every care failed", async () => {
+			mockStore.markDone.mockRejectedValue(new Error("db"));
+
+			expect(await useCareActions().doneAll(cares)).toBe(0);
+			expect(successFeedback).not.toHaveBeenCalled();
+			expect(Toast.show).toHaveBeenCalledTimes(1);
+			expect(Toast.show).toHaveBeenCalledWith(
+				expect.objectContaining({ type: "error" }),
+			);
+		});
+
+		it("does nothing without any care", async () => {
+			expect(await useCareActions().doneAll([])).toBe(0);
+			expect(mockStore.markDone).not.toHaveBeenCalled();
+			expect(Toast.show).not.toHaveBeenCalled();
+		});
+	});
+
 	it("confirms an undo with a toast only once it went through", async () => {
 		await useCareActions().undo(log);
 		expect(Toast.show).toHaveBeenCalledWith(
