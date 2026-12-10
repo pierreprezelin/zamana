@@ -416,7 +416,6 @@
 		"backToGarden": "See my garden"
 	},
 	"settings": {
-		"openSource": "Open source (GPLv3)",
 		"appearance": "Appearance",
 		"summaries": {
 			"location": "Weather, hemisphere",

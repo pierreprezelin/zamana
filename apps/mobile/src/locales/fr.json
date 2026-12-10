@@ -420,7 +420,6 @@
 		"backToGarden": "Voir mon jardin"
 	},
 	"settings": {
-		"openSource": "Open source (GPLv3)",
 		"appearance": "Thème",
 		"summaries": {
 			"location": "Météo, hémisphère",
