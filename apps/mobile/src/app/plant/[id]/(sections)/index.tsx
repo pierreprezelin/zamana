@@ -66,13 +66,12 @@ export default function PlantInformationScreen() {
 	};
 
 	return (
-		<>
+		<View className="flex-1">
 			<Animated.ScrollView
 				onScroll={onScroll}
 				scrollEventThrottle={16}
-				// grow + mt-auto keep the actions at the bottom when few fields are filled
-				contentContainerClassName="grow gap-6 px-4"
-				contentContainerStyle={{ paddingTop, paddingBottom: bottom }}
+				contentContainerClassName="gap-6 px-4"
+				contentContainerStyle={{ paddingTop, paddingBottom: 16 }}
 			>
 				{plant.toxic && (
 					<WarningBanner icon="paw-outline" message={t("plant.info.toxic")} />
@@ -147,32 +146,35 @@ export default function PlantInformationScreen() {
 						url={plant.photoCredit.url}
 					/>
 				)}
-				<View className="mt-auto gap-2">
-					<Link href={`/plant/${plant.id}/edit`} asChild>
-						<Button title={t("plant.info.edit")} icon="pencil-outline" />
-					</Link>
-					{plant.archivedAt || restoring ? (
-						<Button
-							variant="ghostDanger"
-							title={t("plant.info.restore")}
-							loading={restoring}
-							onPress={restore}
-						/>
-					) : (
-						<Button
-							variant="ghostDanger"
-							title={t("plant.info.noLongerHave")}
-							onPress={() => archiveSheetRef.current?.present()}
-						/>
-					)}
-				</View>
 			</Animated.ScrollView>
+			<View
+				className="gap-2 bg-background px-4 pt-2.5"
+				style={{ paddingBottom: bottom }}
+			>
+				<Link href={`/plant/${plant.id}/edit`} asChild>
+					<Button title={t("plant.info.edit")} icon="pencil-outline" />
+				</Link>
+				{plant.archivedAt || restoring ? (
+					<Button
+						variant="ghostDanger"
+						title={t("plant.info.restore")}
+						loading={restoring}
+						onPress={restore}
+					/>
+				) : (
+					<Button
+						variant="ghostDanger"
+						title={t("plant.info.noLongerHave")}
+						onPress={() => archiveSheetRef.current?.present()}
+					/>
+				)}
+			</View>
 			<ArchiveSheet
 				ref={archiveSheetRef}
 				plant={plant}
 				onDone={() => archiveSheetRef.current?.dismiss()}
 			/>
 			<HelpSheet ref={helpSheetRef} help={help} />
-		</>
+		</View>
 	);
 }
