@@ -8,7 +8,7 @@ How to write the notes of a release. They are shown in the GitHub release, the s
 2. Keep only what a user notices. Drop refactors, tests, tooling and internal components.
 3. Rewrite each kept change as one user-facing sentence, using the format below.
 4. Translate it into French.
-5. Save both in `apps/site/src/content/changelog/{en,fr}/<version>.md`, with `version` and `date` in the frontmatter.
+5. Save both in `apps/site/src/content/changelog/{en,fr}/<version>.md`, with `version` and `date` in the frontmatter. `date` is the day of the tag, in local time: `git tag -l <tag> --format="%(taggerdate:short)"`.
 6. Deploy the site **before** shipping the build: the app fetches the changelog again only when its build changes.
 7. Paste the English text in the GitHub release, and each language in the store notes.
 
