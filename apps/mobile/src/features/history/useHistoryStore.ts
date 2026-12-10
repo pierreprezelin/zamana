@@ -32,17 +32,18 @@ type HistoryState = {
 	forgetPlant: (plantId: string) => void;
 };
 
-// Sync read so the edit screen has its entry on the first render
-const savedEntries = database
-	.getAllSync<HistoryEntryRow>("SELECT * FROM history_entry")
-	.map(toEntry);
+// Sync read so the edit screen has its entry on the first render, and again after a backup is restored
+export const loadEntries = () =>
+	database
+		.getAllSync<HistoryEntryRow>("SELECT * FROM history_entry")
+		.map(toEntry);
 
 export const useHistoryStore = create<HistoryState>()((set, get) => {
 	const findEntry = (id: string) =>
 		get().entries.find((entry) => entry.id === id);
 
 	return {
-		entries: savedEntries,
+		entries: loadEntries(),
 		createEntry: async (plantId, { photo, note }) => {
 			const now = new Date().toISOString();
 			const entry: HistoryEntry = {

@@ -99,16 +99,16 @@ type CareState = {
 	forgetPlant: (plantId: string) => void;
 };
 
-// Sync reads so the screens have the cares on the first render
-const savedCares = database
-	.getAllSync<CareRow>("SELECT * FROM care")
-	.map(toCare);
-const savedLogs = database
-	.getAllSync<CareLogRow>(
-		"SELECT * FROM care_log WHERE date = ? ORDER BY created_at",
-		today(),
-	)
-	.map(toCareLog);
+// Sync reads so the screens have the cares on the first render, and again after a backup is restored
+export const loadCares = () =>
+	database.getAllSync<CareRow>("SELECT * FROM care").map(toCare);
+export const loadTodayLogs = () =>
+	database
+		.getAllSync<CareLogRow>(
+			"SELECT * FROM care_log WHERE date = ? ORDER BY created_at",
+			today(),
+		)
+		.map(toCareLog);
 
 const withPatch = (cares: Care[], id: string, patch: Partial<Care>) =>
 	cares.map((care) => (care.id === id ? { ...care, ...patch } : care));
@@ -204,8 +204,8 @@ export const useCareStore = create<CareState>()((set, get) => {
 	};
 
 	return {
-		cares: savedCares,
-		logs: savedLogs,
+		cares: loadCares(),
+		logs: loadTodayLogs(),
 		trackWatering: (plantId) =>
 			insertCare({
 				id: randomUUID(),

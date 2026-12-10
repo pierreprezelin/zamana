@@ -125,10 +125,11 @@ type PlantState = {
 	deletePlant: (id: string) => Promise<void>;
 };
 
-// Sync read so the screens have the plants on the first render
-const savedPlants = database
-	.getAllSync<PlantRow>("SELECT * FROM plant ORDER BY created_at DESC")
-	.map(toPlant);
+// Sync read so the screens have the plants on the first render, and again after a backup is restored
+export const loadPlants = () =>
+	database
+		.getAllSync<PlantRow>("SELECT * FROM plant ORDER BY created_at DESC")
+		.map(toPlant);
 
 export const usePlantStore = create<PlantState>()((set, get) => {
 	const findPlant = (id: string) =>
@@ -153,7 +154,7 @@ export const usePlantStore = create<PlantState>()((set, get) => {
 	};
 
 	return {
-		plants: savedPlants,
+		plants: loadPlants(),
 		createPlant: async (data) => {
 			const id = randomUUID();
 			const now = new Date().toISOString();

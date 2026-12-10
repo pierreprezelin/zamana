@@ -88,6 +88,7 @@
 			],
 			"expo-router",
 			["expo-secure-store", { "faceIDPermission": false }],
+			"expo-sharing",
 			[
 				"expo-splash-screen",
 				{

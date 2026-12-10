@@ -21,7 +21,7 @@ const MAX_PHOTO_SIDE = 1280;
 const PHOTO_QUALITY = 0.8;
 
 // Only the file name is stored: the iOS container path changes between app updates
-const photosDirectory = new Directory(Paths.document, "plants");
+export const photosDirectory = new Directory(Paths.document, "plants");
 
 // Read once: photoUri runs on every render of every photo
 let photosUri: string | undefined;
@@ -165,7 +165,7 @@ export const deleteFile = (file: File) => {
 };
 
 // Named by savePhoto: anything else, like a path read from a restored backup, is left alone
-const PHOTO_NAME = /^[0-9a-f-]{36}\.jpg$/;
+export const PHOTO_NAME = /^[0-9a-f-]{36}\.jpg$/;
 
 export const deletePhoto = (filename: string) => {
 	if (PHOTO_NAME.test(filename)) {
