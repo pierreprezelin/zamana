@@ -91,8 +91,9 @@ type CareState = {
 	createCare: (plantId: string, input: CareInput) => Promise<string>;
 	updateCare: (id: string, input: CareInput) => Promise<void>;
 	setReminder: (id: string, reminder: boolean) => Promise<void>;
-	markDone: (id: string) => Promise<void>;
-	skipCare: (id: string, snoozedUntil: string) => Promise<void>;
+	// Resolve to whether the care was logged: not while saving it, nor when already done today
+	markDone: (id: string) => Promise<boolean>;
+	skipCare: (id: string, snoozedUntil: string) => Promise<boolean>;
 	undo: (log: CareLog) => Promise<void>;
 	stopCare: (id: string) => Promise<void>;
 	forgetPlant: (plantId: string) => void;
@@ -154,7 +155,7 @@ export const useCareStore = create<CareState>()((set, get) => {
 		progress: (care: Care) => Pick<Care, "lastDoneAt" | "snoozedUntil">,
 	) => {
 		const care = findCare(id);
-		if (!care || busyCares.has(id)) return;
+		if (!care || busyCares.has(id)) return false;
 		// A care is done once a day, a second one would outlive an undo
 		const doneToday = get().logs.some(
 			(log) =>
@@ -163,7 +164,7 @@ export const useCareStore = create<CareState>()((set, get) => {
 				log.plantId === care.plantId &&
 				log.type === care.type,
 		);
-		if (outcome === "done" && doneToday) return;
+		if (outcome === "done" && doneToday) return false;
 		busyCares.add(id);
 		try {
 			const entry: CareLog = {
@@ -196,6 +197,7 @@ export const useCareStore = create<CareState>()((set, get) => {
 				cares: withPatch(cares, id, { lastDoneAt, snoozedUntil }),
 				logs: [...logs, entry],
 			}));
+			return true;
 		} finally {
 			busyCares.delete(id);
 		}

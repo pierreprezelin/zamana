@@ -178,7 +178,9 @@ describe("useCareStore", () => {
 
 	it("ignores a second tap while the first one is saving", async () => {
 		const id = await state().createCare("plant-1", fertilizing);
-		await Promise.all([state().markDone(id), state().markDone(id)]);
+		expect(
+			await Promise.all([state().markDone(id), state().markDone(id)]),
+		).toEqual([true, false]);
 
 		expect(state().logs).toHaveLength(1);
 	});
@@ -193,8 +195,8 @@ describe("useCareStore", () => {
 
 	it("marks a care done only once a day", async () => {
 		const id = await state().createCare("plant-1", fertilizing);
-		await state().markDone(id);
-		await state().markDone(id);
+		expect(await state().markDone(id)).toBe(true);
+		expect(await state().markDone(id)).toBe(false);
 
 		expect(state().logs).toHaveLength(1);
 	});

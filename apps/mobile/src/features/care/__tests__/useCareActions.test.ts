@@ -4,7 +4,7 @@ import type { Plant } from "@/features/plants/plantSchema";
 import { errorFeedback, successFeedback } from "@/utils/haptics";
 
 const mockStore = {
-	markDone: jest.fn(() => Promise.resolve()),
+	markDone: jest.fn((_id: string) => Promise.resolve(true)),
 	skipCare: jest.fn(() => Promise.resolve()),
 	undo: jest.fn(() => Promise.resolve()),
 	setReminder: jest.fn(() => Promise.resolve()),
@@ -56,6 +56,17 @@ describe("useCareActions", () => {
 			expect.objectContaining({ type: "error" }),
 		);
 		expect(successFeedback).not.toHaveBeenCalled();
+	});
+
+	it("confirms nothing when the care was not logged, like on a second tap", async () => {
+		mockStore.markDone.mockResolvedValueOnce(false);
+		expect(await useCareActions().done(care)).toBe(false);
+
+		mockStore.markDone.mockResolvedValueOnce(false);
+		await useCareActions().doneEarly(care, plant, "2026-06-10");
+
+		expect(successFeedback).not.toHaveBeenCalled();
+		expect(Toast.show).not.toHaveBeenCalled();
 	});
 
 	it("tells when a care done ahead of time is next due, once it went through", async () => {

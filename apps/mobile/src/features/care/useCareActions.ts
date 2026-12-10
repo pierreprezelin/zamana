@@ -11,7 +11,7 @@ import { lowerFirst, t } from "@/utils/i18n";
 import { showErrorToast } from "@/utils/toast";
 
 // Resolves to whether the action went through, so a success can be confirmed
-const run = async (action: () => Promise<void>) => {
+const run = async (action: () => Promise<unknown>) => {
 	try {
 		await action();
 		return true;
@@ -26,9 +26,12 @@ export const useCareActions = () => {
 	const { markDone, skipCare, undo, setReminder } = useCareStore.getState();
 
 	const done = async (care: Care) => {
-		const succeeded = await run(() => markDone(care.id));
-		if (succeeded) successFeedback();
-		return succeeded;
+		let logged = false;
+		await run(async () => {
+			logged = await markDone(care.id);
+		});
+		if (logged) successFeedback();
+		return logged;
 	};
 
 	return {
