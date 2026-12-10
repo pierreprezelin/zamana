@@ -423,7 +423,7 @@
 			"home": "New plants, tips",
 			"ergonomics": "Swipe, haptics",
 			"notifications": "Reminders, weather alerts",
-			"about": "Story, license, credits",
+			"about": "Story, license, links",
 			"backup": "Export, import",
 			"plantnetOn": "On",
 			"plantnetOff": "Off"
@@ -943,9 +943,7 @@
 			"site": "Zamana website",
 			"privacy": "Privacy policy",
 			"rate": "Rate the app"
-		},
-		"inaturalistCredit": "Plants by iNaturalist",
-		"plantnetCredit": "Identification by Pl@ntNet"
+		}
 	},
 	"backup": {
 		"why": {

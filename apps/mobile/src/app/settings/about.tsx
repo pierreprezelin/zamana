@@ -1,18 +1,14 @@
 import { Link } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import CreditLink from "@/components/CreditLink";
 import { LargeTitleScrollView } from "@/components/LargeTitle";
 import SettingsRow from "@/components/SettingsRow";
 import Text from "@/components/Text";
 import { STORE_URL } from "@/features/appVersion/storeUrl";
-import { PLANTNET_URL } from "@/features/identification/plantnet";
-import { WeatherCredits } from "@/features/weather/components/OpenMeteoCredit";
 import { locale, t } from "@/utils/i18n";
 
 const REPOSITORY_URL = "https://github.com/pierreprezelin/zamana";
 const SITE_URL = "https://zamana.garden";
-const INATURALIST_URL = "https://www.inaturalist.org/";
 
 export default function AboutScreen() {
 	const { bottom } = useSafeAreaInsets();
@@ -21,7 +17,7 @@ export default function AboutScreen() {
 	return (
 		<LargeTitleScrollView
 			title={t("screens.about")}
-			contentContainerClassName="grow gap-6 p-4"
+			contentContainerClassName="gap-6 p-4"
 			contentContainerStyle={{ paddingBottom: bottom + 16 }}
 		>
 			<View className="gap-3">
@@ -76,14 +72,6 @@ export default function AboutScreen() {
 						url={privacyUrl}
 					/>
 				</View>
-			</View>
-			<View className="mt-auto items-center gap-2">
-				<CreditLink
-					label={t("about.inaturalistCredit")}
-					url={INATURALIST_URL}
-				/>
-				<CreditLink label={t("about.plantnetCredit")} url={PLANTNET_URL} />
-				<WeatherCredits />
 			</View>
 		</LargeTitleScrollView>
 	);

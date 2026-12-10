@@ -427,7 +427,7 @@
 			"home": "Nouvelles plantes, conseils",
 			"ergonomics": "Glissement, vibrations",
 			"notifications": "Rappels, alertes météo",
-			"about": "Histoire, licence, crédits",
+			"about": "Histoire, licence, liens",
 			"backup": "Exporter, importer",
 			"plantnetOn": "Activée",
 			"plantnetOff": "Désactivée"
@@ -950,9 +950,7 @@
 			"site": "Site de Zamana",
 			"privacy": "Politique de confidentialité",
 			"rate": "Noter l’application"
-		},
-		"inaturalistCredit": "Plantes par iNaturalist",
-		"plantnetCredit": "Identification par Pl@ntNet"
+		}
 	},
 	"backup": {
 		"why": {
