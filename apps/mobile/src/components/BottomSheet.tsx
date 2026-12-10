@@ -91,7 +91,10 @@ export default function BottomSheet({
 					)}
 					style={{ paddingHorizontal: gutter }}
 				>
-					<Text className="flex-1 font-recoleta text-section-title text-foreground mt-1.5">
+					<Text
+						accessibilityRole="header"
+						className="flex-1 font-recoleta text-section-title text-foreground mt-1.5"
+					>
 						{title}
 					</Text>
 					{closable && (

@@ -331,7 +331,10 @@ export function PlantForm({
 			>
 				<View ref={contentRef} className="gap-8">
 					<View className="gap-4">
-						<Text className="font-recoleta text-card-title text-foreground">
+						<Text
+							accessibilityRole="header"
+							className="font-recoleta text-card-title text-foreground"
+						>
 							{t("plant.form.photo")}
 						</Text>
 						<PhotoPicker
@@ -345,7 +348,10 @@ export function PlantForm({
 					</View>
 
 					<View className="gap-4">
-						<Text className="font-recoleta text-card-title text-foreground">
+						<Text
+							accessibilityRole="header"
+							className="font-recoleta text-card-title text-foreground"
+						>
 							{t("plant.form.identity")}
 						</Text>
 						<PhotoIdentification
@@ -434,7 +440,10 @@ export function PlantForm({
 					</View>
 
 					<View className="gap-2">
-						<Text className="pb-1 font-recoleta text-card-title text-foreground">
+						<Text
+							accessibilityRole="header"
+							className="pb-1 font-recoleta text-card-title text-foreground"
+						>
 							{t("plant.form.information")}
 						</Text>
 						{limitedInfo && <LimitedInfoNote />}

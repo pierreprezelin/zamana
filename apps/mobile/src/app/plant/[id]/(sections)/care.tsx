@@ -111,7 +111,10 @@ export default function PlantCareScreen() {
 					contentContainerStyle={{ paddingTop, paddingBottom: bottom + 16 }}
 				>
 					<View className="gap-3">
-						<Text className="font-recoleta text-card-title text-foreground">
+						<Text
+							accessibilityRole="header"
+							className="font-recoleta text-card-title text-foreground"
+						>
 							{t("care.todo")}
 						</Text>
 						{due.length ? (
@@ -160,7 +163,10 @@ export default function PlantCareScreen() {
 
 					{upcoming.length > 0 && (
 						<View className="gap-3">
-							<Text className="font-recoleta text-card-title text-foreground">
+							<Text
+								accessibilityRole="header"
+								className="font-recoleta text-card-title text-foreground"
+							>
 								{t("care.upcoming")}
 							</Text>
 							<View className="gap-2">

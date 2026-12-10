@@ -49,7 +49,10 @@ function Section({
 	if (!entries.length && !whenEmpty) return null;
 	return (
 		<View className="gap-3">
-			<Text className="font-recoleta text-card-title text-foreground">
+			<Text
+				accessibilityRole="header"
+				className="font-recoleta text-card-title text-foreground"
+			>
 				{title}
 			</Text>
 			{entries.length ? (

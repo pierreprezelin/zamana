@@ -261,7 +261,10 @@ function Encyclopedia() {
 										onSelect={({ scientificName }) => setQuery(scientificName)}
 									/>
 								)}
-								<Text className="font-recoleta text-card-title text-foreground">
+								<Text
+									accessibilityRole="header"
+									className="font-recoleta text-card-title text-foreground"
+								>
 									{t("encyclopedia.results")}
 								</Text>
 							</View>

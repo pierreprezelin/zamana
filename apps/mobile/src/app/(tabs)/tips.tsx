@@ -93,7 +93,10 @@ export default function TipsScreen() {
 								{ paddingBottom: tabBarOffset + 16 },
 							]}
 						>
-							<Text className="font-recoleta text-card-title text-foreground">
+							<Text
+								accessibilityRole="header"
+								className="font-recoleta text-card-title text-foreground"
+							>
 								{t("articles.categoriesTitle")}
 							</Text>
 							<View className="gap-2">

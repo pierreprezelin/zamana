@@ -17,7 +17,10 @@ export function TodayTasks({ groups, today }: TodayTasksProps) {
 	return (
 		<View className="gap-3">
 			<View className="flex-row items-center justify-between">
-				<Text className="font-recoleta text-section-title text-foreground">
+				<Text
+					accessibilityRole="header"
+					className="font-recoleta text-section-title text-foreground"
+				>
 					{t("care.tasks.title")}
 				</Text>
 				<Link href="/care">

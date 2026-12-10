@@ -136,7 +136,10 @@ export default function WelcomeScreen() {
 										className="text-primary"
 									/>
 								</View>
-								<Text className="mt-5 text-center font-recoleta text-page-title text-foreground">
+								<Text
+									accessibilityRole="header"
+									className="mt-5 text-center font-recoleta text-page-title text-foreground"
+								>
 									{t(`welcome.${step.key}.title`)}
 								</Text>
 								<Text className="mt-5 px-5 text-center text-base text-muted">
