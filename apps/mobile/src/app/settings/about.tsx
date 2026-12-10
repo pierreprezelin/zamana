@@ -1,3 +1,4 @@
+import { Link } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CreditLink from "@/components/CreditLink";
@@ -41,6 +42,9 @@ export default function AboutScreen() {
 						title={t("about.openSource.repository")}
 						url={REPOSITORY_URL}
 					/>
+					<Link href="/settings/changelog" asChild>
+						<SettingsRow icon="rocket-outline" title={t("screens.changelog")} />
+					</Link>
 					<SettingsRow
 						icon="globe-outline"
 						title={t("about.links.site")}

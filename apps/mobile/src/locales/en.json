@@ -33,6 +33,7 @@
 		"notifications": "Notifications",
 		"settings": "Settings",
 		"about": "About",
+		"changelog": "Changelog",
 		"plantnet": "Photo identification"
 	},
 	"encyclopedia": {
@@ -905,6 +906,10 @@
 				"body": "Young sunflowers follow the sun, then settle facing east once they bloom."
 			}
 		}
+	},
+	"changelog": {
+		"loadFailed": "The changelog couldn’t be loaded. Check your connection.",
+		"empty": "No releases yet."
 	},
 	"about": {
 		"story": {

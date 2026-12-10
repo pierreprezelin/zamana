@@ -153,6 +153,10 @@ function RootLayout() {
 								options={{ title: t("screens.about") }}
 							/>
 							<Stack.Screen
+								name="settings/changelog"
+								options={{ title: t("screens.changelog") }}
+							/>
+							<Stack.Screen
 								name="plant/new"
 								options={{ title: t("screens.newPlant") }}
 							/>

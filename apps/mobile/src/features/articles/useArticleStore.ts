@@ -14,7 +14,7 @@ export type ArticlesAvailability = "ready" | "loading" | "error" | "empty";
 
 // Saved articles are shown even when the refresh fails
 export const articlesAvailability = (
-	articles: Article[],
+	articles: unknown[],
 	status: FetchStatus | undefined,
 	fetched: boolean,
 ): ArticlesAvailability => {

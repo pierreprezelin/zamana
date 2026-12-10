@@ -7,11 +7,15 @@ import { t } from "@/utils/i18n";
 type ArticlesUnavailableProps = {
 	availability: Exclude<ArticlesAvailability, "ready">;
 	onRetry: () => void;
+	loadFailedMessage?: string;
+	emptyMessage?: string;
 };
 
 export function ArticlesUnavailable({
 	availability,
 	onRetry,
+	loadFailedMessage = t("articles.loadFailed"),
+	emptyMessage = t("articles.empty"),
 }: ArticlesUnavailableProps) {
 	if (availability === "loading") {
 		return (
@@ -24,7 +28,7 @@ export function ArticlesUnavailable({
 	return (
 		<View className="flex-1 items-center justify-center gap-4 p-4">
 			<Text className="text-center text-muted">
-				{t(availability === "error" ? "articles.loadFailed" : "articles.empty")}
+				{availability === "error" ? loadFailedMessage : emptyMessage}
 			</Text>
 			<Button variant="ghost" title={t("articles.retry")} onPress={onRetry} />
 		</View>

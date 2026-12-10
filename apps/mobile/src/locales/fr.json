@@ -33,6 +33,7 @@
 		"notifications": "Notifications",
 		"settings": "Paramètres",
 		"about": "À propos",
+		"changelog": "Journal des modifications",
 		"plantnet": "Identification par photo"
 	},
 	"encyclopedia": {
@@ -912,6 +913,10 @@
 				"body": "Les jeunes tournesols suivent le soleil, puis se fixent vers l’est une fois en fleur."
 			}
 		}
+	},
+	"changelog": {
+		"loadFailed": "Le journal des modifications n’a pas pu être chargé. Vérifiez votre connexion.",
+		"empty": "Aucune version pour l’instant."
 	},
 	"about": {
 		"story": {
