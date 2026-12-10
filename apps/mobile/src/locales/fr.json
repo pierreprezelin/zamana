@@ -33,6 +33,7 @@
 		"notifications": "Notifications",
 		"settings": "Paramètres",
 		"about": "À propos",
+		"backup": "Sauvegarde",
 		"changelog": "Journal des modifications",
 		"plantnet": "Identification par photo"
 	},
@@ -427,6 +428,7 @@
 			"ergonomics": "Glissement, vibrations",
 			"notifications": "Rappels, alertes météo",
 			"about": "Histoire, licence, crédits",
+			"backup": "Exporter, importer",
 			"plantnetOn": "Activée",
 			"plantnetOff": "Désactivée"
 		},
@@ -951,5 +953,35 @@
 		},
 		"inaturalistCredit": "Plantes par iNaturalist",
 		"plantnetCredit": "Identification par Pl@ntNet"
+	},
+	"backup": {
+		"why": {
+			"title": "Pourquoi un fichier ?",
+			"text": "Si la sauvegarde iCloud ou Google de votre téléphone est activée, elle restaure déjà Zamana sur un nouveau téléphone du même type, d’iPhone à iPhone ou d’Android à Android. Ce fichier sert à passer d’un iPhone à un Android, ou l’inverse, et à garder votre propre copie, sans dépendre du cloud."
+		},
+		"included": {
+			"title": "Ce qui est sauvegardé",
+			"text": "Vos plantes, archivées comprises, et leurs photos ; les soins et leur suivi ; l’historique, avec ses notes, ses photos et les soins faits ; votre prénom."
+		},
+		"excluded": {
+			"title": "Ce qui ne l’est pas",
+			"settings": "Les réglages (thème, langue, climat, notifications, glissement) : ils se refont en une minute.",
+			"plantnet": "La clé Pl@ntNet : c’est un secret personnel, il faudra la saisir à nouveau.",
+			"encyclopedia": "L’encyclopédie et les articles : ils se rechargent seuls."
+		},
+		"export": {
+			"title": "Exporter mon jardin",
+			"failed": "L’export a échoué, réessayez"
+		},
+		"import": {
+			"title": "Importer un jardin",
+			"confirmTitle": "Remplacer votre jardin ?",
+			"description": "Votre jardin actuel ({{current}}) sera remplacé par celui du fichier ({{incoming}}). Cette action est irréversible.",
+			"confirm": "Remplacer",
+			"done": "Jardin importé : {{plants}}",
+			"invalid": "Ce fichier n’est pas une sauvegarde Zamana, ou elle est invalide",
+			"tooNew": "Mettez à jour Zamana pour importer ce fichier",
+			"failed": "L’import a échoué, votre jardin n’a pas changé"
+		}
 	}
 }

@@ -65,6 +65,13 @@ export default function SettingsScreen() {
 					/>
 				</Link>
 				<LanguageSetting />
+				<Link href="/settings/backup" asChild>
+					<SettingsRow
+						icon="save-outline"
+						title={t("screens.backup")}
+						value={t("settings.summaries.backup")}
+					/>
+				</Link>
 				<Link href="/settings/about" asChild>
 					<SettingsRow
 						icon="information-circle-outline"

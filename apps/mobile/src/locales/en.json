@@ -33,6 +33,7 @@
 		"notifications": "Notifications",
 		"settings": "Settings",
 		"about": "About",
+		"backup": "Backup",
 		"changelog": "Changelog",
 		"plantnet": "Photo identification"
 	},
@@ -423,6 +424,7 @@
 			"ergonomics": "Swipe, haptics",
 			"notifications": "Reminders, weather alerts",
 			"about": "Story, license, credits",
+			"backup": "Export, import",
 			"plantnetOn": "On",
 			"plantnetOff": "Off"
 		},
@@ -944,5 +946,35 @@
 		},
 		"inaturalistCredit": "Plants by iNaturalist",
 		"plantnetCredit": "Identification by Pl@ntNet"
+	},
+	"backup": {
+		"why": {
+			"title": "Why a file?",
+			"text": "If your phone’s iCloud or Google backup is on, it already restores Zamana on a new phone of the same kind, iPhone to iPhone or Android to Android. This file lets you move from an iPhone to an Android, or the other way around, and keep your own copy, without relying on the cloud."
+		},
+		"included": {
+			"title": "What is saved",
+			"text": "Your plants, archived ones included, and their photos; the cares and their tracking; the history, with its notes, photos and cares done; your first name."
+		},
+		"excluded": {
+			"title": "What is not",
+			"settings": "The settings (theme, language, climate, notifications, swipe): they take a minute to set again.",
+			"plantnet": "The Pl@ntNet key: it is a personal secret, you will enter it again.",
+			"encyclopedia": "The encyclopedia and the articles: they reload on their own."
+		},
+		"export": {
+			"title": "Export my garden",
+			"failed": "The export failed, try again"
+		},
+		"import": {
+			"title": "Import a garden",
+			"confirmTitle": "Replace your garden?",
+			"description": "Your current garden ({{current}}) will be replaced by the one in the file ({{incoming}}). This cannot be undone.",
+			"confirm": "Replace",
+			"done": "Garden imported: {{plants}}",
+			"invalid": "This file is not a Zamana backup, or it is invalid",
+			"tooNew": "Update Zamana to import this file",
+			"failed": "The import failed, your garden is unchanged"
+		}
 	}
 }
