@@ -71,7 +71,7 @@ function Section({
 					{entries.map((entry) => (
 						<CarePlantRow
 							key={entry.care.id}
-							entry={entry}
+							{...entry}
 							today={today}
 							remindersOff={remindersOff}
 						/>

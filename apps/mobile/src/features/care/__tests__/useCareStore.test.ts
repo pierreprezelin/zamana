@@ -1,4 +1,5 @@
 const mockQueries: string[] = [];
+const mockTransactions = { count: 0 };
 let mockUuid = 0;
 
 jest.mock("expo-crypto", () => ({ randomUUID: () => `id-${++mockUuid}` }));
@@ -7,10 +8,15 @@ jest.mock("@/utils/database", () => ({
 	database: {
 		getAllSync: () => [],
 		runAsync: async (sql: string, ...params: unknown[]) => {
+			if (sql.includes("INTO care_log") && params.includes("broken-plant"))
+				throw new Error("db");
 			mockQueries.push(sql.trim().split(/\s+/).slice(0, 3).join(" "));
 			return { changes: params.includes("gone-log") ? 0 : 1 };
 		},
-		withTransactionAsync: async (task: () => Promise<void>) => task(),
+		withTransactionAsync: async (task: () => Promise<void>) => {
+			mockTransactions.count++;
+			return task();
+		},
 	},
 }));
 
@@ -191,6 +197,51 @@ describe("useCareStore", () => {
 		await state().stopCare(id);
 
 		expect(state().logs).toEqual([]);
+	});
+
+	it("marks several cares done in one transaction and one store update", async () => {
+		const ids = await Promise.all(
+			["plant-1", "plant-2", "plant-3"].map((plant) =>
+				state().createCare(plant, fertilizing),
+			),
+		);
+		await state().markDone(ids[0] as string);
+		mockTransactions.count = 0;
+		const updates = jest.fn();
+		const unsubscribe = useCareStore.subscribe(updates);
+
+		expect(await state().markAllDone(ids)).toBe(2);
+		unsubscribe();
+
+		expect(updates).toHaveBeenCalledTimes(1);
+		expect(mockTransactions.count).toBe(1);
+		expect(state().logs).toHaveLength(3);
+		for (const id of ids) expect(careOf(id)?.lastDoneAt).toBe("2026-06-10");
+	});
+
+	it("leaves a care still saving out of a batch", async () => {
+		const swiped = await state().createCare("plant-1", fertilizing);
+		const other = await state().createCare("plant-2", fertilizing);
+
+		const [single, batch] = await Promise.all([
+			state().markDone(swiped),
+			state().markAllDone([swiped, other]),
+		]);
+
+		expect(single).toBe(true);
+		expect(batch).toBe(1);
+		expect(state().logs).toHaveLength(2);
+	});
+
+	it("leaves every care as it was when one of a batch fails", async () => {
+		const id = await state().createCare("plant-1", fertilizing);
+		const broken = await state().createCare("broken-plant", fertilizing);
+
+		await expect(state().markAllDone([id, broken])).rejects.toThrow("db");
+
+		expect(state().logs).toEqual([]);
+		expect(careOf(id)?.lastDoneAt).toBe("2026-06-01");
+		expect(await state().markDone(id)).toBe(true);
 	});
 
 	it("marks a care done only once a day", async () => {

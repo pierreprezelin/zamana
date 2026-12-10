@@ -712,10 +712,6 @@
 			"done": {
 				"one": "{{care}} : {{amount}} plante faite",
 				"other": "{{care}} : {{amount}} plantes faites"
-			},
-			"failed": {
-				"one": "{{amount}} soin n'a pas pu être fait, réessayez",
-				"other": "{{amount}} soins n'ont pas pu être faits, réessayez"
 			}
 		}
 	},

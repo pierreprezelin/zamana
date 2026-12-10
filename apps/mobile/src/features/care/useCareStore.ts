@@ -93,6 +93,8 @@ type CareState = {
 	setReminder: (id: string, reminder: boolean) => Promise<void>;
 	// Resolve to whether the care was logged: not while saving it, nor when already done today
 	markDone: (id: string) => Promise<boolean>;
+	// Resolves to how many were logged: all of them or, on any failure, none
+	markAllDone: (ids: string[]) => Promise<number>;
 	skipCare: (id: string, snoozedUntil: string) => Promise<boolean>;
 	undo: (log: CareLog) => Promise<void>;
 	stopCare: (id: string) => Promise<void>;
@@ -148,60 +150,94 @@ export const useCareStore = create<CareState>()((set, get) => {
 			id,
 		);
 
-	// The log and the care move together, or not at all
-	const logAndUpdate = async (
-		id: string,
-		outcome: CareOutcome,
-		progress: (care: Care) => Pick<Care, "lastDoneAt" | "snoozedUntil">,
-	) => {
-		const care = findCare(id);
-		if (!care || busyCares.has(id)) return false;
-		// A care is done once a day, a second one would outlive an undo
-		const doneToday = get().logs.some(
+	// A care is done once a day, a second one would outlive an undo
+	const doneToday = (care: Care) =>
+		get().logs.some(
 			(log) =>
 				log.outcome === "done" &&
 				log.date === today() &&
 				log.plantId === care.plantId &&
 				log.type === care.type,
 		);
-		if (outcome === "done" && doneToday) return false;
-		busyCares.add(id);
+
+	const newLog = (care: Care, outcome: CareOutcome): CareLog => ({
+		id: randomUUID(),
+		plantId: care.plantId,
+		type: care.type,
+		outcome,
+		date: today(),
+		createdAt: new Date().toISOString(),
+		previousLastDoneAt: care.lastDoneAt,
+		previousSnoozedUntil: care.snoozedUntil,
+	});
+
+	const insertLog = (entry: CareLog) =>
+		database.runAsync(
+			`INSERT INTO care_log (id, plant_id, type, outcome, date, created_at, previous_last_done_at, previous_snoozed_until)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+			entry.id,
+			entry.plantId,
+			entry.type,
+			entry.outcome,
+			entry.date,
+			entry.createdAt,
+			entry.previousLastDoneAt,
+			entry.previousSnoozedUntil,
+		);
+
+	// The logs and the cares move together, or not at all
+	const logAndUpdate = async (
+		cares: Care[],
+		outcome: CareOutcome,
+		progress: (care: Care) => Pick<Care, "lastDoneAt" | "snoozedUntil">,
+	) => {
+		const free = cares.filter(
+			(care) =>
+				!busyCares.has(care.id) && !(outcome === "done" && doneToday(care)),
+		);
+		for (const care of free) busyCares.add(care.id);
 		try {
-			const entry: CareLog = {
-				id: randomUUID(),
-				plantId: care.plantId,
-				type: care.type,
-				outcome,
-				date: today(),
-				createdAt: new Date().toISOString(),
-				previousLastDoneAt: care.lastDoneAt,
-				previousSnoozedUntil: care.snoozedUntil,
-			};
-			const { lastDoneAt, snoozedUntil } = progress(care);
-			await database.withTransactionAsync(async () => {
-				await database.runAsync(
-					`INSERT INTO care_log (id, plant_id, type, outcome, date, created_at, previous_last_done_at, previous_snoozed_until)
-					VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-					entry.id,
-					entry.plantId,
-					entry.type,
-					entry.outcome,
-					entry.date,
-					entry.createdAt,
-					entry.previousLastDoneAt,
-					entry.previousSnoozedUntil,
-				);
-				await updateProgress(id, lastDoneAt, snoozedUntil);
-			});
-			set(({ cares, logs }) => ({
-				cares: withPatch(cares, id, { lastDoneAt, snoozedUntil }),
-				logs: [...logs, entry],
+			const changes = free.map((care) => ({
+				care,
+				entry: newLog(care, outcome),
+				...progress(care),
 			}));
-			return true;
+			if (!changes.length) return 0;
+			await database.withTransactionAsync(async () => {
+				for (const { care, entry, lastDoneAt, snoozedUntil } of changes) {
+					await insertLog(entry);
+					await updateProgress(care.id, lastDoneAt, snoozedUntil);
+				}
+			});
+			const changed = new Map(
+				changes.map((change) => [change.care.id, change]),
+			);
+			set(({ cares, logs }) => ({
+				cares: cares.map((care) => {
+					const change = changed.get(care.id);
+					return change
+						? {
+								...care,
+								lastDoneAt: change.lastDoneAt,
+								snoozedUntil: change.snoozedUntil,
+							}
+						: care;
+				}),
+				logs: [...logs, ...changes.map(({ entry }) => entry)],
+			}));
+			return changes.length;
 		} finally {
-			busyCares.delete(id);
+			for (const care of free) busyCares.delete(care.id);
 		}
 	};
+
+	const findCares = (ids: string[]) =>
+		ids.map(findCare).filter((care): care is Care => care !== undefined);
+
+	const doneProgress = () => ({
+		lastDoneAt: today(),
+		snoozedUntil: null,
+	});
 
 	return {
 		cares: loadCares(),
@@ -244,16 +280,14 @@ export const useCareStore = create<CareState>()((set, get) => {
 			);
 			patchCare(id, { reminder });
 		},
-		markDone: (id) =>
-			logAndUpdate(id, "done", () => ({
-				lastDoneAt: today(),
-				snoozedUntil: null,
-			})),
-		skipCare: (id, snoozedUntil) =>
-			logAndUpdate(id, "skipped", (care) => ({
+		markDone: async (id) =>
+			(await logAndUpdate(findCares([id]), "done", doneProgress)) > 0,
+		markAllDone: (ids) => logAndUpdate(findCares(ids), "done", doneProgress),
+		skipCare: async (id, snoozedUntil) =>
+			(await logAndUpdate(findCares([id]), "skipped", (care) => ({
 				lastDoneAt: care.lastDoneAt,
 				snoozedUntil,
-			})),
+			}))) > 0,
 		// Only for a log of undoableLogIds, so the care found is the one it was logged on
 		undo: async (entry) => {
 			const care = get().cares.find(

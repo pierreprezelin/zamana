@@ -1,4 +1,5 @@
 import { Link } from "expo-router";
+import { memo } from "react";
 import { View } from "react-native";
 import Pressable from "@/components/Pressable";
 import Text from "@/components/Text";
@@ -26,15 +27,19 @@ import { displayName } from "@/features/plants/plantLabels";
 import { t } from "@/utils/i18n";
 import { twMerge } from "@/utils/twMerge";
 
-type CarePlantRowProps = {
-	entry: CareOverviewEntry;
+// Flat props, so memo skips the rows whose care did not change
+type CarePlantRowProps = CareOverviewEntry & {
 	today: string;
 	remindersOff: boolean;
 };
 
 // The row of a task on Today, with the plant in place of the care
-export function CarePlantRow({
-	entry: { plant, care, dueDate, progress, handledLog },
+export const CarePlantRow = memo(function CarePlantRow({
+	plant,
+	care,
+	dueDate,
+	progress,
+	handledLog,
 	today,
 	remindersOff,
 }: CarePlantRowProps) {
@@ -148,4 +153,4 @@ export function CarePlantRow({
 			{row}
 		</CareSwipeable>
 	);
-}
+});

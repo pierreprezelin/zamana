@@ -23,7 +23,8 @@ const run = async (action: () => Promise<unknown>) => {
 
 export const useCareActions = () => {
 	const climate = useCarePreferencesStore((state) => state.climate);
-	const { markDone, skipCare, undo, setReminder } = useCareStore.getState();
+	const { markDone, markAllDone, skipCare, undo, setReminder } =
+		useCareStore.getState();
 
 	const done = async (care: Care) => {
 		let logged = false;
@@ -36,29 +37,15 @@ export const useCareActions = () => {
 
 	return {
 		done,
-		// Cares of a single type. One by one, as SQLite runs one transaction at a time
+		// Cares of a single type, in one go so the lists update once
 		doneAll: async (cares: Care[]) => {
 			const [first] = cares;
 			if (!first) return 0;
 			let doneCount = 0;
-			let failedCount = 0;
-			for (const care of cares) {
-				try {
-					if (await markDone(care.id)) doneCount++;
-				} catch {
-					failedCount++;
-				}
-			}
-			const showFailure = () =>
-				showErrorToast(
-					t(`careOverview.doneAll.failed.${pluralForm(failedCount)}`, {
-						amount: failedCount,
-					}),
-				);
-			if (!doneCount) {
-				if (failedCount) showFailure();
-				return 0;
-			}
+			const logged = await run(async () => {
+				doneCount = await markAllDone(cares.map((care) => care.id));
+			});
+			if (!logged || !doneCount) return 0;
 			successFeedback();
 			Toast.show({
 				type: "success",
@@ -66,8 +53,6 @@ export const useCareActions = () => {
 					care: careName(first.type),
 					amount: doneCount,
 				}),
-				// One toast at a time: the failure would replace the success
-				onHide: failedCount ? showFailure : undefined,
 			});
 			return doneCount;
 		},
