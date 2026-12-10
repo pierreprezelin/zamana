@@ -20,3 +20,8 @@ export const privacyPaths: LocalePaths = {
 	fr: "confidentialite",
 	en: "privacy",
 };
+
+export const changelogPaths: LocalePaths = {
+	fr: "journal-des-modifications",
+	en: "changelog",
+};

@@ -1,7 +1,13 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { getChangelog } from "@/changelog";
 import { GITHUB_URL } from "@/constants/stores";
-import { type Dictionary, type Locale, privacyPaths } from "@/i18n";
+import {
+	changelogPaths,
+	type Dictionary,
+	type Locale,
+	privacyPaths,
+} from "@/i18n";
 
 interface Props {
 	t: Dictionary;
@@ -10,7 +16,17 @@ interface Props {
 
 const { t, locale } = Astro.props;
 const year = new Date().getFullYear();
-const links = [
+const [latestRelease] = await getChangelog(locale);
+const links: { href: string; label: string; ariaLabel?: string }[] = [
+	...(latestRelease
+		? [
+				{
+					href: getRelativeLocaleUrl(locale, changelogPaths[locale]),
+					label: `v${latestRelease.data.version}`,
+					ariaLabel: `${t.changelog.title} v${latestRelease.data.version}`,
+				},
+			]
+		: []),
 	{
 		href: getRelativeLocaleUrl(locale, privacyPaths[locale]),
 		label: t.footer.privacy,
@@ -29,7 +45,7 @@ const links = [
 		<span aria-hidden="true" class="hidden sm:inline">·</span>
 		<ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:gap-x-3">
 			{
-				links.map(({ href, label }, index) => (
+				links.map(({ href, label, ariaLabel }, index) => (
 					<li class="flex items-center gap-3">
 						{index > 0 && (
 							<span aria-hidden="true" class="hidden sm:inline">
@@ -38,6 +54,7 @@ const links = [
 						)}
 						<a
 							href={href}
+							aria-label={ariaLabel}
 							class="underline-offset-4 hover:text-foreground hover:underline"
 						>
 							{label}

@@ -12,7 +12,8 @@
 		"fonts": "test -f public/fonts/Recoleta-SemiBold.woff2 || curl -fsSL \"$RECOLETA_WOFF2_URL\" -o public/fonts/Recoleta-SemiBold.woff2",
 		"preview": "astro preview",
 		"build": "bun run fonts && astro build",
-		"ts": "astro check"
+		"ts": "astro check",
+		"test": "bun test"
 	},
 	"dependencies": {
 		"@starwind-ui/astro": "1.6.0",
@@ -26,6 +27,7 @@
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
 		"@iconify-json/ion": "^1.2.8",
+		"@types/bun": "^1.4.5",
 		"typescript": "~6.0.3"
 	}
 }

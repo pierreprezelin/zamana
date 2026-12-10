@@ -101,6 +101,10 @@
 		"contact": "Contact",
 		"illustrations": "Illustrations: Transhumans"
 	},
+	"changelog": {
+		"title": "Changelog",
+		"description": "What's new and fixed in each version of Zamana."
+	},
 	"legal": {
 		"updatedOn": "Last updated on"
 	}
