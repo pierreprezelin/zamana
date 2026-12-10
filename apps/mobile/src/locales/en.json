@@ -908,8 +908,9 @@
 		}
 	},
 	"changelog": {
-		"loadFailed": "The changelog couldn’t be loaded. Check your connection.",
-		"empty": "No releases yet."
+		"loadFailed": "The changelog couldn’t be loaded.\nCheck your connection.",
+		"empty": "No releases yet.",
+		"version": "Version {{version}}"
 	},
 	"about": {
 		"story": {

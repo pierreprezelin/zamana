@@ -915,8 +915,9 @@
 		}
 	},
 	"changelog": {
-		"loadFailed": "Le journal des modifications n’a pas pu être chargé. Vérifiez votre connexion.",
-		"empty": "Aucune version pour l’instant."
+		"loadFailed": "Le journal des modifications n’a pas pu être chargé.\nVérifiez votre connexion.",
+		"empty": "Aucune version pour l’instant.",
+		"version": "Version {{version}}"
 	},
 	"about": {
 		"story": {

@@ -7,6 +7,7 @@ import Text from "@/components/Text";
 type AccordionSectionProps = {
 	title: string;
 	summary: string;
+	accessibilityLabel?: string;
 	expanded: boolean;
 	onToggle: () => void;
 	children: ReactNode;
@@ -15,6 +16,7 @@ type AccordionSectionProps = {
 export default function AccordionSection({
 	title,
 	summary,
+	accessibilityLabel,
 	expanded,
 	onToggle,
 	children,
@@ -23,6 +25,7 @@ export default function AccordionSection({
 		<View className="overflow-hidden rounded-2xl border border-line bg-surface">
 			<Pressable
 				accessibilityRole="button"
+				accessibilityLabel={accessibilityLabel}
 				accessibilityState={{ expanded }}
 				pressedOpacity={0.75}
 				onPress={onToggle}
