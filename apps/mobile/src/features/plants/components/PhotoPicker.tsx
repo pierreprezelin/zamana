@@ -82,7 +82,10 @@ export function PhotoPicker({
 					style={{ height: tileWidth }}
 				>
 					{importing ? (
-						<ActivityIndicator className="mb-2 accent-primary" />
+						<ActivityIndicator
+							className="mb-2"
+							colorClassName="accent-primary"
+						/>
 					) : (
 						<Ionicons
 							name="camera-outline"

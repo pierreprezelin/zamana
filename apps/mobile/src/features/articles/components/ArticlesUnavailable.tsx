@@ -20,7 +20,7 @@ export function ArticlesUnavailable({
 	if (availability === "loading") {
 		return (
 			<View className="flex-1 items-center justify-center p-4">
-				<ActivityIndicator className="accent-primary" />
+				<ActivityIndicator colorClassName="accent-primary" />
 			</View>
 		);
 	}

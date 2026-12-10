@@ -24,7 +24,7 @@ export function LoadState({ failed, onRetry }: LoadStateProps) {
 					/>
 				</>
 			) : (
-				<ActivityIndicator className="accent-primary" />
+				<ActivityIndicator colorClassName="accent-primary" />
 			)}
 		</View>
 	);
