@@ -17,13 +17,13 @@ interface Props {
 const { t, locale } = Astro.props;
 const year = new Date().getFullYear();
 const [latestRelease] = await getChangelog(locale);
-const links: { href: string; label: string; ariaLabel?: string }[] = [
+const linkClass = "underline-offset-4 hover:text-foreground hover:underline";
+const links = [
 	...(latestRelease
 		? [
 				{
 					href: getRelativeLocaleUrl(locale, changelogPaths[locale]),
-					label: `v${latestRelease.data.version}`,
-					ariaLabel: `${t.changelog.title} v${latestRelease.data.version}`,
+					label: `${t.footer.whatsNew} (v${latestRelease.data.version})`,
 				},
 			]
 		: []),
@@ -32,36 +32,36 @@ const links: { href: string; label: string; ariaLabel?: string }[] = [
 		label: t.footer.privacy,
 	},
 	{ href: "mailto:contact@pierreprezelin.com", label: t.footer.contact },
-	{ href: `${GITHUB_URL}/blob/main/LICENSE`, label: t.footer.license },
-	{ href: "https://www.transhumans.xyz", label: t.footer.illustrations },
 ];
 ---
 
 <footer class="border-t">
-	<div
-		class="flex flex-col items-center gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-center"
-	>
-		<p>© {year} Pierre Prézelin</p>
-		<span aria-hidden="true" class="hidden sm:inline">·</span>
-		<ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:gap-x-3">
+	<div class="flex flex-col items-center gap-4 px-4 py-8 text-center">
+		<ul
+			class="flex flex-col items-center gap-2 text-sm text-muted-foreground sm:flex-row sm:gap-6"
+		>
 			{
-				links.map(({ href, label, ariaLabel }, index) => (
-					<li class="flex items-center gap-3">
-						{index > 0 && (
-							<span aria-hidden="true" class="hidden sm:inline">
-								·
-							</span>
-						)}
-						<a
-							href={href}
-							aria-label={ariaLabel}
-							class="underline-offset-4 hover:text-foreground hover:underline"
-						>
+				links.map(({ href, label }) => (
+					<li>
+						<a href={href} class={linkClass}>
 							{label}
 						</a>
 					</li>
 				))
 			}
 		</ul>
+		<p
+			class="flex flex-col items-center gap-1 text-xs text-muted-foreground sm:flex-row sm:gap-2"
+		>
+			<span>© {year} Pierre Prézelin</span>
+			<span aria-hidden="true" class="hidden sm:inline">·</span>
+			<a href={`${GITHUB_URL}/blob/main/LICENSE`} class={linkClass}>
+				{t.footer.license}
+			</a>
+			<span aria-hidden="true" class="hidden sm:inline">·</span>
+			<a href="https://www.transhumans.xyz" class={linkClass}>
+				{t.footer.illustrations}
+			</a>
+		</p>
 	</div>
 </footer>
