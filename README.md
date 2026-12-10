@@ -29,6 +29,7 @@ Zamana started as an app for my own plants, but it's meant to be useful to every
 - 📷 Identify a plant from a photo with your own free Pl@ntNet key (opt-in)
 - ❓ Help articles about how to take care of your plants
 - 🎓 A pro-tip or fun fact about flora every day
+- 💾 Back up your garden to a file and restore it, whether on iPhone or Android
 - 📍 No account: your plants and photos stay on your phone
 - 💎 No subscription, no paid tier, no ads
 - 🌍 Translated into English and French
