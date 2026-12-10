@@ -25,26 +25,46 @@ export default function AboutScreen() {
 			contentContainerStyle={{ paddingBottom: bottom + 16 }}
 		>
 			<View className="gap-3">
-				<Text className="font-recoleta text-card-title text-foreground">
+				<Text
+					accessibilityRole="header"
+					className="font-recoleta text-card-title text-foreground"
+				>
 					{t("about.story.title")}
 				</Text>
 				<Text className="text-muted">{t("about.story.tree")}</Text>
 				<Text className="text-muted">{t("about.story.tribute")}</Text>
 			</View>
 			<View className="gap-3">
-				<Text className="font-recoleta text-card-title text-foreground">
+				<Text
+					accessibilityRole="header"
+					className="font-recoleta text-card-title text-foreground"
+				>
 					{t("about.openSource.title")}
 				</Text>
 				<Text className="text-muted">{t("about.openSource.license")}</Text>
+				<SettingsRow
+					icon="logo-github"
+					title={t("about.openSource.repository")}
+					url={REPOSITORY_URL}
+				/>
+			</View>
+			<View className="gap-3">
+				<Text
+					accessibilityRole="header"
+					className="font-recoleta text-card-title text-foreground"
+				>
+					{t("about.links.title")}
+				</Text>
 				<View>
-					<SettingsRow
-						icon="logo-github"
-						title={t("about.openSource.repository")}
-						url={REPOSITORY_URL}
-					/>
 					<Link href="/settings/changelog" asChild>
 						<SettingsRow icon="rocket-outline" title={t("screens.changelog")} />
 					</Link>
+					<SettingsRow
+						icon="star-outline"
+						title={t("about.links.rate")}
+						url={STORE_URL}
+						navigates={false}
+					/>
 					<SettingsRow
 						icon="globe-outline"
 						title={t("about.links.site")}
@@ -54,12 +74,6 @@ export default function AboutScreen() {
 						icon="shield-checkmark-outline"
 						title={t("about.links.privacy")}
 						url={privacyUrl}
-					/>
-					<SettingsRow
-						icon="star-outline"
-						title={t("about.links.rate")}
-						url={STORE_URL}
-						navigates={false}
 					/>
 				</View>
 			</View>
