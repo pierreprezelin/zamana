@@ -43,6 +43,7 @@ export function DeletePlantSheet({
 			title={t("plant.delete.title", { name })}
 			description={t("plant.delete.description")}
 			confirmLabel={t("plant.delete.confirm")}
+			confirmVariant="danger"
 			onConfirm={remove}
 			onCancel={onCancel}
 		/>

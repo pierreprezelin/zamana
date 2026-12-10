@@ -68,11 +68,12 @@ const sizes = {
 	small: { className: "min-h-9", hitSlop: { top: 4, bottom: 4 } },
 };
 
-interface ButtonProps extends PressableProps {
+export interface ButtonProps extends PressableProps {
 	title: string;
 	variant?: keyof typeof variants;
 	size?: keyof typeof sizes;
 	textClassName?: string;
+	indicatorClassName?: string;
 	icon?: IoniconsIconName;
 	loading?: boolean;
 }
@@ -83,6 +84,7 @@ export default function Button({
 	size = "default",
 	className,
 	textClassName,
+	indicatorClassName,
 	icon,
 	loading = false,
 	disabled,
@@ -108,7 +110,12 @@ export default function Button({
 			{...props}
 		>
 			{loading ? (
-				<ActivityIndicator colorClassName={styles.indicatorClassName} />
+				<ActivityIndicator
+					colorClassName={twMerge(
+						styles.indicatorClassName,
+						indicatorClassName,
+					)}
+				/>
 			) : (
 				<>
 					{icon && (

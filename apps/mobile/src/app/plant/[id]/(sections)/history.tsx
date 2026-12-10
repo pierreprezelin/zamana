@@ -148,6 +148,7 @@ export default function PlantHistoryScreen() {
 				})}
 				description={t("history.undoCareSheet.description")}
 				confirmLabel={t("history.undoCareSheet.confirm")}
+				confirmVariant="danger"
 				onConfirm={() => {
 					undoSheetRef.current?.dismiss();
 					if (undoneLog) undo(undoneLog);

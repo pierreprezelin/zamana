@@ -137,6 +137,7 @@ export function HistoryEntryForm({ plantId, entry }: HistoryEntryFormProps) {
 					title={t("history.deleteEntrySheet.title")}
 					description={t("history.deleteEntrySheet.description")}
 					confirmLabel={t("history.deleteEntrySheet.confirm")}
+					confirmVariant="danger"
 					onConfirm={() => {
 						deleteSheetRef.current?.dismiss();
 						remove();

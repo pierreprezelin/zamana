@@ -4,7 +4,7 @@ import {
 } from "@gorhom/bottom-sheet";
 import { type Ref, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
-import Button from "@/components/Button";
+import Button, { type ButtonProps } from "@/components/Button";
 import Text from "@/components/Text";
 import { t } from "@/utils/i18n";
 
@@ -13,6 +13,12 @@ type ConfirmSheetProps = {
 	title: string;
 	description: string;
 	confirmLabel: string;
+	confirmVariant?: "primary" | "danger";
+	// Colors the confirm button, such as the color of a care
+	confirmColors?: Pick<
+		ButtonProps,
+		"className" | "textClassName" | "indicatorClassName"
+	>;
 	// Closes the sheet and handles its own errors: the confirm button spins while it runs
 	onConfirm: () => void | Promise<void>;
 	onCancel?: () => void;
@@ -23,6 +29,8 @@ export function ConfirmSheet({
 	title,
 	description,
 	confirmLabel,
+	confirmVariant = "primary",
+	confirmColors,
 	onConfirm,
 	onCancel,
 }: ConfirmSheetProps) {
@@ -45,7 +53,8 @@ export function ConfirmSheet({
 			actions={
 				<>
 					<Button
-						variant="danger"
+						variant={confirmVariant}
+						{...confirmColors}
 						title={confirmLabel}
 						loading={confirming}
 						onPress={confirm}
