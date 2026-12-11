@@ -89,12 +89,11 @@
 	},
 	"download": {
 		"title": "Your garden is waiting!",
-		"description": "Zamana is coming soon to iOS and Android. 🌱"
+		"description": "🌱 Zamana is available on Android and iOS. 🌱"
 	},
 	"stores": {
 		"appStore": "App Store",
-		"googlePlay": "Google Play",
-		"comingSoon": "Coming soon"
+		"googlePlay": "Google Play"
 	},
 	"footer": {
 		"whatsNew": "What’s new",
