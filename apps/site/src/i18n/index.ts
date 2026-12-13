@@ -21,6 +21,16 @@ export const privacyPaths: LocalePaths = {
 	en: "privacy",
 };
 
+export const legalNoticePaths: LocalePaths = {
+	fr: "mentions-legales",
+	en: "legal-notice",
+};
+
+export const legalPagePaths = {
+	privacy: privacyPaths,
+	legalNotice: legalNoticePaths,
+};
+
 export const changelogPaths: LocalePaths = {
 	fr: "journal-des-modifications",
 	en: "changelog",

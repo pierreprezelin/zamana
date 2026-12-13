@@ -2,6 +2,7 @@
 
 layout: ../../layouts/LegalLayout.astro
 locale: en
+page: privacy
 title: Privacy policy
 description: What the Zamana app does with your data, what it sends and to whom.
 updatedAt: 2026-11-27

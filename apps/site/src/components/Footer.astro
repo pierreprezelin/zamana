@@ -6,6 +6,7 @@ import {
 	changelogPaths,
 	type Dictionary,
 	type Locale,
+	legalNoticePaths,
 	privacyPaths,
 } from "@/i18n";
 
@@ -30,6 +31,10 @@ const links = [
 	{
 		href: getRelativeLocaleUrl(locale, privacyPaths[locale]),
 		label: t.footer.privacy,
+	},
+	{
+		href: getRelativeLocaleUrl(locale, legalNoticePaths[locale]),
+		label: t.footer.legalNotice,
 	},
 	{ href: "mailto:contact@pierreprezelin.com", label: t.footer.contact },
 ];

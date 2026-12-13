@@ -1,19 +1,21 @@
 ---
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
-import { getDictionary, type Locale, privacyPaths } from "@/i18n";
+import { getDictionary, type Locale, legalPagePaths } from "@/i18n";
 import Layout from "@/layouts/Layout.astro";
 
 interface Props {
 	frontmatter: {
 		locale: Locale;
+		page: keyof typeof legalPagePaths;
 		title: string;
 		description: string;
 		updatedAt: string;
 	};
 }
 
-const { locale, title, description, updatedAt } = Astro.props.frontmatter;
+const { locale, page, title, description, updatedAt } = Astro.props.frontmatter;
+const paths = legalPagePaths[page];
 const t = getDictionary(locale);
 // "2026-11-22" is read as UTC midnight
 const updatedOn = new Date(updatedAt).toLocaleDateString(locale, {
@@ -26,7 +28,7 @@ const updatedOn = new Date(updatedAt).toLocaleDateString(locale, {
 	locale={locale}
 	title={`${title} · Zamana`}
 	description={description}
-	paths={privacyPaths}
+	paths={paths}
 >
 	<a
 		href="#main"
@@ -34,7 +36,7 @@ const updatedOn = new Date(updatedAt).toLocaleDateString(locale, {
 	>
 		{t.skipToContent}
 	</a>
-	<Header t={t} locale={locale} paths={privacyPaths} />
+	<Header t={t} locale={locale} paths={paths} />
 	<main id="main" class="mx-auto max-w-3xl px-4 pt-32 pb-24">
 		<h1
 			class="font-heading text-4xl leading-tight font-semibold text-balance sm:text-5xl"
