@@ -393,11 +393,11 @@
 			},
 			"watering": {
 				"label": "Arrosage",
-				"levels": ["2-3 jours", "1-2 sem.", "4-6 sem."],
+				"levels": ["4-6 sem.", "1-2 sem.", "2-3 jours"],
 				"details": [
-					"Tous les 2-3 jours",
+					"Toutes les 4 à 6 semaines",
 					"Toutes les 1-2 semaines",
-					"Toutes les 4 à 6 semaines"
+					"Tous les 2-3 jours"
 				]
 			},
 			"temperature": {

@@ -74,7 +74,7 @@ const curated = (
 });
 
 // The most popular first. Needs are [light, watering, temperature, humidity], on the form levels:
-// watering 1 is every 2-3 days, 3 every 4-6 weeks
+// watering 1 is every 4-6 weeks, 3 every 2-3 days
 export const CURATED_PLANTS: CuratedPlant[] = [
 	curated(
 		122521,
@@ -95,7 +95,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Zamioculcas zamiifolia",
 		{ fr: "Zamioculcas", en: "ZZ plant" },
 		"foliage",
-		[1, 3, 2, 1],
+		[1, 1, 2, 1],
 		{ aliases: { fr: ["plante ZZ"], en: ["zanzibar gem"] }, toxic: true },
 	),
 	curated(
@@ -125,7 +125,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Sansevieria trifasciata",
 		{ fr: "Langue de belle-mère", en: "Snake plant" },
 		"succulent",
-		[1, 3, 2, 1],
+		[1, 1, 2, 1],
 		{
 			aliases: { fr: ["sansevière"], en: ["mother-in-law's tongue"] },
 			toxic: true,
@@ -166,7 +166,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Aloe vera",
 		{ fr: "Aloe vera", en: "Aloe vera" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ aliases: { fr: ["aloès"], en: [] }, toxic: true },
 	),
 	curated(
@@ -263,7 +263,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Fittonia albivenis",
 		{ fr: "Fittonia", en: "Nerve plant" },
 		"foliage",
-		[2, 1, 2, 3],
+		[2, 3, 2, 3],
 		{ aliases: { fr: [], en: ["mosaic plant"] } },
 	),
 	curated(
@@ -294,7 +294,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Nephrolepis exaltata",
 		{ fr: "Fougère de Boston", en: "Boston fern" },
 		"fern",
-		[2, 1, 2, 3],
+		[2, 3, 2, 3],
 		{ aliases: { fr: [], en: ["sword fern"] } },
 	),
 	curated(
@@ -330,7 +330,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Beaucarnea recurvata",
 		{ fr: "Pied d'éléphant", en: "Ponytail palm" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ aliases: { fr: ["nolina"], en: ["elephant's foot", "nolina"] } },
 	),
 	curated(
@@ -338,7 +338,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Echeveria elegans",
 		{ fr: "Echeveria", en: "Mexican snowball" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{
 			floweringSeasons: ["spring", "summer"],
 		},
@@ -348,7 +348,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Crassula ovata",
 		{ fr: "Arbre de jade", en: "Jade plant" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ aliases: { fr: ["arbre à argent"], en: [] }, toxic: true },
 	),
 	curated(
@@ -356,7 +356,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Sedum morganianum",
 		{ fr: "Queue d'âne", en: "Burro's tail" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ aliases: { fr: ["orpin"], en: ["donkey's tail"] } },
 	),
 	curated(
@@ -364,7 +364,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Kalanchoe blossfeldiana",
 		{ fr: "Kalanchoé", en: "Flaming Katy" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{
 			toxic: true,
 			floweringSeasons: ["winter", "spring"],
@@ -375,14 +375,14 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Opuntia microdasys",
 		{ fr: "Oreilles de lapin", en: "Bunny ears cactus" },
 		"cactus",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 	),
 	curated(
 		273594,
 		"Mammillaria elongata",
 		{ fr: "Mammillaria", en: "Ladyfinger cactus" },
 		"cactus",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ floweringSeasons: ["spring"] },
 	),
 	curated(
@@ -390,7 +390,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Kroenleinia grusonii",
 		{ fr: "Coussin de belle-mère", en: "Golden barrel cactus" },
 		"cactus",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ aliases: { fr: ["echinocactus"], en: ["echinocactus"] } },
 	),
 	curated(
@@ -409,7 +409,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Euphorbia trigona",
 		{ fr: "Cactus cathédrale", en: "African milk tree" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ aliases: { fr: ["euphorbe"], en: ["cathedral cactus"] }, toxic: true },
 	),
 	curated(
@@ -417,14 +417,14 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Gasteria carinata",
 		{ fr: "Gasteria", en: "Gasteria" },
 		"succulent",
-		[2, 3, 2, 1],
+		[2, 1, 2, 1],
 	),
 	curated(
 		186097,
 		"Lithops",
 		{ fr: "Plante caillou", en: "Living stones" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{
 			aliases: { fr: ["pierre vivante"], en: [] },
 			floweringSeasons: ["autumn"],
@@ -487,7 +487,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Hibiscus rosa-sinensis",
 		{ fr: "Hibiscus", en: "Hibiscus" },
 		"shrub",
-		[3, 1, 2, 2],
+		[3, 3, 2, 2],
 		{
 			aliases: { fr: ["rose de Chine"], en: ["chinese hibiscus"] },
 			floweringSeasons: ["spring", "summer"],
@@ -551,7 +551,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Dionaea muscipula",
 		{ fr: "Dionée", en: "Venus flytrap" },
 		"carnivorous",
-		[3, 1, 2, 3],
+		[3, 3, 2, 3],
 		{
 			aliases: { fr: ["attrape-mouche"], en: [] },
 			floweringSeasons: ["spring"],
@@ -562,7 +562,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Ocimum basilicum",
 		{ fr: "Basilic", en: "Basil" },
 		"herb",
-		[3, 1, 3, 2],
+		[3, 3, 3, 2],
 		{
 			floweringSeasons: ["summer"],
 			floweringType: "monocarpic",
@@ -574,7 +574,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Mentha spicata",
 		{ fr: "Menthe verte", en: "Spearmint" },
 		"herb",
-		[2, 1, 2, 2],
+		[2, 3, 2, 2],
 		{
 			toxic: true,
 			outdoor: true,
@@ -695,7 +695,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Yucca gigantea",
 		{ fr: "Yucca", en: "Spineless yucca" },
 		"foliage",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ aliases: { fr: ["yucca éléphant"], en: [] }, toxic: true },
 	),
 	curated(
@@ -731,7 +731,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Sansevieria cylindrica",
 		{ fr: "Sansevieria cylindrica", en: "Cylindrical snake plant" },
 		"succulent",
-		[1, 3, 2, 1],
+		[1, 1, 2, 1],
 		{
 			aliases: { fr: ["sansevière cylindrique"], en: ["african spear"] },
 			toxic: true,
@@ -821,7 +821,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Hypoestes phyllostachya",
 		{ fr: "Plante à pois", en: "Polka dot plant" },
 		"foliage",
-		[2, 1, 2, 2],
+		[2, 3, 2, 2],
 	),
 	curated(
 		127387,
@@ -860,7 +860,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Ficus pumila",
 		{ fr: "Ficus pumila", en: "Creeping fig" },
 		"climber",
-		[2, 1, 2, 3],
+		[2, 3, 2, 3],
 		{ aliases: { fr: ["figuier rampant"], en: [] }, toxic: true },
 	),
 	curated(
@@ -922,7 +922,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Adiantum raddianum",
 		{ fr: "Capillaire", en: "Maidenhair fern" },
 		"fern",
-		[2, 1, 2, 3],
+		[2, 3, 2, 3],
 		{ aliases: { fr: ["cheveux de Vénus"], en: [] } },
 	),
 	curated(
@@ -930,14 +930,14 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Haworthiopsis attenuata",
 		{ fr: "Haworthia zèbre", en: "Zebra haworthia" },
 		"succulent",
-		[2, 3, 2, 1],
+		[2, 1, 2, 1],
 	),
 	curated(
 		335091,
 		"Kalanchoe tomentosa",
 		{ fr: "Plante panda", en: "Panda plant" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ toxic: true },
 	),
 	curated(
@@ -945,7 +945,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Portulacaria afra",
 		{ fr: "Portulacaria", en: "Elephant bush" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ aliases: { fr: ["pourpier en arbre", "jade nain"], en: ["dwarf jade"] } },
 	),
 	curated(
@@ -953,7 +953,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Euphorbia milii",
 		{ fr: "Épine du Christ", en: "Crown of thorns" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{
 			aliases: { fr: ["euphorbe de Madagascar"], en: ["christ plant"] },
 			toxic: true,
@@ -965,7 +965,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Graptopetalum paraguayense",
 		{ fr: "Graptopetalum", en: "Ghost plant" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ aliases: { fr: ["plante fantôme"], en: [] } },
 	),
 	curated(
@@ -973,7 +973,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Kalanchoe daigremontiana",
 		{ fr: "Mère de milliers", en: "Mother of thousands" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ toxic: true },
 	),
 	curated(
@@ -981,7 +981,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Euphorbia tirucalli",
 		{ fr: "Arbre à crayons", en: "Pencil cactus" },
 		"succulent",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{
 			aliases: { fr: ["euphorbe crayon"], en: ["firestick plant"] },
 			toxic: true,
@@ -992,7 +992,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Cereus repandus",
 		{ fr: "Cierge du Pérou", en: "Peruvian apple cactus" },
 		"cactus",
-		[3, 3, 2, 1],
+		[3, 1, 2, 1],
 		{ aliases: { fr: ["cereus peruvianus"], en: ["cereus peruvianus"] } },
 	),
 	curated(
@@ -1000,7 +1000,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Gymnocalycium mihanovichii",
 		{ fr: "Cactus greffé", en: "Moon cactus" },
 		"cactus",
-		[2, 3, 2, 1],
+		[2, 1, 2, 1],
 	),
 	curated(
 		119900,
@@ -1112,7 +1112,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Rhododendron simsii",
 		{ fr: "Azalée", en: "Azalea" },
 		"shrub",
-		[2, 1, 1, 2],
+		[2, 3, 1, 2],
 		{
 			aliases: { fr: ["azalée des Indes"], en: [] },
 			toxic: true,
@@ -1132,7 +1132,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Petroselinum crispum",
 		{ fr: "Persil", en: "Parsley" },
 		"herb",
-		[2, 1, 2, 2],
+		[2, 3, 2, 2],
 		{
 			toxic: true,
 			floweringSeasons: ["summer"],
@@ -1145,7 +1145,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Allium schoenoprasum",
 		{ fr: "Ciboulette", en: "Chives" },
 		"herb",
-		[3, 1, 2, 2],
+		[3, 3, 2, 2],
 		{ toxic: true, outdoor: true, floweringSeasons: ["spring", "summer"] },
 	),
 	curated(
@@ -1181,7 +1181,7 @@ export const CURATED_PLANTS: CuratedPlant[] = [
 		"Drosera capensis",
 		{ fr: "Droséra du Cap", en: "Cape sundew" },
 		"carnivorous",
-		[3, 1, 2, 3],
+		[3, 3, 2, 3],
 		{ floweringSeasons: ["summer"] },
 	),
 	curated(
@@ -1722,7 +1722,7 @@ const matchesCategory: Record<Category, (plant: CuratedPlant) => boolean> = {
 	popular: () => true,
 	nonToxic: (plant) => !plant.toxic,
 	lowLight: (plant) => plant.light === 1,
-	lowWatering: (plant) => plant.watering === 3,
+	lowWatering: (plant) => plant.watering === 1,
 	flowering: (plant) => plant.floweringSeasons.length > 0,
 	succulents: (plant) => plant.type === "succulent" || plant.type === "cactus",
 };
