@@ -393,8 +393,12 @@
 			},
 			"watering": {
 				"label": "Watering",
-				"levels": ["2-3 days", "1-2 wks", "4-6 wks"],
-				"details": ["Every 2-3 days", "Every 1-2 weeks", "Every 4 to 6 weeks"]
+				"levels": ["2-3 wks", "1-2 wks", "3-5 days"],
+				"details": [
+					"Every 2 to 3 weeks",
+					"Every 1-2 weeks",
+					"Every 3 to 5 days"
+				]
 			},
 			"temperature": {
 				"label": "Temperature",

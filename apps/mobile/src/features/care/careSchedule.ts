@@ -11,9 +11,9 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 // Growing season low bound, rest season high bound, by watering level
 const WATERING_DAYS: Record<number, [growing: number, resting: number]> = {
-	1: [2, 3],
+	1: [14, 21],
 	2: [7, 14],
-	3: [30, 45],
+	3: [3, 5],
 };
 
 // An unknown level, from a newer version or a broken row, waters like a normal plant

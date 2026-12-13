@@ -33,7 +33,7 @@ describe("plant options", () => {
 });
 
 describe("needValue", () => {
-	const plant = { light: 2, watering: 1, temperature: 2, humidity: 2 };
+	const plant = { light: 2, watering: 3, temperature: 2, humidity: 2 };
 	const need = (key: string) =>
 		needs.find((need) => need.key === key) as (typeof needs)[number];
 	const watering = need("watering");
@@ -41,7 +41,7 @@ describe("needValue", () => {
 
 	it("details the watering frequency", () => {
 		expect(needValue(watering, { ...plant, outdoor: false })).toBe(
-			"Tous les 2-3 jours",
+			"Tous les 3 à 5 jours",
 		);
 	});
 
