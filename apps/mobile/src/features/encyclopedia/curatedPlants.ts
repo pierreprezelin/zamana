@@ -74,7 +74,7 @@ const curated = (
 });
 
 // The most popular first. Needs are [light, watering, temperature, humidity], on the form levels:
-// watering 1 is every 4-6 weeks, 3 every 2-3 days
+// watering 1 is every 2-3 weeks, 3 every 3-5 days
 export const CURATED_PLANTS: CuratedPlant[] = [
 	curated(
 		122521,

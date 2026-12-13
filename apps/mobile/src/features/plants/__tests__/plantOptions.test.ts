@@ -41,7 +41,7 @@ describe("needValue", () => {
 
 	it("details the watering frequency", () => {
 		expect(needValue(watering, { ...plant, outdoor: false })).toBe(
-			"Tous les 2-3 jours",
+			"Tous les 3 à 5 jours",
 		);
 	});
 

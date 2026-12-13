@@ -34,9 +34,9 @@ const context = (overrides = {}) => ({
 
 describe("wateringIntervalDays", () => {
 	it.each([
-		[1, 30, 45],
+		[1, 14, 21],
 		[2, 7, 14],
-		[3, 2, 3],
+		[3, 3, 5],
 	])(
 		"level %i waters every %i days when growing, %i when resting",
 		(level, growing, resting) => {
@@ -89,7 +89,7 @@ describe("nextDueDate", () => {
 	it("counts from the start of tracking when never done", () => {
 		const newPlant = watering({ lastDoneAt: null, startedAt: "2026-06-10" });
 		expect(nextDueDate(newPlant, context({ wateringLevel: 3 }))).toBe(
-			"2026-06-12",
+			"2026-06-13",
 		);
 	});
 
@@ -116,7 +116,7 @@ describe("nextDueDate", () => {
 	it("keeps the first watering one interval away, even a long one", () => {
 		const newPlant = watering({ lastDoneAt: null, startedAt: "2026-11-18" });
 		expect(nextDueDate(newPlant, context({ wateringLevel: 1 }))).toBe(
-			"2027-01-02",
+			"2026-12-09",
 		);
 	});
 
@@ -307,7 +307,7 @@ describe("calendar edge cases", () => {
 
 describe("snoozeUntil", () => {
 	it.each([
-		[1, "2026-06-18"],
+		[1, "2026-06-14"],
 		[2, "2026-06-12"],
 		[3, "2026-06-11"],
 	])("asks again after a quarter of watering level %i", (level, date) => {
