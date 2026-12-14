@@ -1,6 +1,8 @@
 import i18next from "i18next";
+import type { AppStateStatus } from "react-native";
 import {
 	compareISO,
+	dateFormatter,
 	formatDate,
 	formatDateTime,
 	formatHour,
@@ -14,6 +16,38 @@ afterEach(() => i18next.changeLanguage("fr"));
 const inEnglish = () => i18next.changeLanguage("en");
 
 describe("dates", () => {
+	it("builds new date formatters back in the app, the time zone may have changed", () => {
+		let freshFormatter!: typeof dateFormatter;
+		let foreground: ((status: AppStateStatus) => void) | undefined;
+		// The module listens once loaded, so a fresh copy shows its listener
+		jest.isolateModules(() => {
+			const { AppState } =
+				require("react-native") as typeof import("react-native");
+			const listen = jest.spyOn(AppState, "addEventListener");
+			freshFormatter = require("@/utils/dates").dateFormatter;
+			foreground = listen.mock.calls.at(-1)?.[1];
+		});
+		const before = freshFormatter({ month: "long" });
+
+		foreground?.("active");
+
+		expect(freshFormatter({ month: "long" })).not.toBe(before);
+	});
+
+	it("builds a date formatter once per locale and options", async () => {
+		const french = dateFormatter({ month: "long" });
+
+		expect(dateFormatter({ month: "long" })).toBe(french);
+		expect(dateFormatter({ month: "short" })).not.toBe(french);
+
+		await inEnglish();
+
+		expect(dateFormatter({ month: "long" })).not.toBe(french);
+		expect(dateFormatter({ month: "long" }).format(new Date(2026, 9, 1))).toBe(
+			"October",
+		);
+	});
+
 	it("formats a local date", () => {
 		expect(toISODate(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
 	});

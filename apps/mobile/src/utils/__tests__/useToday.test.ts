@@ -11,7 +11,7 @@ describe("useToday", () => {
 		jest.useFakeTimers({ now: new Date(2026, 11, 7, 23, 0) });
 		const listen = jest.spyOn(AppState, "addEventListener");
 		const { result } = await renderHook(() => useToday());
-		const onChange = listen.mock.calls[0]?.[1] as (
+		const onChange = listen.mock.calls.at(-1)?.[1] as (
 			status: AppStateStatus,
 		) => void;
 

@@ -1,3 +1,4 @@
+import { AppState } from "react-native";
 import { locale, t } from "@/utils/i18n";
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -15,12 +16,27 @@ export const parseISODate = (isoDate: string) => {
 	return new Date(year, month - 1, day);
 };
 
+const formatters = new Map<string, Intl.DateTimeFormat>();
+// A formatter keeps the time zone it was built in, and the user may have traveled meanwhile
+AppState.addEventListener("change", (status) => {
+	if (status === "active") formatters.clear();
+});
+
+// Building a formatter is costly, and lists format a date on each row
+export const dateFormatter = (options: Intl.DateTimeFormatOptions) => {
+	const key = `${locale()}|${JSON.stringify(options)}`;
+	let formatter = formatters.get(key);
+	if (!formatter) {
+		formatter = new Intl.DateTimeFormat(locale(), options);
+		formatters.set(key, formatter);
+	}
+	return formatter;
+};
+
 export const formatDate = (isoDate: string) =>
-	parseISODate(isoDate).toLocaleDateString(locale(), {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-	});
+	dateFormatter({ day: "numeric", month: "long", year: "numeric" }).format(
+		parseISODate(isoDate),
+	);
 
 const atTime = (hours: number, minutes = 0) =>
 	new Date(2000, 0, 1, hours, minutes);
@@ -29,15 +45,14 @@ const atTime = (hours: number, minutes = 0) =>
 export const formatTime = (hours: number, minutes: number) =>
 	locale() === "fr"
 		? `${hours} h ${pad(minutes)}`
-		: atTime(hours, minutes).toLocaleTimeString(locale(), {
-				hour: "numeric",
-				minute: "2-digit",
-			});
+		: dateFormatter({ hour: "numeric", minute: "2-digit" }).format(
+				atTime(hours, minutes),
+			);
 
 export const formatHour = (hours: number) =>
 	locale() === "fr"
 		? `${hours} h`
-		: atTime(hours).toLocaleTimeString(locale(), { hour: "numeric" });
+		: dateFormatter({ hour: "numeric" }).format(atTime(hours));
 
 export const formatDateTime = (timestamp: string) => {
 	const date = new Date(timestamp);

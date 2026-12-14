@@ -2,8 +2,13 @@ import { careStatus } from "@/features/care/careSchedule";
 import type { Care, CareLog, CareType } from "@/features/care/careTypes";
 import { formatAge } from "@/features/plants/age";
 import { needs } from "@/features/plants/plantOptions";
-import { formatTime, parseISODate, toISODate } from "@/utils/dates";
-import { locale, lowerFirst, pluralForm, t } from "@/utils/i18n";
+import {
+	dateFormatter,
+	formatTime,
+	parseISODate,
+	toISODate,
+} from "@/utils/dates";
+import { lowerFirst, pluralForm, t } from "@/utils/i18n";
 
 // Beyond a month, a due date reads better as a month
 const DAYS_SHOWN = 30;
@@ -14,7 +19,7 @@ export const careActionLabel = ({ type, outcome }: CareLog) =>
 	t(`care.types.${type}.${outcome}`);
 
 const monthName = (month: number) =>
-	new Date(2000, month - 1, 1).toLocaleDateString(locale(), { month: "long" });
+	dateFormatter({ month: "long" }).format(new Date(2000, month - 1, 1));
 
 const wateringDetails = needs.find((need) => need.key === "watering")?.details;
 
@@ -46,10 +51,9 @@ export const dueLabel = (dueDate: string, today: string) => {
 	if (status.days <= DAYS_SHOWN) {
 		return t("care.due.inDays", { amount: status.days });
 	}
-	const month = parseISODate(dueDate).toLocaleDateString(locale(), {
-		month: "long",
-		year: "numeric",
-	});
+	const month = dateFormatter({ month: "long", year: "numeric" }).format(
+		parseISODate(dueDate),
+	);
 	return t("care.due.inMonth", { month });
 };
 
