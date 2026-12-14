@@ -13,6 +13,7 @@ const SITE_URL = "https://zamana.garden";
 export default function AboutScreen() {
 	const { bottom } = useSafeAreaInsets();
 	const privacyUrl = `${SITE_URL}${locale() === "fr" ? "/confidentialite/" : "/en/privacy/"}`;
+	const legalNoticeUrl = `${SITE_URL}${locale() === "fr" ? "/mentions-legales/" : "/en/legal-notice/"}`;
 
 	return (
 		<LargeTitleScrollView
@@ -70,6 +71,11 @@ export default function AboutScreen() {
 						icon="shield-checkmark-outline"
 						title={t("about.links.privacy")}
 						url={privacyUrl}
+					/>
+					<SettingsRow
+						icon="document-text-outline"
+						title={t("about.links.legalNotice")}
+						url={legalNoticeUrl}
 					/>
 				</View>
 			</View>

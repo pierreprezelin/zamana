@@ -173,9 +173,14 @@ export default function EncyclopediaResultScreen() {
 						]}
 					/>
 				)}
-				<Text className="text-center text-xs text-muted">
-					{t("encyclopedia.source")}
-				</Text>
+				<View>
+					<Text className="text-center text-xs text-muted">
+						{t("encyclopedia.source")}
+					</Text>
+					<Text className="text-center text-xs text-muted">
+						{t("encyclopedia.disclaimer")}
+					</Text>
+				</View>
 			</Animated.ScrollView>
 			<ScreenFadingTitle
 				title={taxon.name}

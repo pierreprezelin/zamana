@@ -58,8 +58,10 @@
 		"addToGarden": "Ajouter à mon jardin",
 		"family": "Famille {{name}}",
 		"noFreePhoto": "Pas de photo libre de droits pour cette plante : la photo ne sera pas préremplie.",
-		"limitedInfo": "Les informations disponibles pour cette plante sont limitées : vérifiez le type, les besoins et le cycle de vie.",
-		"source": "Données botaniques : iNaturalist"
+		"limitedInfo": "Les informations disponibles pour cette plante sont limitées : vérifiez le type, les besoins, le cycle de vie et la toxicité.",
+		"source": "Données botaniques : iNaturalist",
+		"disclaimer": "Informations données à titre indicatif : elles ne remplacent pas l’avis d’un professionnel.",
+		"nonToxicNote": "Toxicité indicative : en cas de doute ou d’ingestion, contactez un vétérinaire ou un centre antipoison."
 	},
 	"identification": {
 		"credit": "Identifié par Pl@ntNet",
@@ -945,6 +947,7 @@
 			"title": "Liens utiles",
 			"site": "Site de Zamana",
 			"privacy": "Politique de confidentialité",
+			"legalNotice": "Mentions légales",
 			"rate": "Noter l’application"
 		}
 	},

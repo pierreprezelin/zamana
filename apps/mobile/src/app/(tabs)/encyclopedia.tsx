@@ -19,6 +19,7 @@ import SearchField, {
 import StatusCard from "@/components/StatusCard";
 import { TAB_SCREEN_LIST_CLASS_NAME, TabScreen } from "@/components/TabScreen";
 import Text from "@/components/Text";
+import { LimitedInfoNote } from "@/features/encyclopedia/components/LimitedInfoNote";
 import { LoadState } from "@/features/encyclopedia/components/LoadState";
 import { TaxonCard } from "@/features/encyclopedia/components/TaxonCard";
 import { TaxonListSkeleton } from "@/features/encyclopedia/components/TaxonCardSkeleton";
@@ -267,6 +268,10 @@ function Encyclopedia() {
 								>
 									{t("encyclopedia.results")}
 								</Text>
+							</View>
+						) : category === "nonToxic" ? (
+							<View className="pb-2">
+								<LimitedInfoNote message={t("encyclopedia.nonToxicNote")} />
 							</View>
 						) : undefined
 					}

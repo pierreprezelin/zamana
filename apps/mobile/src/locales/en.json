@@ -58,8 +58,10 @@
 		"addToGarden": "Add to my garden",
 		"family": "{{name}} family",
 		"noFreePhoto": "No freely licensed photo for this plant: the photo won’t be prefilled.",
-		"limitedInfo": "Limited information is available for this plant: check its type, needs and life cycle.",
-		"source": "Botanical data: iNaturalist"
+		"limitedInfo": "Limited information is available for this plant: check its type, needs, life cycle and toxicity.",
+		"source": "Botanical data: iNaturalist",
+		"disclaimer": "This information is for guidance only and doesn’t replace professional advice.",
+		"nonToxicNote": "Toxicity is for guidance only: if in doubt or if eaten, contact a vet or a poison control center."
 	},
 	"identification": {
 		"credit": "Identified by Pl@ntNet",
@@ -942,6 +944,7 @@
 			"title": "Useful links",
 			"site": "Zamana website",
 			"privacy": "Privacy policy",
+			"legalNotice": "Legal notice",
 			"rate": "Rate the app"
 		}
 	},
