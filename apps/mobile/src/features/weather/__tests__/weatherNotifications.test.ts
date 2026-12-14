@@ -1,7 +1,5 @@
 import type { Plant } from "@/features/plants/plantSchema";
-import { weatherAlert } from "@/features/weather/weatherLabels";
 import { weatherNotifications } from "@/features/weather/weatherNotifications";
-import { weatherRisks } from "@/features/weather/weatherRisks";
 import type { Forecast, ForecastHour } from "@/features/weather/weatherTypes";
 
 const basil = {
@@ -51,18 +49,14 @@ describe("weatherNotifications", () => {
 	it("warns at the alert time, for the 24 hours after it", () => {
 		const next = frosty("2026-11-22T05:00");
 
-		const notifications = run({ forecast: next });
-
-		const risks = weatherRisks({
-			hours: next.hours,
-			plants: [basil],
-			from: "2026-11-21T18:00",
-			to: "2026-11-22T18:00",
-		});
-		expect(notifications).toEqual([
+		expect(run({ forecast: next })).toEqual([
 			{
 				date: new Date(2026, 10, 21, 18),
-				...weatherAlert(risks, "2026-11-21"),
+				title: "❄️ Gel",
+				body: [
+					"❄️ -2 °C demain vers 5 h · Basilic. À rentrer à l'abri, ou à couvrir d'un voile d'hivernage.",
+					"Plante rentrée ? Décochez « Plante d'extérieur » dans sa fiche.",
+				].join("\n"),
 			},
 		]);
 	});

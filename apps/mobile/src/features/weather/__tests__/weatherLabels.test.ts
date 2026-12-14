@@ -48,8 +48,11 @@ describe("riskLine", () => {
 		await i18next.changeLanguage("en");
 
 		expect(
-			riskLine(risk({ kind: "heat", at: "2026-11-20T15:00" }), today),
-		).toMatch(/^Heat: -2 °C today around 3\sPM$/);
+			riskLine(
+				risk({ kind: "heat", value: 37.6, at: "2026-11-20T15:00" }),
+				today,
+			),
+		).toMatch(/^Heat: 38 °C today around 3\sPM$/);
 	});
 });
 

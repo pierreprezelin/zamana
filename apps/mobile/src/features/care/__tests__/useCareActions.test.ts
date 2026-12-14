@@ -24,16 +24,54 @@ jest.mock("@/features/care/useCarePreferencesStore", () => ({
 const { useCareActions } =
 	require("@/features/care/useCareActions") as typeof import("@/features/care/useCareActions");
 
-const care = {
+const care: Care = {
 	id: "care-1",
+	plantId: "plant-1",
 	type: "watering",
 	frequency: { amount: 1, unit: "week" },
 	period: null,
 	lastDoneAt: "2026-11-01",
+	startedAt: "2026-01-01",
+	snoozedUntil: null,
 	reminder: true,
-} as unknown as Care;
-const plant = { id: "plant-1", watering: 2 } as unknown as Plant;
-const log = { id: "log-1", type: "watering" } as unknown as CareLog;
+};
+const plant: Plant = {
+	id: "plant-1",
+	photo: null,
+	photoCredit: null,
+	nickname: null,
+	name: "Pilea",
+	type: null,
+	scientificName: null,
+	origin: null,
+	acquiredAt: null,
+	location: null,
+	bornAt: null,
+	light: 2,
+	watering: 2,
+	temperature: 2,
+	humidity: 2,
+	outdoor: false,
+	toxic: false,
+	floweringSeasons: [],
+	floweringType: null,
+	lifespan: null,
+	notes: null,
+	createdAt: "2026-01-01T08:00:00.000Z",
+	updatedAt: "2026-01-01T08:00:00.000Z",
+	archivedAt: null,
+	archiveReason: null,
+};
+const log: CareLog = {
+	id: "log-1",
+	plantId: "plant-1",
+	type: "watering",
+	outcome: "done",
+	date: "2026-06-10",
+	createdAt: "2026-06-10T08:00:00.000Z",
+	previousLastDoneAt: "2026-06-03",
+	previousSnoozedUntil: null,
+};
 
 beforeEach(() => {
 	jest.clearAllMocks();

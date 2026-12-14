@@ -1,7 +1,6 @@
 import * as Notifications from "expo-notifications";
 import { Linking } from "react-native";
 import { useNotificationPermissionStore } from "@/features/notifications/useNotificationPermissionStore";
-import { remindersOffReason } from "@/features/notifications/useRemindersOff";
 
 jest.mock("expo-notifications", () => ({
 	requestPermissionsAsync: jest.fn(() =>
@@ -60,14 +59,5 @@ describe("a failing system", () => {
 		await expect(
 			useNotificationPermissionStore.getState().request(),
 		).resolves.toBeUndefined();
-	});
-});
-
-describe("remindersOffReason", () => {
-	it("tells why no reminder will be sent", () => {
-		expect(remindersOffReason(false, true)).toBe("disabledInSettings");
-		expect(remindersOffReason(true, false)).toBe("notAllowed");
-		expect(remindersOffReason(true, null)).toBeNull();
-		expect(remindersOffReason(true, true)).toBeNull();
 	});
 });

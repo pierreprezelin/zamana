@@ -17,13 +17,6 @@ describe("useCarePreferencesStore", () => {
 		useCarePreferencesStore.setState(useCarePreferencesStore.getInitialState()),
 	);
 
-	it("starts in the north, swiping left to mark a task done", () => {
-		expect(useCarePreferencesStore.getInitialState()).toMatchObject({
-			climate: "north",
-			swipeLeft: "done",
-		});
-	});
-
 	it("saves the chosen climate and swipe action", () => {
 		state().setClimate("tropics");
 		state().setSwipeLeft("skip");

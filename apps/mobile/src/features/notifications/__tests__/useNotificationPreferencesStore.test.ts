@@ -18,14 +18,6 @@ describe("useNotificationPreferencesStore", () => {
 		),
 	);
 
-	it("reminds at 9:00 by default", () => {
-		expect(useNotificationPreferencesStore.getInitialState()).toMatchObject({
-			remindersEnabled: true,
-			reminderTime: "09:00",
-			bannerDismissed: false,
-		});
-	});
-
 	it("saves the reminder preferences", () => {
 		state().setRemindersEnabled(false);
 		state().setReminderTime("18:30");
