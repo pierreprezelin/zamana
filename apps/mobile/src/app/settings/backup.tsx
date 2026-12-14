@@ -1,5 +1,6 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { File } from "expo-file-system";
+import { router } from "expo-router";
 import { type ReactNode, useRef, useState } from "react";
 import { Platform, View } from "react-native";
 import Toast from "react-native-toast-message";
@@ -115,6 +116,7 @@ export default function BackupScreen() {
 		try {
 			await restoreBackup(picked.file, picked.backup);
 			forgetPicked();
+			router.dismissTo("/garden");
 			Toast.show({
 				type: "success",
 				text1: t("backup.import.done", {
