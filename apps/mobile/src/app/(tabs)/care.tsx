@@ -1,7 +1,7 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { Link } from "expo-router";
 import { type ReactNode, useMemo, useRef, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView, SectionList, View } from "react-native";
 import Button from "@/components/Button";
 import Chip from "@/components/Chip";
 import { ConfirmSheet } from "@/components/ConfirmSheet";
@@ -34,55 +34,46 @@ import { displayName } from "@/features/plants/plantLabels";
 import { usePlantStore } from "@/features/plants/usePlantStore";
 import { lowerFirst, t } from "@/utils/i18n";
 import { useTabBarOffset } from "@/utils/tabBarOffset";
+import { twMerge } from "@/utils/twMerge";
 import { useEdgeToEdge } from "@/utils/useEdgeToEdge";
 import { useToday } from "@/utils/useToday";
 
-type SectionProps = {
+type CareSection = {
+	key: string;
 	title: string;
-	entries: CareOverviewEntry[];
-	today: string;
-	remindersOff: boolean;
+	data: CareOverviewEntry[];
 	action?: ReactNode;
 	whenEmpty?: ReactNode;
 };
 
-function Section({
-	title,
-	entries,
-	today,
-	remindersOff,
-	action,
-	whenEmpty,
-}: SectionProps) {
-	if (!entries.length && !whenEmpty) return null;
+type SectionHeaderProps = { section: CareSection; isFirst: boolean };
+
+function SectionHeader({ section, isFirst }: SectionHeaderProps) {
 	return (
-		<View className="gap-3">
-			<View className="flex-row items-center justify-between gap-3">
-				<Text
-					accessibilityRole="header"
-					className="shrink font-recoleta text-card-title text-foreground"
-				>
-					{title}
-				</Text>
-				{action}
-			</View>
-			{entries.length ? (
-				<View className="gap-2 rounded-2xl border border-line bg-surface p-2">
-					{entries.map((entry) => (
-						<CarePlantRow
-							key={entry.care.id}
-							{...entry}
-							today={today}
-							remindersOff={remindersOff}
-						/>
-					))}
-				</View>
-			) : (
-				whenEmpty
+		<View
+			className={twMerge(
+				"flex-row items-center justify-between gap-3 pb-3",
+				!isFirst && "pt-6",
 			)}
+		>
+			<Text
+				accessibilityRole="header"
+				className="shrink font-recoleta text-card-title text-foreground"
+			>
+				{section.title}
+			</Text>
+			{section.action}
 		</View>
 	);
 }
+
+// Each row draws its slice of the section card, so the list virtualizes the rows
+const rowCardClassName = (index: number, count: number) =>
+	twMerge(
+		"border-x border-line bg-surface px-2 pb-2",
+		index === 0 && "rounded-t-2xl border-t pt-2",
+		index === count - 1 && "rounded-b-2xl border-b",
+	);
 
 type DoneAllButtonProps = { type: CareType; entries: CareOverviewEntry[] };
 
@@ -206,6 +197,30 @@ export default function CareScreen() {
 					counts.upcoming,
 				)
 			: t("careOverview.noCare.title");
+	const listSections: CareSection[] = sections
+		? [
+				{
+					key: "due",
+					title: t("care.todo"),
+					data: sections.due,
+					action: <DoneAllButton type={type} entries={sections.due} />,
+					whenEmpty: (
+						<UpToDateCard
+							type={type}
+							sections={sections}
+							today={today}
+							climate={climate}
+						/>
+					),
+				},
+				{
+					key: "handledToday",
+					title: t("careOverview.handledToday"),
+					data: sections.handledToday,
+				},
+				{ key: "upcoming", title: t("care.upcoming"), data: sections.upcoming },
+			].filter((section) => section.data.length || section.whenEmpty)
+		: [];
 
 	return (
 		<TabScreen title={t("careOverview.title")} subtitle={subtitle} showSettings>
@@ -251,46 +266,45 @@ export default function CareScreen() {
 							/>
 						))}
 					</ScrollView>
-					<ScrollView
+					<SectionList
 						// Scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
 						className={TAB_SCREEN_LIST_CLASS_NAME}
 						style={bleedStyle}
 						{...scrollIndicatorProps}
-						contentContainerClassName="gap-6 pt-4"
+						sections={listSections}
+						keyExtractor={(entry) => entry.care.id}
+						stickySectionHeadersEnabled={false}
+						contentContainerClassName="pt-4"
 						contentContainerStyle={[
 							gutterStyle,
 							{ paddingBottom: tabBarOffset + 16 },
 						]}
-					>
-						<RemindersOffBanner />
-						<Section
-							title={t("care.todo")}
-							entries={sections.due}
-							today={today}
-							remindersOff={remindersOff}
-							action={<DoneAllButton type={type} entries={sections.due} />}
-							whenEmpty={
-								<UpToDateCard
-									type={type}
-									sections={sections}
+						ListHeaderComponent={
+							remindersOff ? (
+								<View className="pb-6">
+									<RemindersOffBanner />
+								</View>
+							) : undefined
+						}
+						renderSectionHeader={({ section }) => (
+							<SectionHeader
+								section={section}
+								isFirst={section.key === listSections[0]?.key}
+							/>
+						)}
+						renderItem={({ item, index, section }) => (
+							<View className={rowCardClassName(index, section.data.length)}>
+								<CarePlantRow
+									{...item}
 									today={today}
-									climate={climate}
+									remindersOff={remindersOff}
 								/>
-							}
-						/>
-						<Section
-							title={t("careOverview.handledToday")}
-							entries={sections.handledToday}
-							today={today}
-							remindersOff={remindersOff}
-						/>
-						<Section
-							title={t("care.upcoming")}
-							entries={sections.upcoming}
-							today={today}
-							remindersOff={remindersOff}
-						/>
-					</ScrollView>
+							</View>
+						)}
+						renderSectionFooter={({ section }) =>
+							section.data.length ? null : section.whenEmpty
+						}
+					/>
 				</View>
 			)}
 		</TabScreen>
