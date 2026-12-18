@@ -23,6 +23,7 @@ import { t } from "@/utils/i18n";
 import { twMerge } from "@/utils/twMerge";
 import { useScreenGutter } from "@/utils/useEdgeToEdge";
 import { useScreenInsets } from "@/utils/useScreenInsets";
+import { useSheetBackHandler } from "@/utils/useSheetBackHandler";
 
 const MIN_BOTTOM_SPACING = 16;
 
@@ -53,6 +54,11 @@ const Backdrop = (props: ComponentProps<typeof BottomSheetBackdrop>) => {
 const LockedBackdrop = (props: BottomSheetBackdropProps) => (
 	<Backdrop {...props} pressBehavior="none" />
 );
+
+const BackHandling = ({ closable }: { closable: boolean }) => {
+	useSheetBackHandler(closable);
+	return null;
+};
 
 export default function BottomSheet({
 	ref,
@@ -136,6 +142,7 @@ export default function BottomSheet({
 				if (fromIndex === -1 && toIndex >= 0) Keyboard.dismiss();
 			}}
 		>
+			<BackHandling closable={closable} />
 			{/* Scrolls once the keyboard leaves too little room, so the actions stay reachable */}
 			<BottomSheetScrollView
 				// Without a home indicator, like on an iPhone SE, the last button keeps off the screen edge
