@@ -24,10 +24,14 @@
 		},
 		"ios": {
 			"bundleIdentifier": "com.pierreprezelin.zamana",
+			"useCocoaPods": false,
 			"icon": "./assets/expo.icon",
 			"infoPlist": {
 				"CFBundleAllowMixedLocalizations": true,
-				"ITSAppUsesNonExemptEncryption": false
+				"ITSAppUsesNonExemptEncryption": false,
+				"UIAppFonts": [
+					"RNVectorIconsIonicons_RNVectorIconsIonicons.bundle/fonts/Ionicons.ttf"
+				]
 			}
 		},
 		"locales": {
@@ -73,6 +77,7 @@
 					"locationAlwaysAndWhenInUsePermission": false,
 					"locationAlwaysPermission": false,
 					"locationFullAccuracyPermission": false,
+					"motionUsagePermission": false,
 					"isIosReducedAccuracyByDefault": true,
 					"isAndroidBackgroundLocationEnabled": false
 				}
@@ -98,8 +103,7 @@
 				}
 			],
 			"expo-sqlite",
-			"expo-status-bar",
-			"@react-native-vector-icons/ionicons"
+			"expo-status-bar"
 		],
 		"experiments": {
 			"typedRoutes": true,
