@@ -19,6 +19,7 @@ import { deleteFile } from "@/features/plants/plantPhoto";
 import { usePlantStore } from "@/features/plants/usePlantStore";
 import { pluralForm, t } from "@/utils/i18n";
 import { showErrorToast } from "@/utils/toast";
+import { useIsMounted } from "@/utils/useIsMounted";
 
 type Picked = { file: File; backup: ReadBackup };
 
@@ -63,6 +64,7 @@ export default function BackupScreen() {
 	const [picked, setPicked] = useState<Picked>();
 	const [exporting, setExporting] = useState(false);
 	const [importing, setImporting] = useState(false);
+	const mounted = useIsMounted();
 
 	const exportGarden = async () => {
 		setExporting(true);
@@ -116,7 +118,9 @@ export default function BackupScreen() {
 		try {
 			await restoreBackup(picked.file, picked.backup);
 			forgetPicked();
-			router.dismissTo("/garden");
+			if (mounted.current) {
+				router.dismissTo({ pathname: "/garden", params: { tab: "current" } });
+			}
 			Toast.show({
 				type: "success",
 				text1: t("backup.import.done", {
