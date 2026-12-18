@@ -10,11 +10,7 @@ const MAX_SUGGESTIONS = 3;
 const IDENTIFY_TIMEOUT_MS = 20_000;
 
 export type PlantNetErrorKind =
-	| "invalidKey"
-	| "notFound"
-	| "quotaExceeded"
-	| "offline"
-	| "unknown";
+	"invalidKey" | "notFound" | "quotaExceeded" | "offline" | "unknown";
 
 export class PlantNetError extends Error {
 	constructor(readonly kind: PlantNetErrorKind) {
