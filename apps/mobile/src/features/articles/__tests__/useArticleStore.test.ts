@@ -89,6 +89,7 @@ describe("useArticleStore", () => {
 
 		await useArticleStore.getState().refreshIfStale("en", now);
 
+		expect(fetchArticles).toHaveBeenCalledTimes(1);
 		expect(fetchArticles).toHaveBeenCalledWith("en");
 	});
 

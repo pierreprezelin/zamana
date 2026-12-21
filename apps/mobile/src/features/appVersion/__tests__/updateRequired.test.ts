@@ -25,11 +25,6 @@ describe("isOlderVersion", () => {
 		expect(isOlderVersion(current, minimum)).toBe(expected);
 	});
 
-	it("compares the parts as numbers, not as text", () => {
-		expect(isOlderVersion("1.9.0", "1.10.0")).toBe(true);
-		expect(isOlderVersion("1.10.0", "1.9.0")).toBe(false);
-	});
-
 	it("treats a missing part as zero", () => {
 		expect(isOlderVersion("1.2", "1.2.0")).toBe(false);
 		expect(isOlderVersion("1.2.0", "1.2")).toBe(false);

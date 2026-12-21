@@ -1,62 +1,14 @@
+import { type NodeDatabase, openNodeSqlite } from "@/test/nodeSqlite";
 import { MIGRATIONS } from "@/utils/migrations";
-
-type SqliteParam = string | number | boolean | null | undefined;
-// The part of node:sqlite used here, the app types leaving Node out
-type NodeDatabase = {
-	exec: (sql: string) => void;
-	prepare: (sql: string) => {
-		run: (...params: unknown[]) => unknown;
-		get: (...params: unknown[]) => unknown;
-		all: (...params: unknown[]) => unknown[];
-	};
-};
 
 let mockSqlite: NodeDatabase;
 // The files on the phone, by uri
 const mockFiles = new Map<string, Uint8Array>();
 const mockShare = jest.fn();
 
-// The real SQLite of Node, so the schema, its foreign keys and the rollbacks run as on the phone
-jest.mock("expo-sqlite", () => {
-	const toSqlite = (params: SqliteParam[]) =>
-		params.map((param) =>
-			typeof param === "boolean" ? Number(param) : (param ?? null),
-		);
-	const transaction = async (task: () => Promise<void> | void) => {
-		mockSqlite.exec("BEGIN");
-		try {
-			await task();
-			mockSqlite.exec("COMMIT");
-		} catch (error) {
-			mockSqlite.exec("ROLLBACK");
-			throw error;
-		}
-	};
-	return {
-		openDatabaseSync: () => ({
-			execSync: (sql: string) => mockSqlite.exec(sql),
-			getFirstSync: (sql: string, ...params: SqliteParam[]) =>
-				mockSqlite.prepare(sql).get(...toSqlite(params)) ?? null,
-			getAllSync: (sql: string, ...params: SqliteParam[]) =>
-				mockSqlite.prepare(sql).all(...toSqlite(params)),
-			getAllAsync: async (sql: string, ...params: SqliteParam[]) =>
-				mockSqlite.prepare(sql).all(...toSqlite(params)),
-			runAsync: async (sql: string, ...params: SqliteParam[]) =>
-				mockSqlite.prepare(sql).run(...toSqlite(params)),
-			withTransactionAsync: transaction,
-			withTransactionSync: (task: () => void) => {
-				mockSqlite.exec("BEGIN");
-				try {
-					task();
-					mockSqlite.exec("COMMIT");
-				} catch (error) {
-					mockSqlite.exec("ROLLBACK");
-					throw error;
-				}
-			},
-		}),
-	};
-});
+jest.mock("expo-sqlite", () =>
+	require("@/test/nodeSqlite").expoSqliteOn(() => mockSqlite),
+);
 
 jest.mock("expo-file-system", () => {
 	const join = (parts: unknown[]) =>
@@ -285,10 +237,7 @@ const restorePicked = async () => {
 };
 
 const resetPhone = () => {
-	const { DatabaseSync } = require("node:sqlite") as {
-		DatabaseSync: new (path: string) => NodeDatabase;
-	};
-	mockSqlite = new DatabaseSync(":memory:");
+	mockSqlite = openNodeSqlite();
 	mockFiles.clear();
 	// Creates the tables and runs the migrations
 	load();

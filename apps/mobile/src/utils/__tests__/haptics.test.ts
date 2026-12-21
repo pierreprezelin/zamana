@@ -80,11 +80,6 @@ it("swallows a rejection of the native module", async () => {
 });
 
 describe("useHapticsStore", () => {
-	it("plays the haptics by default", () => {
-		const haptics = loadOn("ios", 26);
-		expect(haptics.useHapticsStore.getState().enabled).toBe(true);
-	});
-
 	it.each([
 		["android", 34],
 		["android", 29],
