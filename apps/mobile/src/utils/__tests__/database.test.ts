@@ -1,16 +1,6 @@
 import type { PlantData } from "@/features/plants/plantSchema";
+import { type NodeDatabase, openNodeSqlite } from "@/test/nodeSqlite";
 import { MIGRATIONS } from "@/utils/migrations";
-
-type SqliteParam = string | number | boolean | null | undefined;
-// The part of node:sqlite used here, the app types leaving Node out
-type NodeDatabase = {
-	exec: (sql: string) => void;
-	prepare: (sql: string) => {
-		run: (...params: unknown[]) => unknown;
-		get: (...params: unknown[]) => unknown;
-		all: (...params: unknown[]) => unknown[];
-	};
-};
 
 let mockSqlite: NodeDatabase;
 let mockUuid = 0;
@@ -19,54 +9,12 @@ jest.mock("expo-crypto", () => ({ randomUUID: () => `id-${++mockUuid}` }));
 
 jest.mock("@/features/plants/plantPhoto", () => ({ deletePhoto: jest.fn() }));
 
-// The real SQLite of Node behind the expo-sqlite calls the app makes: the
-// schema, its constraints and the migrations run as they do on the phone
-jest.mock("expo-sqlite", () => {
-	const toSqlite = (params: SqliteParam[]) =>
-		params.map((param) =>
-			typeof param === "boolean" ? Number(param) : (param ?? null),
-		);
-	const transaction = async (task: () => Promise<void> | void) => {
-		mockSqlite.exec("BEGIN");
-		try {
-			await task();
-			mockSqlite.exec("COMMIT");
-		} catch (error) {
-			mockSqlite.exec("ROLLBACK");
-			throw error;
-		}
-	};
-	return {
-		openDatabaseSync: () => ({
-			execSync: (sql: string) => mockSqlite.exec(sql),
-			getFirstSync: (sql: string, ...params: SqliteParam[]) =>
-				mockSqlite.prepare(sql).get(...toSqlite(params)) ?? null,
-			getAllSync: (sql: string, ...params: SqliteParam[]) =>
-				mockSqlite.prepare(sql).all(...toSqlite(params)),
-			getAllAsync: async (sql: string, ...params: SqliteParam[]) =>
-				mockSqlite.prepare(sql).all(...toSqlite(params)),
-			runAsync: async (sql: string, ...params: SqliteParam[]) =>
-				mockSqlite.prepare(sql).run(...toSqlite(params)),
-			withTransactionAsync: transaction,
-			withTransactionSync: (task: () => void) => {
-				mockSqlite.exec("BEGIN");
-				try {
-					task();
-					mockSqlite.exec("COMMIT");
-				} catch (error) {
-					mockSqlite.exec("ROLLBACK");
-					throw error;
-				}
-			},
-		}),
-	};
-});
+jest.mock("expo-sqlite", () =>
+	require("@/test/nodeSqlite").expoSqliteOn(() => mockSqlite),
+);
 
 beforeEach(() => {
-	const { DatabaseSync } = require("node:sqlite") as {
-		DatabaseSync: new (path: string) => NodeDatabase;
-	};
-	mockSqlite = new DatabaseSync(":memory:");
+	mockSqlite = openNodeSqlite();
 });
 
 // A fresh launch: the stores read the saved rows again

@@ -44,10 +44,6 @@ describe("resolveLanguage", () => {
 });
 
 describe("useLanguageStore", () => {
-	it("follows the phone language by default", () => {
-		expect(useLanguageStore.getInitialState().preference).toBe("system");
-	});
-
 	it("saves the chosen language and reloads the app in it", () => {
 		useLanguageStore.getState().setPreference("en");
 

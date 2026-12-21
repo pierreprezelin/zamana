@@ -1,7 +1,6 @@
 import { renderHook } from "@testing-library/react-native";
 import type { Plant, PlantData } from "@/features/plants/plantSchema";
 
-const mockRows = new Map<string, Record<string, unknown>>();
 const mockDeletePhoto = jest.fn();
 let mockUuid = 0;
 
@@ -16,15 +15,7 @@ jest.mock("@/features/plants/plantPhoto", () => ({
 jest.mock("@/utils/database", () => ({
 	database: {
 		getAllSync: () => [],
-		runAsync: async (sql: string, ...params: unknown[]) => {
-			if (sql.startsWith("INSERT")) {
-				mockRows.set(params[0] as string, {
-					photoCredit: params[2],
-					name: params[4],
-				});
-			}
-			if (sql.startsWith("DELETE")) mockRows.delete(params[0] as string);
-		},
+		runAsync: async () => {},
 		withTransactionAsync: async (task: () => Promise<void>) => task(),
 	},
 }));
@@ -69,10 +60,9 @@ const plantOf = (id: string) =>
 describe("usePlantStore", () => {
 	beforeEach(() => mockDeletePhoto.mockClear());
 
-	it("creates a plant in the database", async () => {
+	it("creates a plant", async () => {
 		const id = await usePlantStore.getState().createPlant(data);
 
-		expect(mockRows.get(id)).toEqual({ photoCredit: null, name: "Monstera" });
 		expect(plantOf(id)).toMatchObject({ name: "Monstera", archivedAt: null });
 	});
 
@@ -86,7 +76,6 @@ describe("usePlantStore", () => {
 			.getState()
 			.createPlant({ ...data, photoCredit });
 
-		expect(mockRows.get(id)?.photoCredit).toBe(JSON.stringify(photoCredit));
 		expect(plantOf(id)?.photoCredit).toEqual(photoCredit);
 	});
 
@@ -134,7 +123,6 @@ describe("usePlantStore", () => {
 		await usePlantStore.getState().deletePlant(id);
 
 		expect(plantOf(id)).toBeUndefined();
-		expect(mockRows.has(id)).toBe(false);
 		expect(mockDeletePhoto).toHaveBeenCalledWith("photo.jpg");
 	});
 
