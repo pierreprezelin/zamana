@@ -59,7 +59,7 @@
 			"articles": "30 plant care articles",
 			"identification": "Photo identification",
 			"backup": "Backup to a file",
-			"platforms": "Android and iOS",
+			"platforms": "Android, soon on iOS",
 			"darkTheme": "Dark theme",
 			"languages": "French and English",
 			"openSource": "Open source"
@@ -89,11 +89,12 @@
 	},
 	"download": {
 		"title": "Your garden is waiting!",
-		"description": "🌱 Zamana is available on Android and iOS. 🌱"
+		"description": "🌱 Zamana is available on Android, and coming soon to iOS. 🌱"
 	},
 	"stores": {
 		"appStore": "App Store",
-		"googlePlay": "Google Play"
+		"googlePlay": "Google Play",
+		"comingSoon": "Coming soon"
 	},
 	"footer": {
 		"whatsNew": "What’s new",

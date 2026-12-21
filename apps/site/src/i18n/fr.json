@@ -59,7 +59,7 @@
 			"articles": "30 articles de conseils",
 			"identification": "Identification par photo",
 			"backup": "Sauvegarde dans un fichier",
-			"platforms": "Android et iOS",
+			"platforms": "Android, bientôt sur iOS",
 			"darkTheme": "Thème sombre",
 			"languages": "Français et anglais",
 			"openSource": "Open source"
@@ -89,11 +89,12 @@
 	},
 	"download": {
 		"title": "Votre jardin vous attend !",
-		"description": "🌱 Zamana est disponible sur Android et iOS. 🌱"
+		"description": "🌱 Zamana est disponible sur Android, et bientôt sur iOS. 🌱"
 	},
 	"stores": {
 		"appStore": "App Store",
-		"googlePlay": "Google Play"
+		"googlePlay": "Google Play",
+		"comingSoon": "Bientôt"
 	},
 	"footer": {
 		"whatsNew": "Nouveautés",
