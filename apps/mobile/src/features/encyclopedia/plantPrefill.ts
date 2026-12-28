@@ -1,4 +1,7 @@
-import { curatedPlant } from "@/features/encyclopedia/curatedPlants";
+import {
+	type CuratedPlant,
+	curatedPlant,
+} from "@/features/encyclopedia/curatedPlants";
 import {
 	isInaturalistPhoto,
 	type Taxon,
@@ -139,6 +142,29 @@ const careOfNoSuggestion = (): Partial<PlantFormState> => {
 		floweringType,
 		lifespan,
 	};
+};
+
+// The settings of the form are the user's own unless a curated plant filled them: an unknown species keeps them
+export const suggestionCareValues = (
+	appliedTaxonId: number | undefined,
+	plant: CuratedPlant | undefined,
+): Partial<PlantFormState> => {
+	if (plant?.taxonId === appliedTaxonId) return {};
+	return {
+		...(appliedTaxonId !== undefined && careOfNoSuggestion()),
+		...(plant && curatedCareValues(plant.taxonId)),
+	};
+};
+
+// For a plant saved without a type: only one filled from a former suggestion is replaced
+export const suggestedType = (
+	type: PlantType | null,
+	appliedTaxonId: number | undefined,
+	plant: CuratedPlant | undefined,
+) => {
+	const formerType =
+		appliedTaxonId === undefined ? null : curatedPlant(appliedTaxonId)?.type;
+	return type === null || type === formerType ? (plant?.type ?? null) : type;
 };
 
 type FormBeforeSuggestion = Pick<

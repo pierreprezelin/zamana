@@ -18,14 +18,22 @@ import SelectField from "@/components/SelectField";
 import Text from "@/components/Text";
 import ToggleRow from "@/components/ToggleRow";
 import { LimitedInfoNote } from "@/features/encyclopedia/components/LimitedInfoNote";
+import {
+	type CuratedPlant,
+	curatedPlant,
+	curatedPlantNamed,
+} from "@/features/encyclopedia/curatedPlants";
 import type { Taxon } from "@/features/encyclopedia/inaturalist";
 import {
 	curatedCareValues,
 	type PlantPrefill,
+	suggestedType,
+	suggestionCareValues,
 	taxonFormValues,
 } from "@/features/encyclopedia/plantPrefill";
 import { useNameSuggestions } from "@/features/encyclopedia/useNameSuggestions";
 import { PhotoIdentification } from "@/features/identification/components/PhotoIdentification";
+import type { Suggestion } from "@/features/identification/plantnet";
 import { resolveBornAt } from "@/features/plants/age";
 import { AppliedSuggestionNote } from "@/features/plants/components/AppliedSuggestionNote";
 import { DeletePlantSheet } from "@/features/plants/components/DeletePlantSheet";
@@ -164,8 +172,14 @@ export function PlantForm({
 	const [nameFocused, setNameFocused] = useState(false);
 	const nameSuggestions = useNameSuggestions(nameFocused ? nameQuery : "");
 	const [renamedTo, setRenamedTo] = useState<number | null>(null);
-	const [needsApplied, setNeedsApplied] = useState(false);
+	const [needsAppliedFor, setNeedsAppliedFor] = useState<number | null>(null);
 	const [limitedInfo, setLimitedInfo] = useState(prefill?.isPartial ?? false);
+	// The curated plant whose needs fill the form
+	const appliedTaxonId = useRef(
+		prefill && !prefill.isPartial
+			? curatedPlantNamed(initialState.scientificName)?.taxonId
+			: undefined,
+	);
 	const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 	const contentRef = useRef<ViewRef>(null);
 	const fieldRefs = useRef<Partial<Record<FormField, ViewRef | null>>>({});
@@ -177,28 +191,49 @@ export function PlantForm({
 		setErrors((current) => ({ ...current, [field]: undefined }));
 	};
 
-	const pickSuggestion = (taxon: Taxon) => {
-		setForm((current) => ({
-			...current,
-			...taxonFormValues(current, taxon, { editing: plant !== undefined }),
-		}));
+	const showAppliedSpecies = (curated: CuratedPlant | undefined) => {
 		setErrors((current) => ({
 			...current,
 			name: undefined,
 			type: undefined,
 			scientificName: undefined,
 		}));
-		setNameQuery("");
-		const curated = curatedCareValues(taxon.id) !== null;
-		setRenamedTo(plant && curated ? taxon.id : null);
-		setNeedsApplied(false);
+		appliedTaxonId.current = curated?.taxonId;
+		setRenamedTo(plant && curated ? curated.taxonId : null);
 		if (!plant) setLimitedInfo(!curated);
+	};
+
+	const pickSuggestion = (taxon: Taxon) => {
+		setForm((current) => ({
+			...current,
+			...taxonFormValues(current, taxon, { editing: plant !== undefined }),
+		}));
+		setNameQuery("");
+		showAppliedSpecies(curatedPlant(taxon.id));
+	};
+
+	const applyIdentification = (
+		suggestion: Suggestion,
+		formerSuggestions: Suggestion[],
+	) => {
+		const curated = curatedPlantNamed(suggestion.scientificName);
+		const formerTaxonId = appliedTaxonId.current;
+		setForm((current) => ({
+			...current,
+			...(!plant && suggestionCareValues(formerTaxonId, curated)),
+			...(plant &&
+				!plant.type && {
+					type: suggestedType(current.type, formerTaxonId, curated),
+				}),
+			...applySuggestion(current, suggestion, formerSuggestions),
+		}));
+		showAppliedSpecies(curated);
 	};
 
 	const applyEncyclopediaNeeds = (taxonId: number) => {
 		setForm((current) => ({ ...current, ...curatedCareValues(taxonId) }));
 		setErrors((current) => ({ ...current, type: undefined }));
-		setNeedsApplied(true);
+		setNeedsAppliedFor(taxonId);
 	};
 
 	const fieldRef = (field: FormField) => (view: ViewRef | null) => {
@@ -358,17 +393,7 @@ export function PlantForm({
 							key={form.photoUri}
 							photoUri={form.photoUri}
 							scientificName={form.scientificName}
-							onApply={(suggestion, formerSuggestions) => {
-								setForm((current) => ({
-									...current,
-									...applySuggestion(current, suggestion, formerSuggestions),
-								}));
-								setErrors((current) => ({
-									...current,
-									name: undefined,
-									scientificName: undefined,
-								}));
-							}}
+							onApply={applyIdentification}
 						/>
 						<LabeledField
 							label={t("plant.form.nickname")}
@@ -419,7 +444,7 @@ export function PlantForm({
 							)}
 							{renamedTo !== null && (
 								<AppliedSuggestionNote
-									needsApplied={needsApplied}
+									needsApplied={needsAppliedFor === renamedTo}
 									onApplyNeeds={() => applyEncyclopediaNeeds(renamedTo)}
 								/>
 							)}

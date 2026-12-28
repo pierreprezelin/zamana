@@ -1,9 +1,14 @@
-import { CURATED_PLANTS } from "@/features/encyclopedia/curatedPlants";
+import {
+	CURATED_PLANTS,
+	curatedPlantNamed,
+} from "@/features/encyclopedia/curatedPlants";
 import type { Taxon } from "@/features/encyclopedia/inaturalist";
 import {
 	curatedCareValues,
 	plantPrefill,
 	prefillParams,
+	suggestedType,
+	suggestionCareValues,
 	taxonFormValues,
 	withIdentifiedPhoto,
 } from "@/features/encyclopedia/plantPrefill";
@@ -347,5 +352,69 @@ describe("taxonFormValues", () => {
 		);
 
 		expect(values).not.toHaveProperty("photoUri");
+	});
+});
+
+describe("suggestionCareValues", () => {
+	const curatedNamed = (scientificName: string) => {
+		const plant = curatedPlantNamed(scientificName);
+		if (!plant) throw new Error(`No ${scientificName}`);
+		return plant;
+	};
+	const peaceLily = curatedNamed("Spathiphyllum wallisii");
+	const monstera = curatedNamed("Monstera deliciosa");
+
+	it("gives the needs of a curated species picked after an unknown one", () => {
+		expect(suggestionCareValues(undefined, peaceLily)).toEqual(
+			curatedCareValues(peaceLily.taxonId),
+		);
+	});
+
+	it("replaces the needs of another curated species", () => {
+		expect(suggestionCareValues(peaceLily.taxonId, monstera)).toEqual(
+			curatedCareValues(monstera.taxonId),
+		);
+	});
+
+	it("drops the needs of a curated species for an unknown one", () => {
+		const { type, light, watering, temperature, humidity, toxic } =
+			initialFormState(undefined, new Date());
+
+		expect(suggestionCareValues(peaceLily.taxonId, undefined)).toMatchObject({
+			type,
+			light,
+			watering,
+			temperature,
+			humidity,
+			toxic,
+		});
+	});
+
+	it("keeps the settings changed since the same plant was applied", () => {
+		expect(suggestionCareValues(peaceLily.taxonId, peaceLily)).toEqual({});
+	});
+
+	it("keeps the settings of the form when no curated species filled them", () => {
+		expect(suggestionCareValues(undefined, undefined)).toEqual({});
+	});
+});
+
+describe("suggestedType", () => {
+	const monstera = curatedPlantNamed("Monstera deliciosa");
+	const orchid = curatedPlantNamed("Phalaenopsis");
+	if (!monstera || !orchid) throw new Error("No curated plant");
+
+	it("fills a missing type", () => {
+		expect(suggestedType(null, undefined, orchid)).toBe("orchid");
+	});
+
+	it("follows the suggestions, back to none for an unknown species", () => {
+		expect(suggestedType("orchid", orchid.taxonId, monstera)).toBe("foliage");
+		expect(suggestedType("orchid", orchid.taxonId, undefined)).toBeNull();
+	});
+
+	it("keeps a type the user picked", () => {
+		expect(suggestedType("cactus", undefined, orchid)).toBe("cactus");
+		expect(suggestedType("cactus", orchid.taxonId, monstera)).toBe("cactus");
 	});
 });

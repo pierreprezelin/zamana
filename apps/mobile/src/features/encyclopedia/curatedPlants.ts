@@ -1744,6 +1744,21 @@ export const usageName = (plant: CuratedPlant) => plant.names[language()];
 
 const toNeedle = (query: string) => normalizeForSearch(query.trim());
 
+// Hybrid and variety marks are written or not depending on the source: "Citrus × limon", "Citrus limon"
+const withoutRankMarks = (scientificName: string) =>
+	toNeedle(scientificName).replace(/ (?:× ?|x |var\. |subsp\. )/g, " ");
+
+// Some genera, like Phalaenopsis, are curated as a whole: their entry covers all their species
+export const curatedPlantNamed = (scientificName: string) => {
+	const species = withoutRankMarks(scientificName);
+	const [genus] = species.split(" ");
+	const named = (name: string | undefined) =>
+		CURATED_PLANTS.find(
+			(plant) => withoutRankMarks(plant.scientificName) === name,
+		);
+	return named(species) ?? named(genus);
+};
+
 const nameMatches = (name: string, needle: string) =>
 	normalizeForSearch(name).includes(needle);
 

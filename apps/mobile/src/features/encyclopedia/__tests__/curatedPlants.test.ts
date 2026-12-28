@@ -3,6 +3,7 @@ import {
 	CATEGORIES,
 	CURATED_PLANTS,
 	categoryTaxonIds,
+	curatedPlantNamed,
 	matchedAlias,
 	pickedPhoto,
 	searchCuratedPlants,
@@ -172,5 +173,33 @@ describe("searchCuratedPlants", () => {
 				ficus.includes(plant.scientificName),
 			).map((plant) => plant.scientificName),
 		);
+	});
+});
+
+describe("curatedPlantNamed", () => {
+	it("finds a species by its scientific name, whatever the case", () => {
+		expect(curatedPlantNamed(" spathiphyllum Wallisii ")?.scientificName).toBe(
+			"Spathiphyllum wallisii",
+		);
+	});
+
+	it("finds the genus of a species when the whole genus is curated", () => {
+		expect(curatedPlantNamed("Phalaenopsis amabilis")?.scientificName).toBe(
+			"Phalaenopsis",
+		);
+	});
+
+	it.each([
+		["Citrus × limon", "Citrus limon"],
+		["Citrus microcarpa", "Citrus × microcarpa"],
+		["Citrus ×microcarpa", "Citrus × microcarpa"],
+		["Dracaena reflexa var. angustifolia", "Dracaena reflexa angustifolia"],
+	])("finds %s, written %s in the encyclopedia", (name, curatedName) => {
+		expect(curatedPlantNamed(name)?.scientificName).toBe(curatedName);
+	});
+
+	it("finds none for another species of the genus, nor an empty name", () => {
+		expect(curatedPlantNamed("Spathiphyllum cochlearispathum")).toBeUndefined();
+		expect(curatedPlantNamed("")).toBeUndefined();
 	});
 });
