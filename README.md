@@ -33,7 +33,7 @@ Zamana started as an app for my own plants, but it's meant to be useful to every
 - 📍 No account: your plants and photos stay on your phone
 - 💎 No subscription, no paid tier, no ads
 - 🌍 Translated into English and French
-- 🍎 Available on Android and iOS
+- 🍎 Available on Android, and coming soon to iOS
 
 ## Stack
 

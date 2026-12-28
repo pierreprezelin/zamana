@@ -1,6 +1,5 @@
 ---
 import { Icon } from "astro-icon/components";
-import { Badge } from "@/components/starwind/badge";
 import { Button, ButtonVariants } from "@/components/starwind/button";
 import { STORE_URLS } from "@/constants/stores";
 import type { Dictionary } from "@/i18n";
@@ -14,10 +13,9 @@ interface Props {
 const { t, onPrimary = false, class: className } = Astro.props;
 
 const stores = [
-	{ id: "appStore", icon: "ion:logo-apple" },
 	{ id: "googlePlay", icon: "ion:logo-google-playstore" },
+	{ id: "appStore", icon: "ion:logo-apple" },
 ] as const;
-const hasUnavailableStore = stores.some(({ id }) => !STORE_URLS[id]);
 
 const storeButtonClass = [
 	"gap-2 rounded-xl px-5 text-base font-semibold",
@@ -37,42 +35,27 @@ const unavailableClass = ButtonVariants.button({
 });
 ---
 
-<div class="flex flex-col items-start gap-3">
-	<ul class:list={["flex flex-wrap gap-3", className]}>
-		{
-			stores.map(({ id, icon }) => (
-				<li>
-					{STORE_URLS[id] ? (
-						<Button
-							href={STORE_URLS[id]}
-							variant="primary"
-							size="lg"
-							class:list={storeButtonClass}
-						>
-							<Icon name={icon} aria-hidden="true" />
-							{t.stores[id]}
-						</Button>
-					) : (
-						<button type="button" disabled class={unavailableClass}>
-							<Icon name={icon} aria-hidden="true" />
-							{t.stores[id]}
-							<span class="sr-only">, {t.stores.comingSoon}</span>
-						</button>
-					)}
-				</li>
-			))
-		}
-	</ul>
+<ul class:list={["flex flex-wrap gap-3", className]}>
 	{
-		hasUnavailableStore && !onPrimary && (
-			<Badge
-				variant="secondary"
-				size="sm"
-				class="bg-background font-semibold"
-				aria-hidden="true"
-			>
-				{t.stores.comingSoon}
-			</Badge>
-		)
+		stores.map(({ id, icon }) => (
+			<li>
+				{STORE_URLS[id] ? (
+					<Button
+						href={STORE_URLS[id]}
+						variant="primary"
+						size="lg"
+						class:list={storeButtonClass}
+					>
+						<Icon name={icon} aria-hidden="true" />
+						{t.stores[id]}
+					</Button>
+				) : (
+					<button type="button" disabled class={unavailableClass}>
+						<Icon name={icon} aria-hidden="true" />
+						{t.stores[id]} · {t.stores.comingSoon}
+					</button>
+				)}
+			</li>
+		))
 	}
-</div>
+</ul>
