@@ -12,19 +12,19 @@ interface Props {
 const { src, alt, class: className, sizes, priority = false } = Astro.props;
 ---
 
-<div
-	class:list={[
-		"overflow-hidden rounded-[2.5rem] border-8 border-foreground bg-white shadow-2xl shadow-black/20 dark:border-background",
-		className,
-	]}
->
-	<Image
-		src={src}
-		alt={alt}
-		widths={[320, 480, 576, 804]}
-		sizes={sizes}
-		loading={priority ? "eager" : "lazy"}
-		fetchpriority={priority ? "high" : "auto"}
-		class="block h-auto w-full"
-	/>
+{/* iPhone Pro proportions: 434pt wide body, 16pt bezel, 78pt corner radius (62pt on screen) */}
+<div class:list={["@container", className]}>
+	<div
+		class="overflow-hidden rounded-[18cqw] border-[3.7cqw] border-foreground bg-white shadow-2xl shadow-black/20 dark:border-background"
+	>
+		<Image
+			src={src}
+			alt={alt}
+			widths={[320, 480, 576, 804]}
+			sizes={sizes}
+			loading={priority ? "eager" : "lazy"}
+			fetchpriority={priority ? "high" : "auto"}
+			class="block h-auto w-full"
+		/>
+	</div>
 </div>
