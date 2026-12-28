@@ -224,6 +224,16 @@ describe("applySuggestion", () => {
 		});
 	});
 
+	it("falls back to the scientific name rather than emptying the name", () => {
+		expect(
+			applySuggestion(
+				{ name: "Monstera", scientificName: "Monstera deliciosa" },
+				{ scientificName: "Cereus jamacaru", commonName: null, score: 1 },
+				{ nameChosen: false },
+			).name,
+		).toBe("Cereus jamacaru");
+	});
+
 	it("replaces a common name filled from a suggestion, even for a former photo", () => {
 		expect(
 			applySuggestion(

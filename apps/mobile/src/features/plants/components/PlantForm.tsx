@@ -174,14 +174,16 @@ export function PlantForm({
 	const [renamedTo, setRenamedTo] = useState<number | null>(null);
 	const [needsAppliedFor, setNeedsAppliedFor] = useState<number | null>(null);
 	const [limitedInfo, setLimitedInfo] = useState(prefill?.isPartial ?? false);
+	// Another species only renames a saved or duplicated plant: its settings may have been tuned
+	const keepsSettings = plant !== undefined || prefill?.duplicated === true;
 	// The curated plant whose needs fill the form
 	const appliedTaxonId = useRef(
-		prefill && !prefill.isPartial
+		prefill && !prefill.isPartial && !keepsSettings
 			? curatedPlantNamed(initialState.scientificName)?.taxonId
 			: undefined,
 	);
-	// A name typed, picked or already there, even one that Pl@ntNet suggests too
-	const nameChosen = useRef(initialState.name.trim() !== "");
+	// The user's own name, not one filled by the encyclopedia or an identification
+	const nameChosen = useRef(keepsSettings);
 	const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 	const contentRef = useRef<ViewRef>(null);
 	const fieldRefs = useRef<Partial<Record<FormField, ViewRef | null>>>({});
@@ -201,17 +203,20 @@ export function PlantForm({
 			scientificName: undefined,
 		}));
 		appliedTaxonId.current = curated?.taxonId;
-		setRenamedTo(plant && curated ? curated.taxonId : null);
+		setRenamedTo(keepsSettings && curated ? curated.taxonId : null);
 		if (!plant) setLimitedInfo(!curated);
 	};
 
 	const pickSuggestion = (taxon: Taxon) => {
 		setForm((current) => ({
 			...current,
-			...taxonFormValues(current, taxon, { editing: plant !== undefined }),
+			...taxonFormValues(current, taxon, {
+				keepsSettings,
+				keepsPhoto: plant !== undefined,
+			}),
 		}));
 		setNameQuery("");
-		nameChosen.current = true;
+		nameChosen.current = false;
 		showAppliedSpecies(curatedPlant(taxon.id));
 	};
 
@@ -221,9 +226,9 @@ export function PlantForm({
 		const nameToKeep = { nameChosen: nameChosen.current };
 		setForm((current) => ({
 			...current,
-			...(!plant && suggestionCareValues(formerTaxonId, curated)),
-			...(plant &&
-				!plant.type && {
+			...(!keepsSettings && suggestionCareValues(formerTaxonId, curated)),
+			...(keepsSettings &&
+				!initialState.type && {
 					type: suggestedType(current.type, formerTaxonId, curated),
 				}),
 			...applySuggestion(current, suggestion, nameToKeep),

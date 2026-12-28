@@ -127,5 +127,7 @@ export const applySuggestion = (
 		scientificName: scientificName.slice(0, SCIENTIFIC_NAME_MAX_LENGTH),
 	};
 	if (nameChosen && form.name.trim()) return names;
-	return { ...names, name: commonName?.slice(0, NAME_MAX_LENGTH) ?? "" };
+	// A species without a common name does not leave the name of another one, nor a required field emptied
+	const name = commonName ?? (form.name.trim() ? scientificName : "");
+	return { ...names, name: name.slice(0, NAME_MAX_LENGTH) };
 };

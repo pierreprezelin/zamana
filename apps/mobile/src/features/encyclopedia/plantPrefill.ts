@@ -44,6 +44,8 @@ export const curatedCareValues = (taxonId: number) => {
 export type PlantPrefill = {
 	values: Partial<PlantFormState>;
 	isPartial: boolean;
+	// The settings are those the user gave the plant copied, not the encyclopedia's
+	duplicated?: true;
 };
 
 const text = (param: RouteParam) =>
@@ -173,27 +175,30 @@ type FormBeforeSuggestion = Pick<
 >;
 
 // A photo with a credit came from the encyclopedia, so another suggestion may replace it.
-// A plant being edited only gets its names, and what it misses: its settings may have been tuned
+// A plant being edited or duplicated only gets its names, and what it misses: its settings may have been tuned
 export const taxonFormValues = (
 	form: FormBeforeSuggestion,
 	taxon: Taxon,
-	{ editing }: { editing: boolean },
+	{
+		keepsSettings,
+		keepsPhoto,
+	}: { keepsSettings: boolean; keepsPhoto: boolean },
 ): Partial<PlantFormState> => {
 	const { photoUri, photoCredit, ...values } =
 		plantPrefill(prefillParams(taxon))?.values ?? {};
 	const photoReplaceable =
-		!form.photoUri || (!editing && form.photoCredit !== null);
+		!form.photoUri || (!keepsPhoto && form.photoCredit !== null);
 	const photo = photoReplaceable
 		? { photoUri: photoUri ?? null, photoCredit: photoCredit ?? null }
 		: {};
 
-	if (!editing) return { ...careOfNoSuggestion(), ...values, ...photo };
+	if (!keepsSettings) return { ...careOfNoSuggestion(), ...values, ...photo };
 	return {
 		...withoutUndefined({
 			name: values.name,
 			scientificName: values.scientificName,
 		}),
 		...(form.type === null && values.type && { type: values.type }),
-		...(photoUri && photo),
+		...((photoUri || !keepsPhoto) && photo),
 	};
 };

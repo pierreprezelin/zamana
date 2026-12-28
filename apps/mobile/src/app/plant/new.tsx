@@ -40,6 +40,7 @@ export default function NewPlantScreen() {
 						? {
 								values: duplicateFormState(source, new Date()),
 								isPartial: false,
+								duplicated: true,
 							}
 						: withIdentifiedPhoto(plantPrefill(params), identifiedPhoto)
 				}

@@ -238,8 +238,9 @@ describe("taxonFormValues", () => {
 	};
 	const emptyForm = { type: null, photoUri: null, photoCredit: null };
 	const userPhoto = "file:///documents/mine.jpg";
-	const creating = { editing: false };
-	const editing = { editing: true };
+	const creating = { keepsSettings: false, keepsPhoto: false };
+	const editing = { keepsSettings: true, keepsPhoto: true };
+	const duplicating = { keepsSettings: true, keepsPhoto: false };
 
 	it("prefills a curated plant with its names, type and needs", () => {
 		expect(taxonFormValues(emptyForm, curatedTaxon, creating)).toEqual({
@@ -342,6 +343,26 @@ describe("taxonFormValues", () => {
 				editing,
 			),
 		).toStrictEqual({});
+	});
+
+	it("replaces the encyclopedia photo of a duplicated plant, not its settings", () => {
+		const form = {
+			type: "palm" as const,
+			photoUri:
+				"https://inaturalist-open-data.s3.amazonaws.com/photos/2/large.jpg",
+			photoCredit: encyclopediaCredit,
+		};
+
+		expect(taxonFormValues(form, curatedTaxon, duplicating)).toEqual({
+			name: "Monstera",
+			scientificName: "Monstera deliciosa",
+			photoUri: photoUrl,
+			photoCredit: encyclopediaCredit,
+		});
+		expect(taxonFormValues(form, otherTaxon, duplicating)).toMatchObject({
+			photoUri: null,
+			photoCredit: null,
+		});
 	});
 
 	it("keeps the encyclopedia photo of a plant being edited", () => {
