@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react-native";
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-	MIN_BOTTOM_OFFSET,
+	BOTTOM_GAP,
 	TAB_BAR_HEIGHT,
 	useTabBarOffset,
 } from "@/utils/tabBarOffset";
@@ -35,6 +35,13 @@ describe("useTabBarOffset", () => {
 		expect(await offset()).toBe(24 + TAB_BAR_HEIGHT);
 
 		withBottomInset(0);
-		expect(await offset()).toBe(MIN_BOTTOM_OFFSET + TAB_BAR_HEIGHT);
+		expect(await offset()).toBe(BOTTOM_GAP + TAB_BAR_HEIGHT);
+	});
+
+	it("keeps a gap above the Android button navigation bar", async () => {
+		jest.replaceProperty(Platform, "OS", "android");
+		withBottomInset(48);
+
+		expect(await offset()).toBe(48 + BOTTOM_GAP + TAB_BAR_HEIGHT);
 	});
 });
