@@ -1,12 +1,15 @@
-import { createContext, useContext, useEffect } from "react";
-import type {
-	SharedValue,
+import { useFocusEffect } from "expo-router";
+import { createContext, useCallback, useContext } from "react";
+import {
+	type SharedValue,
 	useAnimatedScrollHandler,
+	useSharedValue,
+	withTiming,
 } from "react-native-reanimated";
+import { INDICATOR_TIMING } from "@/components/TabBar";
 
 type PlantSheetScroll = {
 	scrollY: SharedValue<number>;
-	onScroll: ReturnType<typeof useAnimatedScrollHandler>;
 	// The sections scroll under the plant header, which overlays them
 	paddingTop: number;
 };
@@ -20,8 +23,17 @@ export function usePlantSheetScroll() {
 	if (!context) {
 		throw new Error("usePlantSheetScroll needs a PlantSheetScrollProvider");
 	}
-	const { scrollY } = context;
-	// A section opens scrolled to the top, so the header unfolds again
-	useEffect(() => scrollY.set(0), [scrollY]);
-	return context;
+	const { scrollY, paddingTop } = context;
+	const sectionScrollY = useSharedValue(0);
+	const onScroll = useAnimatedScrollHandler((event) => {
+		sectionScrollY.set(event.contentOffset.y);
+		scrollY.set(event.contentOffset.y);
+	});
+	// Each section keeps its own scroll position: the header follows the one shown
+	useFocusEffect(
+		useCallback(() => {
+			scrollY.set(withTiming(sectionScrollY.get(), INDICATOR_TIMING));
+		}, [scrollY, sectionScrollY]),
+	);
+	return { onScroll, paddingTop };
 }

@@ -106,7 +106,7 @@ export default function PlantSectionsLayout() {
 	const fadingTitle = useFadingHeaderTitle();
 	const isIphoneDuo = useIsIphoneDuo();
 	const headerOffset = useHeaderOffset();
-	const { scrollY, onScroll } = fadingTitle;
+	const { scrollY } = fadingTitle;
 	// Scrolls the photo and name away, the chips then stay under the navigation bar
 	const chipsTop = useSharedValue(0);
 	const [headerHeight, setHeaderHeight] = useState(0);
@@ -126,8 +126,8 @@ export default function PlantSectionsLayout() {
 	}));
 	const sheetScroll = useMemo(
 		// With the header bottom padding, 24px between the chips and the section, as between sections
-		() => ({ scrollY, onScroll, paddingTop: headerHeight + 16 }),
-		[scrollY, onScroll, headerHeight],
+		() => ({ scrollY, paddingTop: headerHeight + 16 }),
+		[scrollY, headerHeight],
 	);
 
 	if (!plant) {
@@ -232,13 +232,7 @@ export default function PlantSectionsLayout() {
 					onLayout={(event) => chipsTop.set(event.nativeEvent.layout.y)}
 				>
 					{sections.map((section) => (
-						<TabTrigger
-							key={section.name}
-							name={section.name}
-							// Remounts the section, so it opens scrolled to the top
-							resetOnFocus
-							asChild
-						>
+						<TabTrigger key={section.name} name={section.name} asChild>
 							<TabChip
 								label={section.label}
 								selected={selectedSection?.name === section.name}
