@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { withUniwind } from "uniwind";
 import { Ionicons } from "@/components/ionicons";
 import Skeleton from "@/components/Skeleton";
+import { ZoomablePhoto } from "@/features/plants/components/ZoomablePhoto";
 import { photoUri } from "@/features/plants/plantPhoto";
 import { twMerge } from "@/utils/twMerge";
 
@@ -15,6 +16,7 @@ type PlantPhotoProps = {
 	className?: string;
 	iconSize?: number;
 	loading?: boolean;
+	zoomable?: boolean;
 };
 
 export function PlantPhoto({
@@ -23,6 +25,7 @@ export function PlantPhoto({
 	className,
 	iconSize = 24,
 	loading = false,
+	zoomable = false,
 }: PlantPhotoProps) {
 	const frameClassName = twMerge("overflow-hidden rounded-xl", className);
 	const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
@@ -47,25 +50,38 @@ export function PlantPhoto({
 		);
 	}
 
+	const contentClassName = zoomable && uri ? "size-full" : frameClassName;
 	const image = uri && (
 		<StyledImage
 			source={{ uri }}
 			contentFit="cover"
 			transition={150}
-			className={frameClassName}
+			className={contentClassName}
 			onLoad={() => setLoadedUrl(uri)}
 			onError={() => setFailedUrl(uri)}
 		/>
 	);
-	if (!url && !loading) return image;
-
 	// A photo still being found, or coming from the web, takes a moment: its frame pulses meanwhile
+	const content =
+		url || loading ? (
+			<View className={contentClassName}>
+				{(loading || loadedUrl !== url) && (
+					<Skeleton className="absolute inset-0 rounded-none" />
+				)}
+				{image}
+			</View>
+		) : (
+			image
+		);
+	if (!zoomable || !uri) return content;
+
 	return (
-		<View className={frameClassName}>
-			{(loading || loadedUrl !== url) && (
-				<Skeleton className="absolute inset-0 rounded-none" />
-			)}
-			{image}
-		</View>
+		<ZoomablePhoto
+			uri={uri}
+			loaded={loadedUrl === uri}
+			className={frameClassName}
+		>
+			{content}
+		</ZoomablePhoto>
 	);
 }

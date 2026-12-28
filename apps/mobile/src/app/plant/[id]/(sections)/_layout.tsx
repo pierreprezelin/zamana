@@ -115,6 +115,8 @@ export default function PlantSectionsLayout() {
 			? chipsTop.get() - RAIL_TITLE_HEIGHT - RAIL_TITLE_TOP
 			: chipsTop.get();
 		return {
+			// Swipes reach the section underneath, until it scrolls under the tabs: a tap would open what they hide
+			pointerEvents: scrollY.get() > stickyTop ? "auto" : "box-none",
 			transform: [
 				{ translateY: -Math.min(Math.max(scrollY.get(), 0), stickyTop) },
 			],
@@ -187,15 +189,17 @@ export default function PlantSectionsLayout() {
 			<Animated.View
 				ref={fadingTitle.containerRef}
 				onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
-				// A swipe on the photo or the name scrolls the section underneath
-				pointerEvents="box-none"
 				// Before the section, so screen readers read the name and the tabs first
 				style={[headerStyle, { paddingTop: isIphoneDuo ? RAIL_SCREEN_TOP : 0 }]}
 				className="absolute inset-x-0 top-0 z-10 gap-4 bg-background px-4 pb-2"
 			>
-				<View className="flex-row items-center gap-4" pointerEvents="none">
-					<PlantPhoto photo={plant.photo} className="size-16 rounded-xl" />
-					<View className="flex-1">
+				<View className="flex-row items-center gap-4" pointerEvents="box-none">
+					<PlantPhoto
+						photo={plant.photo}
+						className="size-16 rounded-xl"
+						zoomable
+					/>
+					<View className="flex-1" pointerEvents="none">
 						<Text
 							ref={fadingTitle.titleRef}
 							onLayout={fadingTitle.onTitleLayout}

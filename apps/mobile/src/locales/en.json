@@ -291,6 +291,7 @@
 		},
 		"photo": {
 			"change": "Change the photo",
+			"enlarge": "Enlarge the photo",
 			"importAnother": "Import another photo",
 			"delete": "Delete the photo",
 			"add": "Take or import a photo",

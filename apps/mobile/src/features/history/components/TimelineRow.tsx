@@ -113,6 +113,7 @@ export function TimelineRow({ item, isLast, action }: TimelineRowProps) {
 							<PlantPhoto
 								photo={item.entry.photo}
 								className="mt-1 aspect-3/2 w-full rounded-2xl"
+								zoomable
 							/>
 						)}
 						{item.entry.note && (

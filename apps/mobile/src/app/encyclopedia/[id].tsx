@@ -97,6 +97,7 @@ export default function EncyclopediaResultScreen() {
 							url={taxon.photo?.largeUrl}
 							iconSize={48}
 							className="aspect-[4/3] w-full rounded-2xl"
+							zoomable
 						/>
 						{taxon.photo && (
 							<CreditLink
