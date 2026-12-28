@@ -24,7 +24,7 @@ export const TAB_BAR_SHADOW = "0px 8px 24px rgba(8, 41, 30, 0.15)";
 
 export const INDICATOR_TIMING = {
 	duration: 250,
-	easing: Easing.bezier(0.77, 0, 0.175, 1),
+	easing: Easing.bezier(0.645, 0.045, 0.355, 1),
 	reduceMotion: ReduceMotion.System,
 };
 
