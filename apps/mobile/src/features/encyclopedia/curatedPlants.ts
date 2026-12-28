@@ -1748,6 +1748,15 @@ const toNeedle = (query: string) => normalizeForSearch(query.trim());
 const withoutRankMarks = (scientificName: string) =>
 	toNeedle(scientificName).replace(/ (?:× ?|x |var\. |subsp\. )/g, " ");
 
+// The names Pl@ntNet gives to species listed under another one, in lowercase.
+// It does not tell the varieties of Dracaena reflexa apart: the marginata is the usual houseplant
+const SYNONYMS: Record<string, string> = {
+	"dracaena trifasciata": "sansevieria trifasciata",
+	"dracaena angolensis": "sansevieria cylindrica",
+	"philodendron bipinnatifidum": "thaumatophyllum bipinnatifidum",
+	"dracaena reflexa": "dracaena reflexa angustifolia",
+};
+
 // Some genera, like Phalaenopsis, are curated as a whole: their entry covers all their species
 export const curatedPlantNamed = (scientificName: string) => {
 	const species = withoutRankMarks(scientificName);
@@ -1756,7 +1765,7 @@ export const curatedPlantNamed = (scientificName: string) => {
 		CURATED_PLANTS.find(
 			(plant) => withoutRankMarks(plant.scientificName) === name,
 		);
-	return named(species) ?? named(genus);
+	return named(SYNONYMS[species] ?? species) ?? named(genus);
 };
 
 const nameMatches = (name: string, needle: string) =>

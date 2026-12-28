@@ -37,7 +37,7 @@ const monstera = {
 const philodendron = {
 	score: 0.05,
 	species: {
-		scientificNameWithoutAuthor: "Philodendron bipinnatifidum",
+		scientificNameWithoutAuthor: "Philodendron xanadu",
 		commonNames: [],
 	},
 };
@@ -84,7 +84,7 @@ describe("identify", () => {
 					score: 0.87,
 				},
 				{
-					scientificName: "Philodendron bipinnatifidum",
+					scientificName: "Philodendron xanadu",
 					commonName: null,
 					score: 0.05,
 				},

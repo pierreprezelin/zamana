@@ -198,6 +198,22 @@ describe("curatedPlantNamed", () => {
 		expect(curatedPlantNamed(name)?.scientificName).toBe(curatedName);
 	});
 
+	it.each([
+		["Dracaena trifasciata", "Sansevieria trifasciata"],
+		["Dracaena angolensis", "Sansevieria cylindrica"],
+		["Philodendron bipinnatifidum", "Thaumatophyllum bipinnatifidum"],
+		["Dracaena reflexa", "Dracaena reflexa angustifolia"],
+	])("finds %s, a synonym of %s", (synonym, curatedName) => {
+		expect(curatedPlantNamed(synonym)?.scientificName).toBe(curatedName);
+	});
+
+	it("does not take a species for the synonym of another", () => {
+		expect(curatedPlantNamed("Dracaena fragrans")?.scientificName).toBe(
+			"Dracaena fragrans",
+		);
+		expect(curatedPlantNamed("Philodendron xanadu")).toBeUndefined();
+	});
+
 	it("finds none for another species of the genus, nor an empty name", () => {
 		expect(curatedPlantNamed("Spathiphyllum cochlearispathum")).toBeUndefined();
 		expect(curatedPlantNamed("")).toBeUndefined();
