@@ -70,7 +70,7 @@ describe("identify", () => {
 		expect(entries.get("images")).toBe(photo);
 	});
 
-	it("suggests each species by its name without author, first common name and score", async () => {
+	it("suggests each species by its name without author, common name and score", async () => {
 		mockFetch({
 			results: [monstera, philodendron],
 			remainingIdentificationRequests: 499,
@@ -80,7 +80,7 @@ describe("identify", () => {
 			suggestions: [
 				{
 					scientificName: "Monstera deliciosa",
-					commonName: "Faux philodendron",
+					commonName: "Monstera",
 					score: 0.87,
 				},
 				{
@@ -91,6 +91,38 @@ describe("identify", () => {
 			],
 			remaining: 499,
 		});
+	});
+
+	it("names the species of a curated genus alike, over the names of Pl@ntNet", async () => {
+		const orchid = (scientificNameWithoutAuthor: string, name: string) => ({
+			score: 0.3,
+			species: { scientificNameWithoutAuthor, commonNames: [name] },
+		});
+		mockFetch({
+			results: [
+				orchid("Phalaenopsis amabilis", "Orchidée"),
+				orchid("Phalaenopsis aphrodite", "Orchidées"),
+			],
+		});
+
+		const { suggestions } = await identify(photo, API_KEY);
+
+		expect(suggestions.map(({ commonName }) => commonName)).toEqual([
+			"Orchidée papillon",
+			"Orchidée papillon",
+		]);
+	});
+
+	it("keeps the first common name of Pl@ntNet for another species", async () => {
+		const species = {
+			...philodendron.species,
+			commonNames: ["Philodendron", "Imbé"],
+		};
+		mockFetch({ results: [{ ...philodendron, species }] });
+
+		const { suggestions } = await identify(photo, API_KEY);
+
+		expect(suggestions[0]?.commonName).toBe("Philodendron");
 	});
 
 	it("keeps 3 suggestions at most", async () => {

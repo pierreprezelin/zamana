@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+	curatedPlantNamed,
+	usageName,
+} from "@/features/encyclopedia/curatedPlants";
 import type { Quota } from "@/features/identification/quota";
 import { fetchWithTimeout } from "@/utils/getJson";
 import { locale } from "@/utils/i18n";
@@ -49,6 +53,19 @@ const dailyQuotaSchema = z.object({
 		identify: z.object({ count, total: count, remaining: count }),
 	}),
 });
+
+type IdentifiedSpecies = z.infer<
+	typeof identifySchema
+>["results"][number]["species"];
+
+// Pl@ntNet names close species unevenly, like "Orchidée" and "Orchidées": the encyclopedia name comes first
+const commonNameOf = ({
+	scientificNameWithoutAuthor,
+	commonNames,
+}: IdentifiedSpecies) => {
+	const curated = curatedPlantNamed(scientificNameWithoutAuthor);
+	return curated ? usageName(curated) : (commonNames[0] ?? null);
+};
 
 const errorKind = (status: number): PlantNetErrorKind => {
 	if (status === 401 || status === 403) return "invalidKey";
@@ -113,7 +130,7 @@ export const identify = async (photo: Blob, apiKey: string) => {
 		suggestions: results.slice(0, MAX_SUGGESTIONS).map(
 			({ score, species }): Suggestion => ({
 				scientificName: species.scientificNameWithoutAuthor,
-				commonName: species.commonNames[0] ?? null,
+				commonName: commonNameOf(species),
 				score,
 			}),
 		),

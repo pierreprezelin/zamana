@@ -180,6 +180,8 @@ export function PlantForm({
 			? curatedPlantNamed(initialState.scientificName)?.taxonId
 			: undefined,
 	);
+	// A name typed, picked or already there, even one that Pl@ntNet suggests too
+	const nameChosen = useRef(initialState.name.trim() !== "");
 	const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 	const contentRef = useRef<ViewRef>(null);
 	const fieldRefs = useRef<Partial<Record<FormField, ViewRef | null>>>({});
@@ -209,15 +211,14 @@ export function PlantForm({
 			...taxonFormValues(current, taxon, { editing: plant !== undefined }),
 		}));
 		setNameQuery("");
+		nameChosen.current = true;
 		showAppliedSpecies(curatedPlant(taxon.id));
 	};
 
-	const applyIdentification = (
-		suggestion: Suggestion,
-		formerSuggestions: Suggestion[],
-	) => {
+	const applyIdentification = (suggestion: Suggestion) => {
 		const curated = curatedPlantNamed(suggestion.scientificName);
 		const formerTaxonId = appliedTaxonId.current;
+		const nameToKeep = { nameChosen: nameChosen.current };
 		setForm((current) => ({
 			...current,
 			...(!plant && suggestionCareValues(formerTaxonId, curated)),
@@ -225,7 +226,7 @@ export function PlantForm({
 				!plant.type && {
 					type: suggestedType(current.type, formerTaxonId, curated),
 				}),
-			...applySuggestion(current, suggestion, formerSuggestions),
+			...applySuggestion(current, suggestion, nameToKeep),
 		}));
 		showAppliedSpecies(curated);
 	};
@@ -424,6 +425,7 @@ export function PlantForm({
 								onChangeText={(text) => {
 									update("name", text);
 									setNameQuery(text);
+									nameChosen.current = text.trim() !== "";
 									setRenamedTo(null);
 								}}
 								onFocus={() => setNameFocused(true)}

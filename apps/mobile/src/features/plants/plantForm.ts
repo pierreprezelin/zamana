@@ -116,19 +116,16 @@ export const SECTION_FIELDS: Record<FormSection, FormField[]> = {
 	notes: ["notes"],
 };
 
-// The name the user typed stays: only an empty one, or one filled from another suggestion, takes Pl@ntNet's
+// The name the user chose stays: only an empty one, or one filled from another suggestion, takes the suggested one
 export const applySuggestion = (
 	form: Pick<PlantFormState, "name" | "scientificName">,
 	{ scientificName, commonName }: Suggestion,
-	formerSuggestions: Suggestion[] = [],
+	{ nameChosen }: { nameChosen: boolean },
 ) => {
 	const names = {
 		name: form.name,
 		scientificName: scientificName.slice(0, SCIENTIFIC_NAME_MAX_LENGTH),
 	};
-	const replaceable =
-		!form.name.trim() ||
-		formerSuggestions.some((former) => former.commonName === form.name);
-	if (!replaceable) return names;
+	if (nameChosen && form.name.trim()) return names;
 	return { ...names, name: commonName?.slice(0, NAME_MAX_LENGTH) ?? "" };
 };

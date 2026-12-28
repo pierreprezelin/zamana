@@ -12,7 +12,7 @@ type PhotoIdentificationProps = {
 	photoUri: string | null;
 	scientificName: string;
 	// Applied to the form as it is then, the user may have typed meanwhile
-	onApply: (suggestion: Suggestion, formerSuggestions: Suggestion[]) => void;
+	onApply: (suggestion: Suggestion) => void;
 };
 
 // Give it the photo as key: another photo starts the identification over
@@ -43,7 +43,7 @@ export function PhotoIdentification({
 			<IdentificationSuggestions
 				suggestions={suggestions}
 				selected={scientificName}
-				onSelect={(suggestion) => onApply(suggestion, suggestions)}
+				onSelect={onApply}
 			/>
 		);
 	}
@@ -59,7 +59,7 @@ export function PhotoIdentification({
 				const best = found?.[0];
 				if (!found || !best || !mounted.current) return;
 				setSuggestions(found);
-				onApply(best, []);
+				onApply(best);
 			}}
 		/>
 	);

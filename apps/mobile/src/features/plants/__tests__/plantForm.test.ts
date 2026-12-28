@@ -178,7 +178,9 @@ describe("applySuggestion", () => {
 
 	it("fills the scientific name, and the common name while empty", () => {
 		expect(
-			applySuggestion({ name: "  ", scientificName: "" }, suggestion),
+			applySuggestion({ name: "  ", scientificName: "" }, suggestion, {
+				nameChosen: true,
+			}),
 		).toEqual({
 			name: "Faux philodendron",
 			scientificName: "Monstera deliciosa",
@@ -190,6 +192,7 @@ describe("applySuggestion", () => {
 			applySuggestion(
 				{ name: "Ma monstera", scientificName: "Ficus" },
 				suggestion,
+				{ nameChosen: true },
 			),
 		).toEqual({ name: "Ma monstera", scientificName: "Monstera deliciosa" });
 	});
@@ -199,6 +202,7 @@ describe("applySuggestion", () => {
 			applySuggestion(
 				{ name: "", scientificName: "" },
 				{ ...suggestion, commonName: null },
+				{ nameChosen: false },
 			),
 		).toEqual({ name: "", scientificName: "Monstera deliciosa" });
 	});
@@ -210,20 +214,22 @@ describe("applySuggestion", () => {
 			score: 1,
 		};
 
-		expect(applySuggestion({ name: "", scientificName: "" }, long)).toEqual({
+		expect(
+			applySuggestion({ name: "", scientificName: "" }, long, {
+				nameChosen: false,
+			}),
+		).toEqual({
 			name: "b".repeat(NAME_MAX_LENGTH),
 			scientificName: "a".repeat(SCIENTIFIC_NAME_MAX_LENGTH),
 		});
 	});
 
-	it("replaces a common name filled from a former suggestion", () => {
-		const former = { ...suggestion, commonName: "Philodendron", score: 0.1 };
-
+	it("replaces a common name filled from a suggestion, even for a former photo", () => {
 		expect(
 			applySuggestion(
-				{ name: "Philodendron", scientificName: "Philodendron" },
+				{ name: "Plante araignée", scientificName: "Chlorophytum comosum" },
 				suggestion,
-				[former, suggestion],
+				{ nameChosen: false },
 			),
 		).toEqual({
 			name: "Faux philodendron",
