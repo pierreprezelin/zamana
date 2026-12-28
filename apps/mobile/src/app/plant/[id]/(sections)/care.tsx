@@ -40,7 +40,9 @@ export default function PlantCareScreen() {
 	const climate = useCarePreferencesStore((state) => state.climate);
 	const logs = useCareStore((state) => state.logs);
 	const { bottom } = useSafeAreaInsets();
-	const { onScroll, paddingTop } = usePlantSheetScroll();
+	const { onScroll, paddingTop } = usePlantSheetScroll({
+		scrollable: cares.length > 0 && !plant?.archivedAt,
+	});
 	const manageSheetRef = useRef<BottomSheetModal>(null);
 	const formSheetRef = useRef<BottomSheetModal>(null);
 	const [editedType, setEditedType] = useState<CareType | null>(null);
