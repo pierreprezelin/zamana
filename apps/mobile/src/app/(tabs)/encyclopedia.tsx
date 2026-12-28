@@ -1,16 +1,9 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { Link, useNavigation } from "expo-router";
-import { type ComponentRef, useEffect, useRef, useState } from "react";
-import {
-	ActivityIndicator,
-	FlatList,
-	ScrollView,
-	useWindowDimensions,
-	View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, FlatList, View } from "react-native";
 import Button from "@/components/Button";
-import Chip from "@/components/Chip";
+import { ChipTabs } from "@/components/ChipTabs";
 import { Ionicons } from "@/components/ionicons";
 import Pressable from "@/components/Pressable";
 import SearchField, {
@@ -91,29 +84,8 @@ function Encyclopedia() {
 	const [query, setQuery] = useState("");
 	const [category, setCategory] = useState<Category>("popular");
 	const tabBarOffset = useTabBarOffset();
-	const { width: windowWidth } = useWindowDimensions();
-	const { left, right } = useSafeAreaInsets();
 	const { gutterStyle, bleedStyle, scrollIndicatorProps } = useEdgeToEdge();
-	// The chips row runs under the iPhone Duo rail: the chosen chip centers in the part left visible
-	const visibleWidth = windowWidth - left - right;
 	const listRef = useRef<FlatList<Taxon>>(null);
-	const chipsRef = useRef<ComponentRef<typeof ScrollView>>(null);
-	const chipLayouts = useRef<
-		Partial<Record<Category, { x: number; width: number }>>
-	>({});
-	const chipsWidth = useRef(0);
-	// Centers the chosen tab, so one cut by the screen edge shows whole.
-	// iOS does not clamp the offset: the first and last tabs would leave a gap
-	const selectCategory = (key: Category) => {
-		setCategory(key);
-		const layout = chipLayouts.current[key];
-		if (layout) {
-			const centered = layout.x + layout.width / 2 - left - visibleWidth / 2;
-			chipsRef.current?.scrollTo({
-				x: Math.max(0, Math.min(centered, chipsWidth.current - windowWidth)),
-			});
-		}
-	};
 	const searching = query.trim().length >= SEARCH_MIN_LENGTH;
 	const search = useTaxaSearch(query);
 	const popular = useCachedFetch(`popular:${locale()}:${category}`, () =>
@@ -203,31 +175,15 @@ function Encyclopedia() {
 					}
 				/>
 				{!searching && (
-					<ScrollView
-						ref={chipsRef}
-						onContentSizeChange={(contentWidth) => {
-							chipsWidth.current = contentWidth;
-						}}
-						horizontal
-						showsHorizontalScrollIndicator={false}
-						accessibilityRole="tablist"
-						className="mt-2 shrink-0 grow-0"
-						style={bleedStyle}
-						contentContainerClassName="gap-2"
-						contentContainerStyle={gutterStyle}
-					>
-						{CATEGORIES.map((key) => (
-							<Chip
-								key={key}
-								label={t(`encyclopedia.categories.${key}`)}
-								selected={category === key}
-								onLayout={({ nativeEvent }) => {
-									chipLayouts.current[key] = nativeEvent.layout;
-								}}
-								onPress={() => selectCategory(key)}
-							/>
-						))}
-					</ScrollView>
+					<ChipTabs
+						tabs={CATEGORIES.map((key) => ({
+							key,
+							label: t(`encyclopedia.categories.${key}`),
+						}))}
+						selected={category}
+						onSelect={setCategory}
+						className="mt-2"
+					/>
 				)}
 				<FlatList
 					ref={listRef}

@@ -1,9 +1,9 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { Link } from "expo-router";
 import { type ReactNode, useMemo, useRef, useState } from "react";
-import { ScrollView, SectionList, View } from "react-native";
+import { SectionList, View } from "react-native";
 import Button from "@/components/Button";
-import Chip from "@/components/Chip";
+import { ChipTabs } from "@/components/ChipTabs";
 import { ConfirmSheet } from "@/components/ConfirmSheet";
 import Pressable from "@/components/Pressable";
 import StatusCard from "@/components/StatusCard";
@@ -247,25 +247,14 @@ export default function CareScreen() {
 				</StatusCard>
 			) : (
 				<View className="flex-1 gap-2">
-					<ScrollView
-						horizontal
-						showsHorizontalScrollIndicator={false}
-						accessibilityRole="tablist"
-						// Scrolls to the screen edges, the chips aligned with the content
-						className="shrink-0 grow-0"
-						style={bleedStyle}
-						contentContainerClassName="gap-2"
-						contentContainerStyle={gutterStyle}
-					>
-						{types.map((chipType) => (
-							<Chip
-								key={chipType}
-								label={careName(chipType)}
-								selected={chipType === type}
-								onPress={() => setSelectedType(chipType)}
-							/>
-						))}
-					</ScrollView>
+					<ChipTabs
+						tabs={types.map((chipType) => ({
+							key: chipType,
+							label: careName(chipType),
+						}))}
+						selected={type}
+						onSelect={setSelectedType}
+					/>
 					<SectionList
 						// Scrolls under the tab bar down to the screen edge, its scroll bar along the screen side
 						className={TAB_SCREEN_LIST_CLASS_NAME}

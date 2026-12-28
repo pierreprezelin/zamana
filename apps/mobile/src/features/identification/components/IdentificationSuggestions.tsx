@@ -1,5 +1,5 @@
-import { ScrollView, View } from "react-native";
-import Chip from "@/components/Chip";
+import { View } from "react-native";
+import { ChipTabs } from "@/components/ChipTabs";
 import CreditLink from "@/components/CreditLink";
 import {
 	PLANTNET_URL,
@@ -23,21 +23,19 @@ export function IdentificationSuggestions({
 }: IdentificationSuggestionsProps) {
 	return (
 		<View className="gap-2">
-			<ScrollView
-				horizontal
-				showsHorizontalScrollIndicator={false}
-				accessibilityRole="tablist"
-				contentContainerClassName="gap-2"
-			>
-				{suggestions.map((suggestion) => (
-					<Chip
-						key={suggestion.scientificName}
-						label={`${suggestion.scientificName} · ${percent(suggestion.score)}`}
-						selected={suggestion.scientificName === selected.trim()}
-						onPress={() => onSelect(suggestion)}
-					/>
-				))}
-			</ScrollView>
+			<ChipTabs
+				tabs={suggestions.map(({ scientificName, score }) => ({
+					key: scientificName,
+					label: `${scientificName} · ${percent(score)}`,
+				}))}
+				selected={selected.trim()}
+				onSelect={(key) => {
+					const suggestion = suggestions.find(
+						({ scientificName }) => scientificName === key,
+					);
+					if (suggestion) onSelect(suggestion);
+				}}
+			/>
 			<View className="items-start">
 				<CreditLink label={t("identification.credit")} url={PLANTNET_URL} />
 			</View>
