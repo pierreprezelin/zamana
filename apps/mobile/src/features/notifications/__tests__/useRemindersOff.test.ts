@@ -50,15 +50,24 @@ describe("useRemindersOff", () => {
 		expect(request).not.toHaveBeenCalled();
 	});
 
-	it("offers to enable the reminders while the system still asks", async () => {
+	it("leads to the system prompt with a neutral label while the system still asks", async () => {
 		const { result } = await setup({ granted: false, canAskAgain: true });
 
+		expect(result.current.leadsToPrompt).toBe(true);
+		expect(result.current.enableTitle).toBe("Continuer");
+	});
+
+	it("offers to enable the reminders when the permission is already granted", async () => {
+		const { result } = await setup({ granted: true, canAskAgain: true });
+
+		expect(result.current.leadsToPrompt).toBe(false);
 		expect(result.current.enableTitle).toBe("Activer les rappels");
 	});
 
 	it("offers to open the settings once the system no longer asks", async () => {
 		const { result } = await setup({ granted: false, canAskAgain: false });
 
+		expect(result.current.leadsToPrompt).toBe(false);
 		expect(result.current.enableTitle).toBe("Ouvrir les réglages");
 	});
 

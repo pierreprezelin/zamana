@@ -157,13 +157,11 @@
 		"reminders": {
 			"title": "Recevez des rappels",
 			"description": "Un rappel chaque matin à 9 h pour arroser et entretenir vos plantes. Vous pouvez modifier l’heure dans les paramètres.",
-			"action": "Autoriser les notifications",
 			"granted": "Notifications activées"
 		},
 		"weather": {
 			"title": "Recevez des alertes météo",
-			"description": "Une alerte à 18 h quand le temps s’annonce anormalement froid ou chaud, pour rentrer vos plantes. Vous pouvez modifier l’heure dans les paramètres.",
-			"action": "Autoriser la localisation",
+			"description": "Une alerte à 18 h quand le temps s’annonce anormalement froid ou chaud, pour rentrer vos plantes. Votre position sert à obtenir les prévisions là où vous êtes. Vous pouvez modifier l’heure dans les paramètres.",
 			"granted": "Localisation autorisée"
 		},
 		"done": {
@@ -489,6 +487,7 @@
 		"time": "Heure du rappel",
 		"timeHelper": "Les rappels sont prévus 30 jours à l’avance : ouvrez Zamana au moins une fois par mois pour les garder.",
 		"enable": "Activer les rappels",
+		"continue": "Continuer",
 		"openSettings": "Ouvrir les réglages",
 		"banner": {
 			"title": "Ne manquez aucun soin",
@@ -817,9 +816,9 @@
 			"loading": "Prévisions en cours de mise à jour…",
 			"updatedAt": "Prévisions mises à jour à {{time}}",
 			"failedSince": "Prévisions indisponibles depuis {{time}}",
-			"ask": "Autorisez la localisation pour recevoir les alertes là où vous êtes, ou choisissez une ville.",
+			"ask": "Zamana a besoin de votre position pour vous prévenir là où vous êtes. Vous pouvez aussi choisir une ville.",
 			"denied": "Sans localisation, Zamana ne peut pas vous prévenir pour votre position. Choisissez une ville ou autorisez la localisation dans les réglages du téléphone.",
-			"allow": "Autoriser la localisation",
+			"allow": "Continuer",
 			"openSettings": "Ouvrir les réglages",
 			"noResult": "Aucune ville trouvée.",
 			"positionFailed": "Votre position n’a pas pu être trouvée. Vérifiez que la localisation est activée.",

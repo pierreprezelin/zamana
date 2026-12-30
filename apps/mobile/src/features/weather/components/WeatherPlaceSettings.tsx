@@ -157,9 +157,9 @@ export function WeatherPlaceSettings() {
 				<WarningBanner
 					icon="location-outline"
 					message={t(
-						permission.status === "denied"
-							? "weather.settings.denied"
-							: "weather.settings.ask",
+						permission.canAskAgain
+							? "weather.settings.ask"
+							: "weather.settings.denied",
 					)}
 					action={
 						<Button

@@ -24,12 +24,18 @@ export const useRemindersOff = () => {
 	);
 	// The system no longer asks: the button opens its settings
 	const blocked = granted === false && !canAskAgain;
+	const leadsToPrompt = granted === false && canAskAgain;
+
+	const enableTitle = () => {
+		if (leadsToPrompt) return t("notifications.continue");
+		if (blocked) return t("notifications.openSettings");
+		return t("notifications.enable");
+	};
 
 	return {
 		reason: remindersOffReason(enabled, granted),
-		enableTitle: t(
-			blocked ? "notifications.openSettings" : "notifications.enable",
-		),
+		leadsToPrompt,
+		enableTitle: enableTitle(),
 		enable: async () => {
 			useNotificationPreferencesStore.getState().setRemindersEnabled(true);
 			if (!granted) await useNotificationPermissionStore.getState().request();
