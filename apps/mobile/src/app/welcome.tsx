@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
 import Animated, {
 	useAnimatedRef,
@@ -80,22 +80,24 @@ export default function WelcomeScreen() {
 	const scrollRef = useAnimatedRef<Animated.ScrollView>();
 	const progress = useSharedValue(0);
 	const permissionSteps = usePermissionSteps();
+	const [currentStep, setCurrentStep] = useState(0);
 
 	const onScroll = useAnimatedScrollHandler((event) => {
 		progress.value = event.contentOffset.x / pageWidth;
 	});
 
 	// Folding the phone resizes the pages:
-	// the pager stays on its step rather than between two. progress still holds the step, it is only updated by a scroll.
+	// the pager stays on its step rather than between two.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: reruns when the page width changes only
 	useEffect(() => {
 		scrollRef.current?.scrollTo({
-			x: Math.round(progress.get()) * pageWidth,
+			x: currentStep * pageWidth,
 			animated: false,
 		});
 	}, [pageWidth]);
 
 	const goToStep = (step: number) => {
+		setCurrentStep(step);
 		scrollRef.current?.scrollTo({ x: step * pageWidth, animated: true });
 	};
 
@@ -104,30 +106,38 @@ export default function WelcomeScreen() {
 			className="flex-1 bg-background"
 			style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
 		>
-			<View className="flex-row items-center justify-between px-4 pt-4">
+			<View className="min-h-12 flex-row items-center justify-between px-4 pt-4">
 				<StepsIndicator count={steps.length} progress={progress} />
-				<Button
-					title={t("welcome.skip")}
-					variant="ghost"
-					className="-mr-2 min-h-8 rounded-xl px-2"
-					pressedOpacity={0.5}
-					hitSlop={8}
-					onPress={complete}
-				/>
+				{currentStep === 0 && (
+					<Button
+						title={t("welcome.skip")}
+						variant="ghost"
+						className="-mr-2 min-h-8 rounded-xl px-2"
+						pressedOpacity={0.5}
+						hitSlop={8}
+						onPress={complete}
+					/>
+				)}
 			</View>
 			<Animated.ScrollView
 				ref={scrollRef}
 				horizontal
-				pagingEnabled
-				bounces={false}
-				overScrollMode="never"
+				scrollEnabled={false}
 				showsHorizontalScrollIndicator={false}
 				onScroll={onScroll}
 			>
 				{steps.map((step, index) => {
 					const permission = permissionSteps[step.key];
 					return (
-						<View key={step.key} style={{ width: pageWidth }} className="px-4">
+						<View
+							key={step.key}
+							style={{ width: pageWidth }}
+							className="px-4"
+							accessibilityElementsHidden={index !== currentStep}
+							importantForAccessibility={
+								index === currentStep ? "auto" : "no-hide-descendants"
+							}
+						>
 							<View className="flex-1 items-center justify-center">
 								<View className="size-16 items-center justify-center rounded-full bg-primary/5">
 									<Ionicons
@@ -160,9 +170,9 @@ export default function WelcomeScreen() {
 							)}
 							<Button
 								title={
-									permission && permission.state !== "ask"
-										? t("welcome.continue")
-										: t(`welcome.${step.key}.action`)
+									step.key === "intro" || step.key === "done"
+										? t(`welcome.${step.key}.action`)
+										: t("welcome.continue")
 								}
 								onPress={async () => {
 									try {
